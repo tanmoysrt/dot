@@ -1,0 +1,5 @@
+{
+  "name": "dot",
+  "owner": { "name": "Tanmoy Sarkar" },
+  "plugins": [{ "name": "dot", "source": "./", "description": "Tanmoy's skill pack." }]
+}

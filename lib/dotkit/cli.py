@@ -1,0 +1,60 @@
+import argparse
+import sys
+
+from dotkit.bench import Benchmark
+from dotkit.doctype import Layout
+from dotkit.erd import Diagram
+from dotkit.lint.command import add_lint
+from dotkit.log import AppendLog
+from dotkit.skills import SkillIndex
+from dotkit.why import History
+
+
+def main(root):
+    parser = argparse.ArgumentParser(prog="dotkit", description="Deterministic checks for the dot skills.")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    index = commands.add_parser("index", help="List the skills. Exit 1 when a skill or a link is broken.")
+    index.set_defaults(run=lambda args: SkillIndex(root).report())
+
+    log = commands.add_parser("log", help="Append to, or show, an append-only work log in ./.tmp/logs.")
+    log.add_argument("name", help="Log name, such as the bug or task slug.")
+    log.add_argument("entry", nargs="?", help="Text to append. Without it, print the log.")
+    log.add_argument("--kind", default="note", help="hypothesis, test, result, change, decision or note.")
+    log.set_defaults(run=lambda args: AppendLog(args.name).run(args.entry, args.kind))
+
+    why = commands.add_parser("why", help="Commits and pull requests behind a file or a line range.")
+    why.add_argument("target", help="path, path:line or path:start-end")
+    why.add_argument("--limit", type=int, default=15)
+    why.set_defaults(run=lambda args: History(args.target, args.limit).report())
+
+    doctype = commands.add_parser("doctype", help="Draw a DocType form as ASCII and check its balance.")
+    doctype.add_argument("path", help="The DocType JSON file.")
+    doctype.set_defaults(run=lambda args: Layout(args.path).report())
+
+    erd = commands.add_parser("erd", help="ASCII ERD of Frappe DocTypes.")
+    erd.add_argument("paths", nargs="+", help="DocType JSON files or app folders.")
+    erd.add_argument("--only", nargs="*", default=[], help="Keep only these DocType names.")
+    erd.set_defaults(run=lambda args: Diagram(args.paths, set(args.only)).report())
+
+    bench = commands.add_parser("bench", help="Time a command and compare it with the first run, the baseline.")
+    bench.add_argument("name", help="Benchmark name, such as the task slug.")
+    bench.add_argument("--label", default="run", help="What changed in this run.")
+    bench.add_argument("--runs", type=int, default=10)
+    bench.add_argument("--warmup", type=int, default=1)
+    bench.set_defaults(run=lambda args: Benchmark(args.name).run(args.label, command, args.runs, args.warmup))
+    bench.epilog = "Put the command after --. Without a command, print the results."
+
+    add_lint(commands)
+
+    argv, command = split_command(sys.argv[1:])
+    args = parser.parse_args(argv)
+    return args.run(args) or 0
+
+
+def split_command(argv):
+    """Split `dotkit bench x --label y -- cmd args` into the dotkit part and the command."""
+    if "--" not in argv:
+        return argv, []
+    index = argv.index("--")
+    return argv[:index], argv[index + 1 :]
