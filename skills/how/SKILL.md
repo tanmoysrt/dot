@@ -45,12 +45,14 @@ Do not draw boxes by hand. Write the diagram with the box kit, run it, and paste
    ```
 
 2. Run `node .tmp/diagrams/<name>/draw.mjs`. When it stops with an error or a width warning, change the spec and run it again.
-3. Read the output. Make sure that each line connects and that each fact is correct. Then paste it in a `text` code block.
+3. Read the output. Make sure that each line connects and that each fact is correct. Then paste it in a `text` code block, exactly as it prints. Do not edit it by hand. When it is too big, change the spec and run it again.
 
 Rules for the spec:
 
 - Put each machine or site in a `site` and each part in a `box`.
 - Put repeated parts in a `group`. Show the first 2 or 3, `'...'` and the last.
+- For many machines that have the same parts, draw one machine for each role, such as one active and one standby. Put the count in the title, such as `metal-2..3 / standby`.
+- For a link between machines in one column, such as replication, link a node to the node under it. The kit draws it down.
 - Give each box a name and at most one short fact, such as `16 CPUs`.
 - Put the facts that matter on the links, such as speed, count or protocol.
 - When a change explains the result, draw a small "before" diagram first, with a second `boxes` call.

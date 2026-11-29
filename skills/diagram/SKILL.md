@@ -75,7 +75,7 @@ await drawing.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
 | `group(title, items, style)` | A dashed box of repeated parts. A string item, such as `'...'`, is text only. |
 | `item(name, fact, style)` | One line in a group. A link can start or end at it. |
 | `site(title, columns, style)` | An outer box for a machine or site. A column is a node, or a list of nodes from top to bottom. |
-| `link(from, to, options)` | An arrow from left to right. Options: `label` (above the link, or below a curve that goes down when there is no `below`), `below`, `stroke`, `width` (line width, default 1.8), `dash: true`, `curve: true` (an S-curve in the PNG, good for a fan-out. Give all bent links in the same gap a curve, or none), `both: true` (a head at each end). |
+| `link(from, to, options)` | An arrow from left to right. It can also go down to a box under the source in the same column, such as for replication between stacked sites. A link down takes only `label`, `stroke`, `width`, `dash` and `both`. Options: `label` (above the link, or below a curve that goes down when there is no `below`), `below`, `stroke`, `width` (line width, default 1.8), `dash: true`, `curve: true` (an S-curve in the PNG, good for a fan-out. Give all bent links in the same gap a curve, or none), `both: true` (a head at each end). |
 | `boxes(columns, links, { legend })` | The diagram. Top-level columns go from left to right. `legend` is a list of `[text, { stroke, dash }]`. |
 
 Styles take colors from `C` (lines and text) and `L` (light fills), which `boxes.mjs` exports. Each has `blue`, `green`, `red`, `orange`, `violet`, `teal`, `pink`, `yellow`, `gray` and `ink`. Give a box the same color for its stroke and fill, such as `{ stroke: C.blue, fill: L.blue }`, and give its links that stroke.
@@ -98,7 +98,7 @@ await drawing.save('.tmp/diagrams/<name>/diagram', {
 })
 ```
 
-The layout puts lines between boxes, joins links that go to the same box, and sizes the gaps to fit labels. It stops with an error when a link goes to the left, crosses a box or crosses another link. Then change the order of the columns. It warns when the drawing, with its legend, is 90 columns or wider. Then use shorter names, or put fewer boxes in a row, until the warning stops.
+The layout puts lines between boxes, joins links that go to the same box, and sizes the gaps to fit labels. Sites in one column get the same width. It stops with an error when a link goes to the left or up, crosses a box or crosses another link. Then change the order of the columns. It warns when the drawing, with its legend, is 90 columns or wider. Then use shorter names, or put fewer boxes in a row, until the warning stops.
 
 ## Reply
 

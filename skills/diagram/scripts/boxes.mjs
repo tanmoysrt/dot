@@ -25,7 +25,7 @@ export const group = (title, items, style = {}) => node('group', { title, items:
 export const item = (name, fact = '', style = {}) => node('item', { name, fact, style })
 /** An outer box for a machine or site. Each column is a node, or a list of nodes stacked from top to bottom. Style: stroke, fill, color, dash. */
 export const site = (title, columns, style = {}) => node('site', { title, columns, style })
-/** An arrow from left to right. Options: label, below, stroke, width, dash, curve, both. */
+/** An arrow from left to right, or down to a node below it in the same column. Options: label, below, stroke, width, dash, curve, both. */
 export const link = (from, to, options = {}) => ({ from, to, ...options })
 
 /** Options: legend, a list of [text, { stroke, dash }]. */
@@ -39,8 +39,10 @@ class BoxDiagram {
     this.links = links
     this.legend = legend
     connect(this.root)
-    this.links.forEach((each) => plan(each, this.links))
-    this.links.forEach((each) => reserveGap(each, this.links))
+    this.links.forEach(findPath)
+    const across = this.links.filter((each) => !each.down)
+    across.forEach((each) => plan(each, across))
+    across.forEach((each) => reserveGap(each, across))
     measure(this.root)
     place(this.root, 0, 0)
     this.legendTop = this.root.h + 1
@@ -48,8 +50,10 @@ class BoxDiagram {
     this.grid = new Grid(Math.max(this.root.w, legendWidth), this.root.h + (legend.length ? legend.length + 1 : 0))
     drawNode(this.root, this.grid)
     // Route from the top down, so parallel links take their bend columns in the same order each time.
-    ;[...this.links].sort((a, b) => a.from.y - b.from.y).forEach((each) => route(each, this.grid))
-    this.links.forEach((each) => drawLabels(each, this.grid))
+    ;[...across].sort((a, b) => a.from.y - b.from.y).forEach((each) => route(each, this.grid))
+    this.links.filter((each) => each.down).forEach((each) => routeDown(each, this.grid))
+    across.forEach((each) => drawLabels(each, this.grid))
+    this.links.filter((each) => each.down).forEach((each) => drawDownLabel(each, this.grid))
     this.links.forEach((each) => checkCurve(each, this.links))
     legend.forEach(([text, style = {}], index) => this.grid.write(this.legendTop + index, 0, `${style.dash ? '╌╌╌' : '───'}  ${text}`))
     if (this.grid.width >= MAX_WIDTH) console.error(`Warning: the diagram is ${this.grid.width} columns wide. Keep it under ${MAX_WIDTH}.`)
@@ -79,25 +83,34 @@ function connect(container) {
   const columns = container.kind === 'group' ? [container.items] : container.columns.map((column) => (Array.isArray(column) ? column : [column]))
   container.stacks = columns
   container.gapNeeds = []
-  columns.forEach((stack, column) => stack.forEach((child) => {
+  columns.forEach((stack, column) => stack.forEach((child, index) => {
     child.parent = container
     child.column = column
+    child.stackIndex = index
     if (child.kind === 'site' || child.kind === 'group') connect(child)
   }))
 }
 
-function plan(each, links) {
+// The container both ends share, and the child of it that holds each end. A link down joins two nodes in one stack.
+function findPath(each) {
   const sourcePath = ancestors(each.from)
   const targetPath = ancestors(each.to)
   const common = sourcePath.find((container) => targetPath.includes(container) && container !== each.from && container !== each.to)
-  const sourceChild = sourcePath[sourcePath.indexOf(common) - 1]
-  const targetChild = targetPath[targetPath.indexOf(common) - 1]
+  each.container = common
+  each.sourceChild = sourcePath[sourcePath.indexOf(common) - 1]
+  each.targetChild = targetPath[targetPath.indexOf(common) - 1]
+  const { sourceChild, targetChild } = each
+  each.down = Boolean(sourceChild && targetChild && sourceChild.column === targetChild.column && sourceChild.stackIndex < targetChild.stackIndex)
+  if (each.down) checkDown(each)
+}
+
+function plan(each, links) {
+  const { sourceChild, targetChild } = each
   if (!sourceChild || !targetChild || sourceChild.column >= targetChild.column) {
-    throw new Error(`link ${label(each.from)} -> ${label(each.to)}: put the target in a column to the right of the source`)
+    throw new Error(`link ${label(each.from)} -> ${label(each.to)}: put the target in a column to the right of the source, or under it in the same column`)
   }
   each.fanIn = each.to.kind === 'box' && links.filter((other) => other.to === each.to).length > 1
   each.fanOut = links.filter((other) => other.from === each.from).length > 1
-  each.container = common
   each.gap = each.fanIn ? targetChild.column - 1 : sourceChild.column
 }
 
@@ -135,7 +148,7 @@ function measure(target) {
   const padding = target.kind === 'site' ? 2 : 0
   const minimumGap = target.kind === 'site' ? 3 : 6
   target.columnWidths = target.stacks.map((stack) => Math.max(...stack.map((child) => child.w)))
-  target.stacks.forEach((stack, column) => stack.forEach((child) => { if (child.kind === 'box') child.w = target.columnWidths[column] }))
+  target.stacks.forEach((stack, column) => stack.forEach((child) => { if (child.kind === 'box' || child.kind === 'site') child.w = target.columnWidths[column] }))
   target.columnHeights = target.stacks.map((stack) => stack.reduce((sum, child) => sum + child.h, 0) + stack.length - 1)
   target.gaps = target.stacks.slice(1).map((_, index) => Math.max(minimumGap, target.gapNeeds[index] || 0))
   const contentWidth = target.columnWidths.reduce((sum, width) => sum + width, 0) + target.gaps.reduce((sum, width) => sum + width, 0)
@@ -323,7 +336,7 @@ function pathProblem(grid, points, owner) {
     for (const [row, column] of segmentCells(...points[index - 1], ...points[index])) {
       const cell = grid.cell(row, column)
       if (!cell) return 'the line leaves the diagram'
-      if (cell.blocked) return `the line crosses "${cell.blocked}". Put the linked boxes in next columns`
+      if (cell.blocked) return `the line crosses "${cell.blocked}". Put the linked boxes next to each other`
       const sharedHead = cell.char === '►' && cell.owners.every((other) => other.to === owner.to)
       const sharedTail = cell.char === '◄' && cell.owners.every((other) => other.from === owner.from)
       if (cell.char && !sharedHead && !sharedTail) return 'the line crosses a label'
@@ -355,6 +368,47 @@ function drawLabels(each, grid) {
   const awayFromCurve = each.curve && !each.below && each.points[0][0] < each.targetRow ? 1 : -1
   if (each.label) each.labelAt = place(each.label, awayFromCurve)
   if (each.below) each.belowAt = place(each.below, 1)
+}
+
+// Links down: straight down from the bottom of the source to the top of the target, in a column both nodes cover.
+
+function checkDown(each) {
+  if (each.from.kind === 'item' || each.to.kind === 'item') throw new Error(`link ${label(each.from)} -> ${label(each.to)}: a link down cannot start or end at an item`)
+  if (each.curve || each.below) throw new Error(`link ${label(each.from)} -> ${label(each.to)}: a link down takes no curve or below`)
+}
+
+function routeDown(each, grid) {
+  const left = Math.max(each.from.x, each.to.x) + 1
+  const right = Math.min(each.from.x + each.from.w, each.to.x + each.to.w) - 2
+  if (left > right) throw new Error(`link ${label(each.from)} -> ${label(each.to)}: put the target under the source, so a straight line joins them`)
+  const column = left + Math.floor((right - left) / 2)
+  const points = [[each.from.y + each.from.h, column], [each.to.y - 1, column]]
+  const owner = { from: each.from, to: each.to }
+  const problem = pathProblem(grid, points, owner)
+  if (problem) throw new Error(`link ${label(each.from)} -> ${label(each.to)}: ${problem}`)
+  grid.segment(...points[0], ...points[1], { owner, dashed: each.dash })
+  grid.cell(...points[1]).char = '▼'
+  if (each.both) grid.cell(...points[0]).char = '▲'
+  each.points = points
+}
+
+// The label goes on the free side of the line, as near to the middle as it can.
+function drawDownLabel(each, grid) {
+  if (!each.label) return
+  const [[top, column], [bottom]] = each.points
+  const middle = Math.floor((top + bottom) / 2)
+  const rowsToTry = Array.from({ length: bottom - top + 1 }, (_, index) => top + index).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))
+  for (const row of rowsToTry) {
+    for (const start of [column + 2, column - 1 - each.label.length]) {
+      const cells = [...each.label].map((_, offset) => grid.cell(row, start + offset))
+      if (cells.every((cell) => cell && !cell.bits && !cell.char && !cell.blocked)) {
+        grid.write(row, start, each.label)
+        each.labelAt = { row, column: start }
+        return
+      }
+    }
+  }
+  throw new Error(`link ${label(each.from)} -> ${label(each.to)}: no room for the label "${each.label}"`)
 }
 
 // A curve leaves the bend column of its route, so it can cross a straight link in the same gap.

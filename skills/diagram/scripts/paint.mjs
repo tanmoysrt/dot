@@ -70,15 +70,16 @@ function paintLinks(links, kit) {
   for (const each of links) {
     const style = { stroke: each.stroke || C.ink, strokeWidth: each.width || 1.8, ...(each.dash ? { dash: DASH } : {}) }
     const points = each.points.map(([row, column]) => [pixelX(column), pixelY(row)])
-    points[0][0] -= CELL_WIDTH / 2
-    points[points.length - 1][0] += CELL_WIDTH / 2
+    const [axis, size, angle] = each.down ? [1, CELL_HEIGHT, Math.PI / 2] : [0, CELL_WIDTH, 0]
+    points[0][axis] -= size / 2
+    points[points.length - 1][axis] += size / 2
     if (each.curve && points.length === 4) {
       kit.path(curve(points, each), style)
     } else {
       kit.line(points, style)
     }
-    addHead(kit, heads, points[points.length - 1], 0, style.stroke)
-    if (each.both) addHead(kit, heads, points[0], Math.PI, style.stroke)
+    addHead(kit, heads, points[points.length - 1], angle, style.stroke)
+    if (each.both) addHead(kit, heads, points[0], angle + Math.PI, style.stroke)
     for (const [text, place] of [[each.label, each.labelAt], [each.below, each.belowAt]]) {
       if (!text) continue
       const background = fillAround(each.container)
