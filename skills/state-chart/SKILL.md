@@ -36,7 +36,15 @@ Show a lifecycle in the reader's words and find states where a rule breaks. You 
      class merged breaks
    ```
 
-   Use one short lowercase id for each state and its label as `id: Label`. When a step can occur only under some conditions, end its label with the condition in brackets, such as `[while the file loads]`. Marks: `breaks` (a rule is false), `mayBreak` (false in some cases), `bugPath` (on the shortest path to a break), `repeats` (a loop with no end), `changed` (new or changed by a proposal). Phases: `blue`, `teal`, `orange`, `purple`, `yellow`, `tan`, `pink`, `gray`.
+   Use one short lowercase id for each state and its label as `id: Label`. When a step can occur only under some conditions, end its label with the condition in brackets, such as `[while the file loads]`.
+
+   Marks for `class <ids> <mark>`:
+   - `breaks`: a rule is false.
+   - `mayBreak`: a rule is false in some cases.
+   - `bugPath`: on the shortest path to a break.
+   - `repeats`: a loop with no end.
+   - `changed`: new or changed by a proposal.
+   - Phases: `blue`, `teal`, `orange`, `purple`, `yellow`, `tan`, `pink`, `gray`.
 5. Run `dotkit chart .tmp/charts/<name>.mmd`. Use `--direction LR` for a long, thin chart.
 6. When the chart describes code, test each bug path against the code, one step for each arrow. If the bug does not occur, the chart is wrong until you show it is not.
 7. For a page or image, run `node <skill dir>/scripts/render.mjs .tmp/charts/<name>.mmd`. It writes an SVG with light and dark colors. The first run installs Pele into `~/.cache/tanmoy-state-chart`. For a hand-drawn look, only when the user asks, run `dotkit chart .tmp/charts/<name>.mmd --json | node <skill dir>/scripts/rough.mjs .tmp/charts/<name>`. For a page, follow the tanmoy-publish skill.
