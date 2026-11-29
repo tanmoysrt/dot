@@ -11,7 +11,7 @@ Judge each review comment on its merits. Fix valid comments and answer invalid o
 ## Non-negotiables
 
 - Read the code before agreeing with a bot.
-- Fix valid comments at the root with the smallest diff. Follow **no-compat** and **no-tests** in [principles.md](../../principles.md).
+- Fix valid comments at the root with the smallest diff. Follow **no-compat** and **tests** in [principles.md](../../principles.md).
 - Keep replies to 1 to 2 lines in plain English. Do not thank or apologize.
 - Do not commit or push without user approval, unless the user asked you to loop on your own.
 - Stop after 5 rounds and report open threads.

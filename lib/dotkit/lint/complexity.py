@@ -6,7 +6,7 @@ from dotkit.lint import CODE, Finding
 MAX_BRANCHES = 8
 MAX_FUNCTION_LINES = 50
 MAX_NESTING = 3
-MAX_FILE_LINES = 400
+MAX_FILE_LINES = 500
 BRANCHES = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp, ast.With, ast.match_case)
 NESTS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.With, ast.Try, ast.Match)
 GO_FUNC = re.compile(r"^func\s+(?:\([^)]*\)\s*)?(\w+)")

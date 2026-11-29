@@ -10,7 +10,7 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 - **smallest-diff**: Make the change in the fewest clear lines. Do not add a helper, layer or file for one use.
 - **verify**: Check the code, framework source or real system before you state how it behaves. Mark a guess as a guess.
 - **no-commit**: Do not stage, commit or push unless the user asks. Do not add a co-author, session or "generated with" line.
-- **no-tests**: Do not write tests unless the user asks. A test must catch a real regression. Do not test hard-coded values or mock the whole path.
+- **tests**: Follow the test rule of the repo. When it asks for tests, add a focused test for each bug fix and behavior change. When it does not, write tests only when the user asks. A test must catch a real regression. Do not test hard-coded values or mock the whole path.
 
 ## Design
 

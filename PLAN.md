@@ -63,7 +63,7 @@ Renderers (decided 2026-11-29):
 
 ## Principles
 
-One file, `principles.md`, at the plugin root. Short numbered rules: root cause, smallest diff, YAGNI, OOP, FSM for state, business logic apart from implementation, no compat, no tests unless asked, propose first. Skills cite rules by name. No separate principle skills.
+One file, `principles.md`, at the plugin root. Short numbered rules: root cause, smallest diff, YAGNI, OOP, FSM for state, business logic apart from implementation, no compat, tests by the repo rule, propose first. Skills cite rules by name. No separate principle skills.
 
 ## Existing skills
 

@@ -28,7 +28,7 @@ Write code that a new engineer can read and change. Keep its behavior the same.
    - repeated code
    - deep nesting that an early return can remove
    - constant tables used once
-   - files longer than 400 lines
+   - files longer than 500 lines
    - names that are short, generic or different from the name used elsewhere
    - comments that repeat the code or describe the change
 3. List each removal and rename. Wait for approval unless the user said "do it".

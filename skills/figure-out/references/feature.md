@@ -10,7 +10,7 @@ Understand the need, design, propose and build. A simple design lasts longer and
 - Put business logic apart from database, network and framework code (**separate-logic**).
 - Use classes with clear jobs where they fit the existing code (**oop**).
 - Model a lifecycle or status as a finite-state machine (**fsm**).
-- Do not write tests unless asked.
+- Follow **tests** in [principles.md](../../../principles.md).
 
 ## Steps
 
