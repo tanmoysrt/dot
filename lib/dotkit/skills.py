@@ -2,7 +2,8 @@ import os
 import re
 
 LINK = re.compile(r"\]\(([^)#\s]+)")
-SKILL_MENTION = re.compile(r"`dot:([a-z0-9-]+)`")
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+SKILL_MENTION = re.compile(r"\bdot:([a-z][a-z0-9-]*)")
 
 
 class Skill:
@@ -33,12 +34,13 @@ class Skill:
             found.append("no description")
         for path in self.markdown_files():
             with open(path) as file:
-                text = file.read()
+                raw = file.read()
+            text = CODE.sub("", raw)
             where = os.path.relpath(path, self.directory)
             for target in LINK.findall(text):
                 if "://" not in target and not os.path.exists(os.path.join(os.path.dirname(path), target)):
                     found.append(f"{where}: broken link {target}")
-            for name in SKILL_MENTION.findall(text):
+            for name in SKILL_MENTION.findall(raw):
                 if name not in known_names:
                     found.append(f"{where}: unknown skill dot:{name}")
         return found

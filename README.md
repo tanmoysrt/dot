@@ -1,0 +1,42 @@
+# dot
+
+Tanmoy's skill pack for Claude Code and Codex. Skills run as `/dot:<name>`. The `dotkit` CLI does the checks that a script can do better than a model.
+
+## Install
+
+```sh
+claude plugin marketplace add ~/Desktop/experiments/dot
+claude plugin install dot@dot
+ln -s ~/Desktop/experiments/dot/bin/dotkit ~/.local/bin/dotkit
+for skill in ~/Desktop/experiments/dot/skills/*; do ln -sfn "$skill" ~/.codex/skills/; done
+```
+
+`dotkit` needs Python 3.11 or later, `git`, `gh` and Graphviz (`dot`). `dotkit tla` needs Java and `tla2tools.jar` (set `TLA2TOOLS_JAR`). The diagram and state chart renderers need Node.
+
+## Skills
+
+Run `/dot:dot` or `dotkit index` for the list. The shared rules are in [principles.md](principles.md).
+
+| Group | Skills |
+|---|---|
+| Understand | `why`, `how`, `figure-out` |
+| Design | `erd`, `doctype-design`, `mockup`, `state-chart`, `formal-verify`, `diagram` |
+| Clean | `trim`, `no-compat`, `naming`, `simplify`, `prose` |
+| Ship | `commit`, `pr`, `pr-comments`, `review` |
+| Other | `handover`, `work-log`, `dot` |
+
+## dotkit
+
+```
+dotkit index                      list skills, check links
+dotkit log <slug> "<entry>"       append-only work log
+dotkit why <path>:<lines>         commits and pull requests behind lines
+dotkit doctype <file.json>        DocType form as ASCII, with balance checks
+dotkit erd <folder> --only ...    ASCII ERD of DocTypes
+dotkit bench <slug> -- <command>  time a command against a baseline
+dotkit lint <rule>                comments, compat, names, complexity, prose, commit
+dotkit chart <file.mmd>           ASCII state chart
+dotkit tla check|chart|scaffold   PlusCal and TLC, state chart, property tests
+dotkit pr threads|reply|resolve   pull request review threads
+dotkit review                     Codex review, with stdin closed
+```

@@ -34,6 +34,7 @@ def add_lint(commands):
     commit.add_argument("--message", help="The message, or - to read it from stdin. Default: the message of --ref.")
     commit.add_argument("--ref", default="HEAD", help="Check the message of this commit.")
     commit.add_argument("--scopes", default="", help="Allowed scopes, comma separated.")
+    commit.add_argument("--max-length", type=int, default=72, help="Longest subject. Use 80 for a pull request title.")
     commit.set_defaults(run=run_commit_rule)
 
 
@@ -47,7 +48,7 @@ def run_commit_rule(args):
     if message is None:
         message = subprocess.run(["git", "log", "-1", "--format=%B", args.ref], capture_output=True, text=True).stdout
     scopes = [scope for scope in args.scopes.split(",") if scope]
-    return report(CommitLint(message, scopes).findings())
+    return report(CommitLint(message, scopes, args.max_length).findings())
 
 
 def prose_sources(diff, args):

@@ -55,9 +55,9 @@ dot/
 4. `dotkit tla scaffold --lang py|go`: Hypothesis `RuleBasedStateMachine` or Go `rapid` state machine. One rule for each action, one check for each invariant, a `to_model()` function from code state to model state. Replay each TLC trace as a test.
 5. CrossHair: optional, for pure Python functions.
 
-Renderers to evaluate on one sample model, then pick one:
-- ASCII: `mermaid-ascii`, `graph-easy`, own layout in `dot`.
-- HTML: Pele (now in tanmoy-state-chart), roughjs hand-drawn, Mermaid.
+Renderers (decided 2026-11-29):
+- ASCII: `dotkit chart`. Graphviz places boxes and routes edges with right angles. dotkit draws them as characters.
+- HTML and pages: Pele SVG. roughjs hand-drawn (`dotkit chart --json | node rough.mjs`) only on request.
 
 `state-chart` uses the same renderers. It shows ASCII in chat, not Mermaid source.
 

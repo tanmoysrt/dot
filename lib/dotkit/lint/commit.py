@@ -11,9 +11,10 @@ MAX_SUBJECT = 72
 class CommitLint:
     """Conventional commit subject in sentence case, and no AI or co-author lines."""
 
-    def __init__(self, message, scopes):
+    def __init__(self, message, scopes, max_subject=MAX_SUBJECT):
         self.lines = message.strip().splitlines() or [""]
         self.scopes = scopes
+        self.max_subject = max_subject
 
     def findings(self):
         subject = self.lines[0]
@@ -22,8 +23,8 @@ class CommitLint:
             yield Finding("message", 1, "format", f"use '<type>(<scope>): <Subject>', types: {TYPES}")
         else:
             yield from self.subject_findings(match)
-        if len(subject) > MAX_SUBJECT:
-            yield Finding("message", 1, "length", f"{len(subject)} characters, keep {MAX_SUBJECT} or fewer")
+        if len(subject) > self.max_subject:
+            yield Finding("message", 1, "length", f"{len(subject)} characters, keep {self.max_subject} or fewer")
         for number, line in enumerate(self.lines, 1):
             if TRAILERS.search(line):
                 yield Finding("message", number, "attribution", f"remove: {line.strip()}")

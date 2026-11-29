@@ -2,12 +2,14 @@ import argparse
 import sys
 
 from dotkit.bench import Benchmark
+from dotkit.chart.command import draw_chart
 from dotkit.doctype import Layout
 from dotkit.erd import Diagram
 from dotkit.lint.command import add_lint
 from dotkit.log import AppendLog
 from dotkit import pull
 from dotkit.review import CodexReview
+from dotkit.tla.command import add_tla
 from dotkit.skills import SkillIndex
 from dotkit.why import History
 
@@ -48,6 +50,13 @@ def main(root):
     bench.epilog = "Put the command after --. Without a command, print the results."
 
     add_lint(commands)
+    add_tla(commands)
+
+    chart = commands.add_parser("chart", help="Draw a Mermaid stateDiagram-v2 file as an ASCII state chart.")
+    chart.add_argument("path", help="The .mmd file, or - for stdin.")
+    chart.add_argument("--direction", default="TB", choices=["TB", "LR"])
+    chart.add_argument("--json", action="store_true", help="Print the layout in pixels for an HTML or image renderer.")
+    chart.set_defaults(run=lambda args: draw_chart(args.path, args.direction, args.json))
 
     pr = commands.add_parser("pr", help="Review threads of a pull request.").add_subparsers(dest="action", required=True)
     threads = pr.add_parser("threads", help="List open review threads and the bot confidence score.")

@@ -1,0 +1,50 @@
+---
+name: diagram
+description: Draw a hand-drawn Excalidraw-style diagram as PNG and SVG with roughjs. Use for "diagram", "draw the architecture", "infra diagram", "rack diagram", "diagram for the gp post" or "make an image of this flow". Not for a quick chat diagram: draw ASCII there.
+---
+
+# Diagram
+
+Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean. You get a PNG and an SVG.
+
+## Non-negotiables
+
+- Look at the PNG after each render. Do not hand over an image you have not looked at.
+- Give each box one short name and at most one short grey line below it, such as `128 vCPU · 512 GB RAM`.
+- Do not add explanation panels, numbered callouts or long notes.
+- Keep text clear of lines and box edges. Give each box at least 20 px of padding.
+- Do not cross lines. Place boxes so each link goes straight across.
+- Do not use Unicode arrows in text. The font does not have them. Use words or `|`.
+- Keep the canvas as small as the content allows.
+- Use upright Patrick Hand, with box titles at 16 to 22 and sub-labels at 12 to 15.
+- Put the title and subtitle at the top left, not in a centered banner.
+- Use orange outlines for a datacenter or site. Use black for racks, servers and chassis.
+- Use blue for the private network and switches. Use green for links between sites or racks.
+- Use grey dashed (`{ dash: '6 6' }`) for the management network and red for power.
+- Use orange fill for disks and violet for RAM.
+- Use the names "Private Network", "Management Network", "Main Power Delivery Unit", "UPS Power Delivery Unit" and "Core Switch" with a second line "redundant".
+- Put the speed on the link, such as "2x 40G private link". Add a small legend only when there are more than 2 line types.
+- Use straight lines and arrows. Use curves only when lines fan out.
+
+## Steps
+
+1. List the boxes, their contents, their links, and each link's speed or label. Ask for missing details.
+2. Write `.tmp/diagrams/<name>/draw.mjs`:
+
+   ```js
+   import { diagram, C } from '<skill dir>/scripts/kit.mjs'
+   const d = await diagram(1400, 650)
+   d.title('Title', 'short subtitle')
+   d.rect(40, 120, 300, 160, { stroke: C.orange })
+   d.text(190, 150, 'Site name', { size: 20 })
+   d.arrow([340, 200], [600, 200], { stroke: C.green })
+   d.save('.tmp/diagrams/<name>/diagram')
+   ```
+
+   The kit has `rect`, `fillRect`, `line`, `path`, `circle`, `text`, `head`, `arrow`, `title` and `save`. The first run installs roughjs, resvg and the Patrick Hand font into `~/.cache/dot-diagram`.
+3. Run `node .tmp/diagrams/<name>/draw.mjs`.
+4. Open and inspect the PNG. Fix overlaps, clipped text, crossing lines and empty space. Render again and repeat until the diagram is clean.
+
+## Reply
+
+Give the PNG and SVG paths and each detail you assumed.

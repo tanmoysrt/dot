@@ -1,33 +1,35 @@
 ---
 name: pr-comments
-description: Triage review comments on a pull request, from Greptile, other bots or people. Fix the valid ones, reply to and resolve the rest, and repeat until the review is clean. Use for /dot:pr-comments, "check greptile", "fix review comments", "reply on the pr", "until 5/5".
+description: Triage pull request review comments from Greptile, other bots or people. Fix valid comments, reply to and resolve the rest, and repeat until no thread is open. Use for /dot:pr-comments, "check greptile", "fix review comments", "reply on the pr" or "until 5/5".
 disable-model-invocation: true
 ---
 
 # Pull request comments
 
-Judge each review comment on its merits. Fix what is right. Answer what is wrong. Repeat until no thread is open.
+Judge each review comment on its merits. Fix valid comments and answer invalid ones. Repeat until no thread is open.
 
 ## Non-negotiables
 
-- A bot is not always right. Read the code before you agree.
-- Fix a valid comment at the root, with the smallest diff. Follow **no-compat** and **no-tests** in [principles.md](../../principles.md).
-- Replies are 1 to 2 lines, in plain English. No thanks, no apology.
-- Do not commit or push without the user's approval, unless the user said to loop on their own.
-- Stop after 5 rounds and report what is still open.
+- Read the code before agreeing with a bot.
+- Fix valid comments at the root with the smallest diff. Follow **no-compat** and **no-tests** in [principles.md](../../principles.md).
+- Keep replies to 1 to 2 lines in plain English. Do not thank or apologize.
+- Do not commit or push without user approval, unless the user asked you to loop on your own.
+- Stop after 5 rounds and report open threads.
 
 ## Steps
 
-1. Run `dotkit pr threads <number>`. It lists each open thread with its ID, file, line and the bot confidence score.
-2. For each thread, read the code at that line. Mark it valid or invalid, with a one-line reason.
-3. Show the triage as a table. Wait for approval, unless the user said "fix all" or "auto fix".
-4. Fix the valid threads. Commit and push only after the user approves, or when the user said to loop on their own. Reply with `dotkit pr reply <thread> "Fixed in <sha>: <what>"`.
-5. Reply to each invalid thread with the reason: `dotkit pr reply <thread> "<reason>"`. For a backward compatibility comment on code not in production, say it is the first version.
-6. Resolve each answered thread: `dotkit pr resolve <thread>`.
+1. Run `dotkit pr threads <number>`. It lists each open thread with its ID, file, line and bot confidence score.
+2. For each thread, read the code at that line. Mark it valid or invalid and give a one-line reason.
+3. Show the triage as a table. Wait for approval unless the user said "fix all" or "auto fix".
+4. Fix valid threads. Commit and push only after user approval or when the user asked you to loop on your own. Reply with `dotkit pr reply <thread> "Fixed in <sha>: <what>"`.
+5. Reply to each invalid thread with its reason: `dotkit pr reply <thread> "<reason>"`. For a backward compatibility comment on code not in production, say it is the first version.
+6. Resolve each answered thread with `dotkit pr resolve <thread>`.
 7. When the user asks for a new bot review, comment `@greptile-apps review` with `gh pr comment <number> --body`.
-8. Wait for the new review and the checks (`gh pr checks <number>`). Go back to step 1 until no thread is open and the checks pass.
+8. Wait for the new review and checks with `gh pr checks <number>`. Return to step 1 until no thread is open and checks pass.
 
 ## Reply
+
+Show the thread, verdict and action in this format:
 
 ```
 Thread                     Verdict   Action
