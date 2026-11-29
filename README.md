@@ -1,6 +1,6 @@
 # dot
 
-Tanmoy's skill pack for Claude Code, Codex and pi. Its 23 skills help you understand, design, clean and ship code. The `dotkit` CLI runs the checks that a script does better than a model.
+Tanmoy's skill pack for Claude Code, Codex and pi. Its 25 skills help you understand, design, clean and ship code. The `dotkit` CLI runs the checks that a script does better than a model.
 
 ## How skills start
 
@@ -68,7 +68,9 @@ Run `/dot:dot` or `dotkit index` for the full list.
 | | `review` | slash | Review your own work, with a Codex second opinion |
 | | `pr-comments` | slash | Triage review comments from bots and people |
 | | `pr-review` | slash | Review another person's pull request |
-| Other | `handover` | slash | Write a prompt so another agent can continue |
+| Other | `overnight` | slash | Work through a list of items while you are away |
+| | `show` | auto | Open a file, diff or editor in a kitty overlay or split |
+| | `handover` | slash | Write a prompt so another agent can continue |
 | | `work-log` | slash | Summarize your work for a week or a month |
 | | `dot` | auto | List the skills and choose the right one |
 
@@ -89,5 +91,6 @@ dotkit lint <rule>                comments, compat, names, complexity, prose, co
 dotkit chart <file.mmd>           ASCII state chart
 dotkit tla check|chart|scaffold   PlusCal and TLC, state chart, property tests
 dotkit pr threads|reply|resolve   pull request review threads
+dotkit show <file> [--split]      file, --diff or --edit in a kitty overlay or split pane
 dotkit review                     Codex second opinion after your own review (Sol for code, Luna for text), skips when Codex is not available
 ```
