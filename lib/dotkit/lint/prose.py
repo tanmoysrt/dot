@@ -82,4 +82,4 @@ def is_wrapped(lines, number):
 
 def is_paragraph(text):
     stripped = text.strip()
-    return bool(stripped) and not re.match(r"^([#>|*+-]|\d+\.|<|```|\s{4})", text) and not stripped.startswith(("- ", "|"))
+    return bool(stripped) and not re.match(r"^([#>|*+-]|<|```|\s{4})", text) and not re.match(r"(- |\||\d+\. )", stripped)
