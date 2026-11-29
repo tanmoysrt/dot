@@ -10,6 +10,7 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 - **smallest-diff**: Make the change in the fewest clear lines. Do not add a helper, layer or file for one use.
 - **verify**: Check the code, framework source or real system before you state how it behaves. Mark a guess as a guess.
 - **no-commit**: Do not stage, commit or push unless the user asks. Do not add a co-author, session or "generated with" line.
+- **lessons**: When a review, a check or the user finds your mistake, save its cause and fix in the agent memory. Then a later agent does not repeat it. Do not save a one-time fact or what the repo already records.
 - **tests**: Follow the test rule of the repo. When it asks for tests, add a focused test for each bug fix and behavior change. When it does not, write tests only when the user asks. A test must catch a real regression. Do not test hard-coded values or mock the whole path.
 
 ## Design
@@ -21,6 +22,9 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 - **code-shape**: Give each function one job. Try to keep a file under 500 lines. This is a guide, not a hard limit. When a file grows past it, look for a split by responsibility. Put public and high-level functions at the top of a file and low-level helpers at the bottom.
 - **separate-logic**: Keep business logic apart from database, network and framework code. Then each part can be read and tested alone.
 - **fsm**: Model a lifecycle as a finite-state machine: named states, allowed transitions and one place that changes state.
+- **idempotent**: Make each operation safe to run again. A job, migration, script or API call that runs twice must leave the same final state as one run.
+- **subtract-first**: Before you add code, look for code to remove or reuse. The best fix often deletes lines.
+- **migrate-then-delete**: To replace an API, field or function, move all callers to the new one first. Before production, do it in the same change. After production, delete the old one only when no caller is left.
 - **no-compat**: Before production, change code in place. Do not add a shim, alias, fallback, migration patch or comment about old behavior. After production, keep contracts compatible. Ask if unsure.
 
 ## Text
