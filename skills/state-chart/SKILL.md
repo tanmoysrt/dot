@@ -1,6 +1,6 @@
 ---
 name: state-chart
-description: Draw a system lifecycle, check its rules by hand, and show the shortest path to each bug. Use for "state chart", "state machine", "state diagram", "lifecycle", "FSM", "flow of states" or status field design. Not for TLA+ or PlusCal models: use dot:formal-verify.
+description: Draw a system lifecycle, check its rules by hand, and show the shortest path to each bug. Use for "state chart", "state machine", "state diagram", "lifecycle", "FSM", "flow of states" or status field design. Not for TLA+ or PlusCal models. Use dot:formal-verify.
 ---
 
 # State chart

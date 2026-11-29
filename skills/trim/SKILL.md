@@ -1,6 +1,6 @@
 ---
 name: trim
-description: Cut needless comments, docstrings and docs in a diff. Use for "trim", "remove verbosity", "too many comments", "clean up comments" or before a commit or pull request.
+description: Cut needless code comments and docstrings, and keep new ones out. Use for "remove useless comments", "don't add useless comments", "verbose docstrings", "trim", or before a commit or pull request. Load it before you write code when the user asks for few comments.
 ---
 
 # Trim

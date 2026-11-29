@@ -32,6 +32,9 @@ class Skill:
             found.append(f"name {self.name!r} does not match the folder")
         if not self.description:
             found.append("no description")
+        raw_value = self.meta.get("description", "")
+        if ": " in raw_value and not raw_value.startswith(("\"", "'")):
+            found.append("description has ': ', which is not valid YAML without quotes")
         for path in self.markdown_files():
             with open(path) as file:
                 raw = file.read()

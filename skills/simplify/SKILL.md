@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: Make a change smaller and clearer without changing its behavior. Use for "simplify", "reduce lines", "over-engineered", "YAGNI", "too complex" or "make it cleaner".
+description: Make code smaller and clearer without changing its behavior. Use for "simplify", "looks complex", "make it simpler", "reduce lines", "over-engineered" or "YAGNI", in any language. Load it together with any code style skill.
 ---
 
 # Simplify

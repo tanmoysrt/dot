@@ -1,6 +1,6 @@
 ---
 name: prose
-description: Write or fix docs, READMEs, plans, pull request text and commit messages in Simplified Technical English. Use for "STE", "simplified English", "rewrite this", "too wordy", "no em dash" or any doc you write. Not for code or identifiers.
+description: Write or fix text in Simplified Technical English (ASD-STE100), such as docs, READMEs, plans, replies, messages, pull request and commit text. Use for "STE", "simplified English", "craft a reply", "rewrite this", "too wordy", "long paragraphs" or "no em dash". Not for code or identifiers.
 ---
 
 # Prose
