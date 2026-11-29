@@ -33,11 +33,11 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
 
    ```js
    import { diagram, C } from '<skill dir>/scripts/kit.mjs'
-   const d = await diagram(1400, 560)
-   d.rect(40, 40, 300, 160, { stroke: C.orange })
-   d.text(190, 70, 'Site name', { size: 20 })
-   d.arrow([340, 120], [600, 120], { stroke: C.green })
-   d.save('.tmp/diagrams/<name>/diagram')
+   const drawing = await diagram(1400, 560)
+   drawing.rect(40, 40, 300, 160, { stroke: C.orange })
+   drawing.text(190, 70, 'Site name', { size: 20 })
+   drawing.arrow([340, 120], [600, 120], { stroke: C.green })
+   drawing.save('.tmp/diagrams/<name>/diagram')
    ```
 
    The kit has `rect`, `fillRect`, `line`, `path`, `circle`, `text`, `head`, `arrow` and `save`. The first run installs roughjs, resvg and the Patrick Hand font into `~/.cache/dot-diagram`.
@@ -48,15 +48,15 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
 
 ## Box diagrams
 
-`scripts/boxes.mjs` lays out boxes on a character grid. The ASCII for chat and the hand-drawn PNG use the same layout. Colors, fills and curves change only the PNG and SVG.
+`scripts/boxes.mjs` lays out boxes on a character grid. The ASCII for chat and the hand-drawn PNG use the same layout. Colors and fills change only the PNG and SVG. A curve also makes its gap wider in the ASCII.
 
 ```js
-import { boxes, site, box, group, item, link } from '<skill dir>/scripts/boxes.mjs'
+import { boxes, site, box, group, item, link, C, L } from '<skill dir>/scripts/boxes.mjs'
 const vm = box('VM flows', 'eBPF hash%N')
 const tunnels = [item('wg1', 'own CPU'), item('wg2', 'own CPU'), '...', item('wg16', 'own CPU')]
 const all = group('tunnels', tunnels)
 const bondA = box('bond0', 'l3+4'), bondB = box('bond0'), wgB = box('wg1..16', '16 CPUs')
-const d = boxes([
+const drawing = boxes([
   site('Host A', [vm, all, bondA]),
   site('Host B', [bondB, wgB]),
 ], [
@@ -65,8 +65,8 @@ const d = boxes([
   link(bondA, bondB, { label: '2x 25G', below: '45-49G' }),
   link(bondB, wgB),
 ])
-d.print()                                    // ASCII only, for chat
-await d.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
+drawing.print()                                    // ASCII only, for chat
+await drawing.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
 ```
 
 | Function | Draws |
@@ -75,8 +75,10 @@ await d.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
 | `group(title, items, style)` | A dashed box of repeated parts. A string item, such as `'...'`, is text only. |
 | `item(name, fact, style)` | One line in a group. A link can start or end at it. |
 | `site(title, columns, style)` | An outer box for a machine or site. A column is a node, or a list of nodes from top to bottom. |
-| `link(from, to, options)` | An arrow from left to right. Options: `label` above, `below`, `stroke`, `dash: true`, `curve: true`, `both: true` (a head at each end). |
+| `link(from, to, options)` | An arrow from left to right. Options: `label` (above the link, or below a curve that goes down when there is no `below`), `below`, `stroke`, `width` (line width, default 1.8), `dash: true`, `curve: true` (an S-curve in the PNG, good for a fan-out. Give all bent links in the same gap a curve, or none), `both: true` (a head at each end). |
 | `boxes(columns, links, { legend })` | The diagram. Top-level columns go from left to right. `legend` is a list of `[text, { stroke, dash }]`. |
+
+Styles take colors from `C` (lines and text) and `L` (light fills), which `boxes.mjs` exports. Each has `blue`, `green`, `red`, `orange`, `violet`, `teal`, `pink`, `yellow`, `gray` and `ink`. Give a box the same color for its stroke and fill, such as `{ stroke: C.blue, fill: L.blue }`, and give its links that stroke.
 
 Styles:
 
@@ -88,7 +90,7 @@ Styles:
 Boxes cannot show some shapes, such as disk squares, fans or RAM sticks. Give the box room with `width` and `rows`, then draw the shapes with a hook. `at(node)` gives `x`, `y`, `w` and `h` in pixels. Its `row(i)` and `column(i)` give the center of inner row or column `i`, from 0. The ASCII does not show these shapes.
 
 ```js
-await d.save('.tmp/diagrams/<name>/diagram', {
+await drawing.save('.tmp/diagrams/<name>/diagram', {
   draw(kit, at, C) {
     const ram = at(ramBox) // ramBox = box('RAM', '512 GB', { width: 22, rows: 4 })
     for (let stick = 0; stick < 8; stick++) kit.fillRect(ram.column(9) + stick * 12, ram.row(0) - 8, 8, 60, '#7048e855', { stroke: C.violet })
@@ -96,7 +98,7 @@ await d.save('.tmp/diagrams/<name>/diagram', {
 })
 ```
 
-The layout puts lines between boxes, joins links that go to the same box, and sizes the gaps to fit labels. It stops with an error when a link goes to the left, crosses a box or crosses another link. Then change the order of the columns. It warns when the drawing is 90 columns or wider. Then use shorter names, or put fewer boxes in a row, until the warning stops.
+The layout puts lines between boxes, joins links that go to the same box, and sizes the gaps to fit labels. It stops with an error when a link goes to the left, crosses a box or crosses another link. Then change the order of the columns. It warns when the drawing, with its legend, is 90 columns or wider. Then use shorter names, or put fewer boxes in a row, until the warning stops.
 
 ## Reply
 

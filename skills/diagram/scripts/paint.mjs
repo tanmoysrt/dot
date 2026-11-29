@@ -27,8 +27,8 @@ export function at(target) {
     y: top,
     w: target.w * CELL_WIDTH,
     h: target.h * CELL_HEIGHT,
-    // The center of inner row or column `index`, from 0. An item has one row, its own.
-    row: (index) => pixelY(target.y + (target.kind === 'item' ? 0 : 1) + index),
+    // The center of inner row or column `index`, from 0. An item has one row, its own. A group's row 0 is its first item.
+    row: (index) => pixelY(target.y + ({ item: 0, group: 2 }[target.kind] ?? 1) + index),
     column: (index) => pixelX(target.x + (target.kind === 'item' ? 0 : 1) + index),
   }
 }
@@ -44,13 +44,13 @@ function paintNode(target, kit, background) {
   }
   if (target.kind === 'group') {
     paintRectangle(kit, target, { dash: true, ...style }, C.green)
-    paintTitle(kit, target, style.fill || background, style.color)
+    paintTitle(kit, target, background, style.color, style.fill)
     paintItems(kit, target)
     return
   }
   if (target.kind === 'site') {
     paintRectangle(kit, target, style, C.ink)
-    paintTitle(kit, target, background, style.color)
+    paintTitle(kit, target, background, style.color, style.fill)
   }
   target.stacks.flat().forEach((child) => paintNode(child, kit, style.fill || background))
 }
@@ -68,7 +68,7 @@ function paintItems(kit, target) {
 function paintLinks(links, kit) {
   const heads = new Set()
   for (const each of links) {
-    const style = { stroke: each.stroke || C.ink, ...(each.dash ? { dash: DASH } : {}), ...(each.width ? { strokeWidth: each.width } : {}) }
+    const style = { stroke: each.stroke || C.ink, strokeWidth: each.width || 1.8, ...(each.dash ? { dash: DASH } : {}) }
     const points = each.points.map(([row, column]) => [pixelX(column), pixelY(row)])
     points[0][0] -= CELL_WIDTH / 2
     points[points.length - 1][0] += CELL_WIDTH / 2
@@ -80,17 +80,22 @@ function paintLinks(links, kit) {
     addHead(kit, heads, points[points.length - 1], 0, style.stroke)
     if (each.both) addHead(kit, heads, points[0], Math.PI, style.stroke)
     for (const [text, place] of [[each.label, each.labelAt], [each.below, each.belowAt]]) {
-      if (text) kit.text(textX(place.column), pixelY(place.row), text, { size: 14, anchor: 'start', color: style.stroke })
+      if (!text) continue
+      const background = fillAround(each.container)
+      kit.fillRect(textX(place.column) - 3, pixelY(place.row) - CELL_HEIGHT / 2 + 2, text.length * CELL_WIDTH + 6, CELL_HEIGHT - 4, background, { stroke: 'none', roughness: 0 })
+      kit.text(textX(place.column), pixelY(place.row), text, { size: 14, anchor: 'start', color: style.stroke })
     }
   }
 }
 
-// An S-curve inside the link's gap, with straight lines from the source and to the target, so the curve does not cross other boxes.
+// An S-curve across the link's gap, with straight lines from the source and to the target, so the curve does not cross other boxes.
+// All curves in a gap share the same control points in x, so they fan out and do not cross.
 function curve(points, each) {
-  const [[x1, y1], [bend], , [x2, y2]] = points
+  const [[x1, y1], , , [x2, y2]] = points
   const left = Math.max(x1, pixelX(each.gapStart) - CELL_WIDTH / 2)
   const right = Math.min(x2, pixelX(each.gapEnd) + CELL_WIDTH / 2)
-  return `M ${x1} ${y1} L ${left} ${y1} C ${bend} ${y1}, ${bend} ${y2}, ${right} ${y2} L ${x2} ${y2}`
+  const middle = (left + right) / 2
+  return `M ${x1} ${y1} L ${left} ${y1} C ${middle} ${y1}, ${middle} ${y2}, ${right} ${y2} L ${x2} ${y2}`
 }
 
 function paintLegend(legend, top, kit) {
@@ -114,10 +119,26 @@ function paintRectangle(kit, target, style, defaultStroke) {
   kit.rect(pixelX(target.x), pixelY(target.y), (target.w - 1) * CELL_WIDTH, (target.h - 1) * CELL_HEIGHT, options)
 }
 
-function paintTitle(kit, target, background, color) {
+// The title sits on the top border: its top half is on the outside color, its bottom half on the fill.
+function paintTitle(kit, target, outside, color, inside = outside) {
   const left = pixelX(target.x + 2)
-  kit.fillRect(left, pixelY(target.y) - CELL_HEIGHT / 2, (target.title.length + 2) * CELL_WIDTH, CELL_HEIGHT, background, { stroke: 'none', roughness: 0 })
+  const width = textWidth(target.title, 17) + 2 * CELL_WIDTH
+  const top = pixelY(target.y) - CELL_HEIGHT / 2
+  const flat = { stroke: 'none', roughness: 0 }
+  kit.fillRect(left, top, width, CELL_HEIGHT / 2, outside, flat)
+  kit.fillRect(left, top + CELL_HEIGHT / 2, width, CELL_HEIGHT / 2, inside, flat)
   kit.text(left + CELL_WIDTH, pixelY(target.y), target.title, { size: 17, anchor: 'start', color: color || C.ink })
+}
+
+function fillAround(container) {
+  for (let current = container; current; current = current.parent) if (current.style?.fill) return current.style.fill
+  return '#ffffff'
+}
+
+// An estimate of the Patrick Hand text width, wide enough for wide letters such as W and M.
+function textWidth(text, size) {
+  const em = (char) => (/[WMmw@%]/.test(char) ? 0.8 : /[il.,:;'|!·\s]/.test(char) ? 0.3 : /[A-Z0-9]/.test(char) ? 0.58 : 0.5)
+  return [...text].reduce((sum, char) => sum + em(char) * size, 0)
 }
 
 const pixelX = (column) => MARGIN + column * CELL_WIDTH + CELL_WIDTH / 2

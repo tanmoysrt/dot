@@ -1,8 +1,8 @@
 // Hand-drawn diagram kit: roughjs shapes, Patrick Hand text, SVG and PNG output.
 // Usage in a drawing script:
 //   import { diagram } from '<skill dir>/scripts/kit.mjs'
-//   const d = await diagram(1400, 650)
-//   d.rect(40, 120, 300, 160); d.save('out/diagram')
+//   const drawing = await diagram(1400, 650)
+//   drawing.rect(40, 120, 300, 160); drawing.save('out/diagram')
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -13,7 +13,9 @@ const CACHE = join(homedir(), '.cache', 'dot-diagram')
 const FONT = join(CACHE, 'PatrickHand.ttf')
 const FONT_URL = 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/patrickhand/PatrickHand-Regular.ttf'
 
-export const C = { ink: '#1e1e1e', blue: '#1971c2', green: '#2f9e44', red: '#e03131', gray: '#868e96', orange: '#e8590c', violet: '#7048e8' }
+export const C = { ink: '#1e1e1e', blue: '#1971c2', green: '#2f9e44', red: '#e03131', gray: '#868e96', orange: '#e8590c', violet: '#7048e8', teal: '#0c8599', pink: '#c2255c', yellow: '#f08c00' }
+// Light fills that go with each color in C.
+export const L = { ink: '#f1f3f5', blue: '#d0ebff', green: '#d3f9d8', red: '#ffe3e3', gray: '#f1f3f5', orange: '#ffe8cc', violet: '#e5dbff', teal: '#c5f6fa', pink: '#ffdeeb', yellow: '#fff3bf' }
 
 export async function diagram(width, height) {
   const { rough, Resvg } = await load()

@@ -2,13 +2,15 @@
 // Usage in a drawing script:
 //   import { boxes, site, box, group, link } from '<skill dir>/scripts/boxes.mjs'
 //   const vm = box('VM flows', 'eBPF hash%N'), bond = box('bond0', 'l3+4')
-//   const d = boxes([site('Host A', [vm, bond])], [link(vm, bond)])
-//   d.print()                              // ASCII only
-//   await d.save('.tmp/diagrams/x/diagram') // diagram.txt, .svg and .png
+//   const drawing = boxes([site('Host A', [vm, bond])], [link(vm, bond)])
+//   drawing.print()                              // ASCII only
+//   await drawing.save('.tmp/diagrams/x/diagram') // diagram.txt, .svg and .png
 // Styles change only the PNG and SVG. The ASCII keeps the same layout.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { paint } from './paint.mjs'
+
+export { C, L } from './kit.mjs'
 
 const MAX_WIDTH = 90
 
@@ -23,7 +25,7 @@ export const group = (title, items, style = {}) => node('group', { title, items:
 export const item = (name, fact = '', style = {}) => node('item', { name, fact, style })
 /** An outer box for a machine or site. Each column is a node, or a list of nodes stacked from top to bottom. Style: stroke, fill, color, dash. */
 export const site = (title, columns, style = {}) => node('site', { title, columns, style })
-/** An arrow from left to right. Options: label (above), below, stroke, dash, curve, both. */
+/** An arrow from left to right. Options: label, below, stroke, width, dash, curve, both. */
 export const link = (from, to, options = {}) => ({ from, to, ...options })
 
 /** Options: legend, a list of [text, { stroke, dash }]. */
@@ -45,10 +47,12 @@ class BoxDiagram {
     const legendWidth = Math.max(0, ...legend.map(([text]) => text.length + 5))
     this.grid = new Grid(Math.max(this.root.w, legendWidth), this.root.h + (legend.length ? legend.length + 1 : 0))
     drawNode(this.root, this.grid)
-    this.links.forEach((each) => route(each, this.grid))
+    // Route from the top down, so parallel links take their bend columns in the same order each time.
+    ;[...this.links].sort((a, b) => a.from.y - b.from.y).forEach((each) => route(each, this.grid))
     this.links.forEach((each) => drawLabels(each, this.grid))
+    this.links.forEach((each) => checkCurve(each, this.links))
     legend.forEach(([text, style = {}], index) => this.grid.write(this.legendTop + index, 0, `${style.dash ? '╌╌╌' : '───'}  ${text}`))
-    if (this.root.w > MAX_WIDTH) console.error(`Warning: the diagram is ${this.root.w} columns wide. Keep it under ${MAX_WIDTH}.`)
+    if (this.grid.width >= MAX_WIDTH) console.error(`Warning: the diagram is ${this.grid.width} columns wide. Keep it under ${MAX_WIDTH}.`)
   }
 
   ascii() {
@@ -100,7 +104,7 @@ function plan(each, links) {
 // Widen the gap so it fits the labels, and one bend column for each parallel link.
 function reserveGap(each, links) {
   const text = Math.max((each.label || '').length, (each.below || '').length)
-  const need = text ? text + 4 : 4
+  const need = Math.max(text ? text + 4 + (each.both ? 2 : 0) : 4, each.curve ? 10 : 0)
   each.bundle = links.filter((other) => other.container === each.container && other.gap === each.gap && !other.fanIn && !other.fanOut).length
   const needs = each.container.gapNeeds
   needs[each.gap] = Math.max(needs[each.gap] || 0, need, each.bundle + 3)
@@ -124,7 +128,7 @@ function measure(target) {
     const nameWidth = Math.max(0, ...target.items.map((entry) => entry.name.length))
     target.items.forEach((entry) => { entry.text = entry.fact ? entry.name.padEnd(nameWidth + 2) + entry.fact : entry.name })
     target.w = Math.max(target.title.length + 6, target.style.width || 0, ...target.items.map((entry) => entry.text.length + 4))
-    target.h = Math.max(target.items.length, 1) + 2
+    target.h = Math.max(target.items.length, 1) + 3
     return
   }
   target.stacks.flat().forEach(measure)
@@ -144,7 +148,7 @@ function place(target, x, y) {
   Object.assign(target, { x, y })
   if (target.kind === 'box') return
   if (target.kind === 'group') {
-    target.items.forEach((entry, index) => Object.assign(entry, { x: x + 2, y: y + 1 + index, w: target.w - 4, h: 1 }))
+    target.items.forEach((entry, index) => Object.assign(entry, { x: x + 2, y: y + 2 + index, w: target.w - 4, h: 1 }))
     return
   }
   const padding = target.kind === 'site' ? 2 : 0
@@ -304,6 +308,8 @@ function rows(each, source, target) {
 function bendColumns(each, gapStart, gapEnd, direction) {
   if (!direction) return [null]
   const all = Array.from({ length: gapEnd - gapStart - 1 }, (_, index) => gapStart + 1 + index)
+  // A head at the start needs a straight run before the bend.
+  if (each.both) all.push(...all.splice(0, 2))
   if (each.fanIn || each.fanOut || each.label || each.below) return all
   const middle = gapStart + Math.floor((gapEnd - gapStart) / 2)
   if (each.bundle < 2) return all.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))
@@ -345,8 +351,17 @@ function drawLabels(each, grid) {
     }
     throw new Error(`link ${label(each.from)} -> ${label(each.to)}: no room for the label "${text}"`)
   }
-  if (each.label) each.labelAt = place(each.label, -1)
+  // A curve comes in from the source side, so a lone label goes on the other side.
+  const awayFromCurve = each.curve && !each.below && each.points[0][0] < each.targetRow ? 1 : -1
+  if (each.label) each.labelAt = place(each.label, awayFromCurve)
   if (each.below) each.belowAt = place(each.below, 1)
+}
+
+// A curve leaves the bend column of its route, so it can cross a straight link in the same gap.
+function checkCurve(each, links) {
+  if (!each.curve) return
+  const straight = links.find((other) => !other.curve && other.container === each.container && other.gap === each.gap && other.points.length === 4)
+  if (straight) throw new Error(`link ${label(each.from)} -> ${label(each.to)}: a curve shares its gap with the bent link ${label(straight.from)} -> ${label(straight.to)}. Give both links curve: true, or neither`)
 }
 
 const label = (target) => target.name || target.title || target.kind
