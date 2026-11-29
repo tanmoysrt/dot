@@ -4,17 +4,17 @@ from dotkit.lint import CODE, Finding
 from dotkit.words import split_identifier
 
 HASH = (".py",)
-TOP_ALLOWED = re.compile(r"^(#!|# -\*-|//go:build|// \+build|# type:|// @ts-)|copyright|license|spdx", re.I)
 HISTORY = re.compile(
     r"\b(previously|used to|no longer|now we|we now|changed to|instead of the old|old (code|way|behaviou?r|version)"
-    r"|legacy|backward|for compat|fix(ed)? for|workaround|hack|was added|we added|added to)\b", re.I)
+    r"|legacy|backward|for compat|fix(ed)? for|hack|was added|we added|added to)\b", re.I)
 CODE_LIKE = re.compile(r"(^\s*(return|import|from|if|for|def|func|const|let|var)\b.*)|[;{}]\s*$|\)\s*$|^\s*\w+(\.\w+)* = ")
 STOP_WORDS = {"the", "and", "for", "with", "this", "that", "from", "into", "then", "when", "of", "to", "a", "an", "is", "it"}
-LONG_BLOCK = 2
+LARGE_BLOCK = 3
+OPENS_BLOCK = ("{", ":", "(", "[")
 
 
 class CommentLint:
-    """Comments that narrate the change, repeat the code, sit at the top of a file or run too long."""
+    """Comments that narrate the change, repeat the code or are not set apart from the code above."""
 
     def __init__(self, diff):
         self.diff = diff
@@ -25,12 +25,9 @@ class CommentLint:
             if text is None:
                 continue
             yield from self.check(line, text)
-        yield from self.long_blocks()
-        yield from self.long_docstrings()
+        yield from self.crowded_blocks()
 
     def check(self, line, text):
-        if line.number <= 3 and not TOP_ALLOWED.search(line.text):
-            yield Finding(line.path, line.number, "top-comment", "comment at the top of the file")
         if HISTORY.search(text):
             yield Finding(line.path, line.number, "history", f"explains the change or old code: {text[:60]}")
         if CODE_LIKE.search(text):
@@ -46,27 +43,23 @@ class CommentLint:
         code_words = {word for token in re.findall(r"\w+", following) for word in split_identifier(token)}
         return len(words & code_words) / len(words) >= 0.7
 
-    def long_blocks(self):
-        run = []
+    def crowded_blocks(self):
+        block = []
         for line in self.diff.lines(CODE):
             is_comment = comment_text(line.path, line.text) is not None
-            if is_comment and run and run[-1].path == line.path and run[-1].number == line.number - 1:
-                run.append(line)
+            if is_comment and block and block[-1].path == line.path and block[-1].number == line.number - 1:
+                block.append(line)
                 continue
-            yield from block_finding(run)
-            run = [line] if is_comment else []
-        yield from block_finding(run)
+            yield from self.spacing_finding(block)
+            block = [line] if is_comment else []
+        yield from self.spacing_finding(block)
 
-    def long_docstrings(self):
-        for line in self.diff.lines(HASH):
-            stripped = line.text.strip()
-            if stripped.startswith(('"""', "'''")) and not (len(stripped) > 3 and stripped.endswith(stripped[:3])):
-                yield Finding(line.path, line.number, "docstring", "docstring longer than one line")
-
-
-def block_finding(run):
-    if len(run) > LONG_BLOCK:
-        yield Finding(run[0].path, run[0].number, "long", f"{len(run)}-line comment, keep 1 to 2 lines")
+    def spacing_finding(self, block):
+        if len(block) < LARGE_BLOCK or block[0].number < 2:
+            return
+        above = self.diff.file_lines(block[0].path)[block[0].number - 2].strip()
+        if above and not above.endswith(OPENS_BLOCK):
+            yield Finding(block[0].path, block[0].number, "spacing", "add a blank line above this comment")
 
 
 def comment_text(path, text):

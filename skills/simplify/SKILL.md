@@ -13,10 +13,10 @@ Write code that a new engineer can read and change. Keep its behavior the same.
 - When the user asks for one part (structure, names or comments), change only that part. For a general cleanup before a commit or pull request, do all three.
 - Follow the repo rules, then the patterns already in the code.
 - Do not add an abstraction, helper or file for one use.
-- Keep code clear. Leave a blank line between logical blocks.
+- In a function, put a blank line between blocks that do different steps, such as load, check, change and save. The blank line is enough. Do not add a comment to name a block.
 - Keep each function's complexity at 8 or less.
 - Use full words and one name for each concept. Follow [naming.md](references/naming.md).
-- Comment only on things the code cannot explain. Follow [comments.md](references/comments.md).
+- Comment only what the code cannot say, such as a strange case or an external quirk. Follow [comments.md](references/comments.md).
 - Propose a public API, field, route or DocType rename before changing it.
 
 ## Steps

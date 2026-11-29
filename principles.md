@@ -27,6 +27,6 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 - **ste**: Use Simplified Technical English: short, common words, active voice and one idea per sentence.
 - **no-slop**: Use no em dash, semicolon, exclamation mark, emoji, marketing word or dramatic text.
 - **names**: Use full words, not abbreviations. Use one name for each thing in code, docs, API and UI.
-- **comments**: Explain only a surprise or an external quirk. Do not explain the change, old code or the obvious. Do not add a comment at the top of a file.
+- **comments**: Explain only what the code cannot say: a strange case, an external quirk or a rule that must hold. Say when it happens, what breaks, why the code prevents it and a reference when one exists. Put the comment next to the line it explains. In a function, separate blocks that do different steps with a blank line, not with a comment. Do not explain the change or old code, and do not repeat what a reader can get from the code. Add a comment at the top of a file only when the file needs context that its name does not give.
 - **markdown**: In Markdown, put each paragraph on one line. Do not hard-wrap. Describe current behavior only.
 - **ascii**: In chat, draw diagrams, layouts and state charts in ASCII. Do not use Mermaid or other source text.
