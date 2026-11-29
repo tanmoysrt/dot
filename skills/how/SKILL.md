@@ -1,6 +1,6 @@
 ---
 name: how
-description: Explain how code or a system works now, step by step, in plain words with a small ASCII diagram. Use for any question about current behavior, such as "how does X work", "tell me how we do X", "explain with diagram", "walk me through", "what happens when", "do we check X or not". Load it before you search the code for the answer. Not for why a design exists. Use dot:why.
+description: Explain how code or a system works now, step by step, in plain words with a small ASCII diagram. Use for any question about current behavior, such as "how does X work", "tell me how we do X", "explain with diagram", "walk me through", "what happens when", "do we check X or not". Load it before you search the code for the answer. Not for why a design exists. Use dot:why. Not for a beginner explanation. Use dot:explain.
 ---
 
 # How

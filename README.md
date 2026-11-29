@@ -19,7 +19,7 @@ Run `/dot:dot` or `dotkit index` for the list. The shared rules are in [principl
 
 | Group | Skills |
 |---|---|
-| Understand | `why`, `how`, `figure-out` |
+| Understand | `why`, `how`, `explain`, `figure-out` |
 | Design | `erd`, `doctype-design`, `mockup`, `state-chart`, `formal-verify`, `diagram` |
 | Clean | `simplify`, `no-compat`, `prose` |
 | Safety | `blast-radius`, `correct` |
