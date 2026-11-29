@@ -23,7 +23,10 @@ Explain system flow. Give the user its code path and limits.
 
 ## Reply
 
-- Say what X does in one sentence.
-- Add a small ASCII diagram when the flow has 3 or more parts.
-- List one numbered step per hop, each with a `file:line`.
-- Note relevant limits and failure cases.
+Use this order:
+
+1. **Main idea:** one or two sentences in bold that say what X does and the key fact that explains it.
+2. **Diagram:** an ASCII diagram by **ascii** when the flow has 3 or more parts.
+3. **Result:** the measured result or the final state, when there is one.
+4. **Steps:** one numbered step per hop. Start each step with a short bold phrase. Put its `file:line` at the end of the step.
+5. **Limits:** the relevant limits and failure cases, each with a short bold phrase first.
