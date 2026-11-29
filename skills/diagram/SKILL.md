@@ -1,6 +1,6 @@
 ---
 name: diagram
-description: Draw a hand-drawn Excalidraw-style diagram as a PNG and SVG file with roughjs. Use for "required diagrams", "draw the architecture", "infra diagram", "rack diagram", "diagram for the gp post" or "make an image of this flow". Not for a sketch inside a chat answer. Use dot:how.
+description: Draw a hand-drawn Excalidraw-style diagram as a PNG and SVG file with roughjs, and box diagrams as aligned ASCII from the same layout. Use for "required diagrams", "draw the architecture", "infra diagram", "rack diagram", "diagram for the gp post" or "make an image of this flow". Not for a sketch inside a chat answer. Use dot:how.
 ---
 
 # Diagram
@@ -41,9 +41,63 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
    ```
 
    The kit has `rect`, `fillRect`, `line`, `path`, `circle`, `text`, `head`, `arrow` and `save`. The first run installs roughjs, resvg and the Patrick Hand font into `~/.cache/dot-diagram`.
+
+   For hosts, parts and left-to-right links, use the box kit. It gives the ASCII, the SVG and the PNG from one layout. See [Box diagrams](#box-diagrams).
 3. Run `node .tmp/diagrams/<name>/draw.mjs`.
 4. Open and inspect the PNG. Fix overlaps, clipped text, crossing lines and empty space. Render again and repeat until the diagram is clean.
 
+## Box diagrams
+
+`scripts/boxes.mjs` lays out boxes on a character grid. The ASCII for chat and the hand-drawn PNG use the same layout. Colors, fills and curves change only the PNG and SVG.
+
+```js
+import { boxes, site, box, group, item, link } from '<skill dir>/scripts/boxes.mjs'
+const vm = box('VM flows', 'eBPF hash%N')
+const tunnels = [item('wg1', 'own CPU'), item('wg2', 'own CPU'), '...', item('wg16', 'own CPU')]
+const all = group('tunnels', tunnels)
+const bondA = box('bond0', 'l3+4'), bondB = box('bond0'), wgB = box('wg1..16', '16 CPUs')
+const d = boxes([
+  site('Host A', [vm, all, bondA]),
+  site('Host B', [bondB, wgB]),
+], [
+  link(vm, all),
+  ...tunnels.filter((entry) => typeof entry !== 'string').map((entry) => link(entry, bondA)),
+  link(bondA, bondB, { label: '2x 25G', below: '45-49G' }),
+  link(bondB, wgB),
+])
+d.print()                                    // ASCII only, for chat
+await d.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
+```
+
+| Function | Draws |
+|---|---|
+| `box(name, fact, style)` | A part, with at most one fact line |
+| `group(title, items, style)` | A dashed box of repeated parts. A string item, such as `'...'`, is text only. |
+| `item(name, fact, style)` | One line in a group. A link can start or end at it. |
+| `site(title, columns, style)` | An outer box for a machine or site. A column is a node, or a list of nodes from top to bottom. |
+| `link(from, to, options)` | An arrow from left to right. Options: `label` above, `below`, `stroke`, `dash: true`, `curve: true`, `both: true` (a head at each end). |
+| `boxes(columns, links, { legend })` | The diagram. Top-level columns go from left to right. `legend` is a list of `[text, { stroke, dash }]`. |
+
+Styles:
+
+- `box`: `stroke`, `fill`, `color` (name), `factColor`, `dash: true`, `width` and `rows` (inner size in cells, to make room for custom shapes), `text: false`.
+- `group`: `stroke`, `fill`, `color`, `dash: false` (a solid border).
+- `item`: `color`, `factColor`, `text: false`.
+- `site`: `stroke`, `fill`, `color`, `dash: true`.
+
+Boxes cannot show some shapes, such as disk squares, fans or RAM sticks. Give the box room with `width` and `rows`, then draw the shapes with a hook. `at(node)` gives `x`, `y`, `w` and `h` in pixels. Its `row(i)` and `column(i)` give the center of inner row or column `i`, from 0. The ASCII does not show these shapes.
+
+```js
+await d.save('.tmp/diagrams/<name>/diagram', {
+  draw(kit, at, C) {
+    const ram = at(ramBox)
+    for (let stick = 0; stick < 8; stick++) kit.fillRect(ram.column(9) + stick * 12, ram.row(0) - 8, 8, 60, '#7048e855', { stroke: C.violet })
+  },
+})
+```
+
+The layout puts lines between boxes, joins links that go to the same box, and sizes the gaps to fit labels. It stops with an error when a link goes to the left, crosses a box or crosses another link. Then change the order of the columns. It warns when the drawing is 90 columns or wider. Then use shorter names, or put fewer boxes in a row, until the warning stops.
+
 ## Reply
 
-Show an ASCII sketch of the final diagram in chat, so the user can check it without opening the image. Follow **ascii** in [principles.md](../../principles.md). Then give the PNG and SVG paths and each detail you assumed. When the user asks to see the image, open it with [show](../show/SKILL.md).
+Show an ASCII sketch of the final diagram in chat, so the user can check it without opening the image. Follow **ascii** in [principles.md](../../principles.md). Then give the PNG and SVG paths and the assumptions that change what the diagram means. When the user asks to see the image, open it with [show](../show/SKILL.md).

@@ -28,7 +28,7 @@ Teach one idea of the codebase to a reader who does not know it yet.
 
 1. **In one sentence:** what X is and why it exists, in bold.
 2. **Words to know:** a short list of terms, one plain line each.
-3. **The picture:** an ASCII diagram by **ascii** of the parts and how they connect.
+3. **The picture:** an ASCII diagram of the parts and how they connect. Make it with the box kit, as in the Diagram section of [how](../how/SKILL.md), and paste the ASCII that it prints. Do not draw boxes by hand.
 4. **One real example:** follow one real case step by step, in plain words.
 5. **Where it lives:** 3 to 5 `file:line` links to read next, in reading order.
 6. **Watch out:** 1 to 3 things that often confuse new people.

@@ -1,0 +1,125 @@
+// Hand-drawn SVG and PNG for a box diagram, from the same cells as the ASCII.
+// boxes.mjs calls paint(). A drawing script can add its own shapes with save(name, { draw(kit, at) {...} }).
+import { C, diagram } from './kit.mjs'
+
+export const CELL_WIDTH = 10
+export const CELL_HEIGHT = 22
+const MARGIN = 24
+const DASH = '6 6'
+
+export async function paint(boxDiagram, name, draw) {
+  const width = boxDiagram.grid.width * CELL_WIDTH + 2 * MARGIN
+  const height = boxDiagram.grid.height * CELL_HEIGHT + 2 * MARGIN
+  const kit = await diagram(width, height)
+  paintNode(boxDiagram.root, kit, '#ffffff')
+  paintLinks(boxDiagram.links, kit)
+  paintLegend(boxDiagram.legend, boxDiagram.legendTop, kit)
+  if (draw) draw(kit, at, C)
+  kit.save(name)
+}
+
+/** The pixel box of a node, with helpers for its rows and columns, for custom shapes. */
+export function at(target) {
+  const left = pixelX(target.x) - CELL_WIDTH / 2
+  const top = pixelY(target.y) - CELL_HEIGHT / 2
+  return {
+    x: left,
+    y: top,
+    w: target.w * CELL_WIDTH,
+    h: target.h * CELL_HEIGHT,
+    // The center of inner row or column `index`, from 0. An item has one row, its own.
+    row: (index) => pixelY(target.y + (target.kind === 'item' ? 0 : 1) + index),
+    column: (index) => pixelX(target.x + (target.kind === 'item' ? 0 : 1) + index),
+  }
+}
+
+function paintNode(target, kit, background) {
+  const style = target.style || {}
+  if (target.kind === 'box') {
+    paintRectangle(kit, target, style, C.ink)
+    if (style.text === false) return
+    kit.text(textX(target.x + 2), pixelY(target.y + 1), target.name, { size: 16, anchor: 'start', color: style.color || C.ink })
+    if (target.fact) kit.text(textX(target.x + 2), pixelY(target.y + 2), target.fact, { size: 13, anchor: 'start', color: style.factColor || C.gray })
+    return
+  }
+  if (target.kind === 'group') {
+    paintRectangle(kit, target, { dash: true, ...style }, C.green)
+    paintTitle(kit, target, style.fill || background, style.color)
+    paintItems(kit, target)
+    return
+  }
+  if (target.kind === 'site') {
+    paintRectangle(kit, target, style, C.ink)
+    paintTitle(kit, target, background, style.color)
+  }
+  target.stacks.flat().forEach((child) => paintNode(child, kit, style.fill || background))
+}
+
+function paintItems(kit, target) {
+  const factColumn = Math.max(0, ...target.items.map((entry) => entry.name.length)) + 2
+  for (const entry of target.items) {
+    const style = entry.style || {}
+    if (style.text === false) continue
+    kit.text(textX(entry.x), pixelY(entry.y), entry.name, { size: 15, anchor: 'start', color: style.color || C.ink })
+    if (entry.fact) kit.text(textX(entry.x + factColumn), pixelY(entry.y), entry.fact, { size: 13, anchor: 'start', color: style.factColor || C.gray })
+  }
+}
+
+function paintLinks(links, kit) {
+  const heads = new Set()
+  for (const each of links) {
+    const style = { stroke: each.stroke || C.ink, ...(each.dash ? { dash: DASH } : {}), ...(each.width ? { strokeWidth: each.width } : {}) }
+    const points = each.points.map(([row, column]) => [pixelX(column), pixelY(row)])
+    points[0][0] -= CELL_WIDTH / 2
+    points[points.length - 1][0] += CELL_WIDTH / 2
+    if (each.curve && points.length === 4) {
+      kit.path(curve(points, each), style)
+    } else {
+      kit.line(points, style)
+    }
+    addHead(kit, heads, points[points.length - 1], 0, style.stroke)
+    if (each.both) addHead(kit, heads, points[0], Math.PI, style.stroke)
+    for (const [text, place] of [[each.label, each.labelAt], [each.below, each.belowAt]]) {
+      if (text) kit.text(textX(place.column), pixelY(place.row), text, { size: 14, anchor: 'start', color: style.stroke })
+    }
+  }
+}
+
+// An S-curve inside the link's gap, with straight lines from the source and to the target, so the curve does not cross other boxes.
+function curve(points, each) {
+  const [[x1, y1], [bend], , [x2, y2]] = points
+  const left = Math.max(x1, pixelX(each.gapStart) - CELL_WIDTH / 2)
+  const right = Math.min(x2, pixelX(each.gapEnd) + CELL_WIDTH / 2)
+  return `M ${x1} ${y1} L ${left} ${y1} C ${bend} ${y1}, ${bend} ${y2}, ${right} ${y2} L ${x2} ${y2}`
+}
+
+function paintLegend(legend, top, kit) {
+  legend.forEach(([text, style = {}], index) => {
+    const y = pixelY(top + index)
+    kit.line([[pixelX(0) - CELL_WIDTH / 2, y], [pixelX(2) + CELL_WIDTH / 2, y]], { stroke: style.stroke || C.ink, ...(style.dash ? { dash: DASH } : {}) })
+    kit.text(textX(5), y, text, { size: 13, anchor: 'start', color: C.gray })
+  })
+}
+
+function addHead(kit, heads, [x, y], angle, color) {
+  const key = `${x},${y},${angle}`
+  if (!heads.has(key)) kit.head(x, y, angle, color)
+  heads.add(key)
+}
+
+function paintRectangle(kit, target, style, defaultStroke) {
+  const options = { stroke: style.stroke || defaultStroke, ...(style.dash ? { dash: DASH } : {}) }
+  if (style.fill) options.fill = style.fill
+  if (style.fill) options.fillStyle = 'solid'
+  kit.rect(pixelX(target.x), pixelY(target.y), (target.w - 1) * CELL_WIDTH, (target.h - 1) * CELL_HEIGHT, options)
+}
+
+function paintTitle(kit, target, background, color) {
+  const left = pixelX(target.x + 2)
+  kit.fillRect(left, pixelY(target.y) - CELL_HEIGHT / 2, (target.title.length + 2) * CELL_WIDTH, CELL_HEIGHT, background, { stroke: 'none', roughness: 0 })
+  kit.text(left + CELL_WIDTH, pixelY(target.y), target.title, { size: 17, anchor: 'start', color: color || C.ink })
+}
+
+const pixelX = (column) => MARGIN + column * CELL_WIDTH + CELL_WIDTH / 2
+const pixelY = (row) => MARGIN + row * CELL_HEIGHT + CELL_HEIGHT / 2
+const textX = (column) => pixelX(column) - CELL_WIDTH / 2
