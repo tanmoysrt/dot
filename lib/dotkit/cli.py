@@ -65,10 +65,13 @@ def main(root):
     review = commands.add_parser("review", help="Run a Codex review of the uncommitted changes, a branch or a commit.")
     review.add_argument("--base", help="Review the branch diff from this base.")
     review.add_argument("--commit", help="Review one commit.")
-    review.add_argument("--model", default="gpt-6.1-sol")
+    review.add_argument("--pr", type=int, help="Review a pull request without a checkout.")
+    review.add_argument("--text", nargs="+", help="Review the text of these files. The default model is then gpt-6-luna.")
+    review.add_argument("--model")
     review.add_argument("--effort", default="medium")
     review.add_argument("--focus", help="What to look at most.")
-    review.set_defaults(run=lambda args: CodexReview(args.model, args.effort).run(args.base, args.commit, args.focus))
+    review.set_defaults(run=lambda args: CodexReview(args.model or ("gpt-6-luna" if args.text else "gpt-6.1-sol"), args.effort).run(
+        args.base, args.commit, args.focus, args.pr, args.text))
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)
