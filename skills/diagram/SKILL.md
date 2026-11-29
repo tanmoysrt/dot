@@ -90,7 +90,7 @@ Boxes cannot show some shapes, such as disk squares, fans or RAM sticks. Give th
 ```js
 await d.save('.tmp/diagrams/<name>/diagram', {
   draw(kit, at, C) {
-    const ram = at(ramBox)
+    const ram = at(ramBox) // ramBox = box('RAM', '512 GB', { width: 22, rows: 4 })
     for (let stick = 0; stick < 8; stick++) kit.fillRect(ram.column(9) + stick * 12, ram.row(0) - 8, 8, 60, '#7048e855', { stroke: C.violet })
   },
 })

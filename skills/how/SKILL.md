@@ -75,3 +75,5 @@ For a **solution**:
 5. **Result**: the measured number, with where and when it was measured.
 6. **Where in code**: one `file:line` for each key idea, with a few words each. Do not add more.
 7. **Limits**.
+
+Before you send, count. The main idea has at most 2 sentences, and the problem has 1 sentence. **Where in code** has one `file:line` for each key idea. Cut what is over.
