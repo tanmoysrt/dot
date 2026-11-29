@@ -23,7 +23,7 @@ Split the work into small commits, each with one purpose. The user reviews each 
 1. Read `git status` and `git diff`. Read repo rules in `CLAUDE.md`.
 2. Plan commits so each builds and does one thing. Show a table with number, files or hunks, and message.
 3. Wait for approval of the plan.
-4. Stage only the first commit with `git add -p` or path lists. Show `git diff --cached --stat` and the message.
+4. Stage only the first commit with `git add -p` or path lists. Show `git diff --cached --stat` and the message. When the user wants to read the full diff, open it with [show](../show/SKILL.md): `dotkit show --diff -- --staged`.
 5. Run `dotkit lint commit --message "<message>" --scopes atlas,metal` with the allowed scopes, comma separated. Fix each finding.
 6. Commit when the user says "next" or "commit", then stage the next one. Repeat.
 

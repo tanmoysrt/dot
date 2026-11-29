@@ -24,5 +24,5 @@ Show screen options before UI code changes. The user gets an ASCII layout, then 
 2. Make 3 to 5 HTML variants of the approved layout. Change one main idea in each, such as density, navigation or grouping.
    - If the moki MCP server is connected, use moki. In each new chat, read the moki guide and design skill first. Then follow the moki rules and the moki-design skill.
    - Otherwise, write `.tmp/mockups/<name>/<variant>.html` and an `index.html` that links them. Open the index for the user.
-3. Before showing a variant, take a screenshot and fix alignment, padding, overflow, contrast and dark mode.
+3. Before showing a variant, take a screenshot and fix alignment, padding, overflow, contrast and dark mode. When the user asks to see a screenshot, open it with [show](../show/SKILL.md).
 4. Let the user pick a variant or mix parts of several. Make one more round only on requested changes.
