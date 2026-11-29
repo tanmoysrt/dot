@@ -74,7 +74,7 @@ await drawing.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
 | `box(name, fact, style)` | A part, with at most one fact line |
 | `group(title, items, style)` | A dashed box of repeated parts. A string item, such as `'...'`, is text only. |
 | `item(name, fact, style)` | One line in a group. A link can start or end at it. |
-| `site(title, columns, style)` | An outer box for a machine or site. A column is a node, or a list of nodes from top to bottom. |
+| `site(title, columns, style)` | An outer box for a machine or site. `[a, b]` puts a and b side by side. `[[a, b]]` stacks them. A part beside a linked part can block the link. |
 | `link(from, to, options)` | An arrow from left to right. It can also go down to a box under the source in the same column, such as for replication between stacked sites. A link down takes only `label`, `stroke`, `width`, `dash` and `both`. Options: `label` (above the link, or below a curve that goes down when there is no `below`), `below`, `stroke`, `width` (line width, default 1.8), `dash: true`, `curve: true` (an S-curve in the PNG, good for a fan-out. Give all bent links in the same gap a curve, or none), `both: true` (a head at each end). |
 | `boxes(columns, links, { legend })` | The diagram. Top-level columns go from left to right. `legend` is a list of `[text, { stroke, dash }]`. |
 

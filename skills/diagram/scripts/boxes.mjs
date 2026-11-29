@@ -23,7 +23,7 @@ export const box = (name, fact = '', style = {}) => node('box', { name, fact, st
 export const group = (title, items, style = {}) => node('group', { title, items: items.map((entry) => (typeof entry === 'string' ? item(entry) : entry)), style })
 /** One line in a group, such as item('wg1', 'own CPU'). Style: color, factColor, text. */
 export const item = (name, fact = '', style = {}) => node('item', { name, fact, style })
-/** An outer box for a machine or site. Each column is a node, or a list of nodes stacked from top to bottom. Style: stroke, fill, color, dash. */
+/** An outer box for a machine or site. `[a, b]` puts a and b side by side. `[[a, b]]` stacks them. Style: stroke, fill, color, dash. */
 export const site = (title, columns, style = {}) => node('site', { title, columns, style })
 /** An arrow from left to right, or down to a node below it in the same column. Options: label, below, stroke, width, dash, curve, both. */
 export const link = (from, to, options = {}) => ({ from, to, ...options })
@@ -187,7 +187,7 @@ class Grid {
   constructor(width, height) {
     this.width = width
     this.height = height
-    this.cells = Array.from({ length: height }, () => Array.from({ length: width }, () => ({ bits: 0, char: '', dashed: false, solid: false, owners: [], blocked: '' })))
+    this.cells = Array.from({ length: height }, () => Array.from({ length: width }, () => ({ bits: 0, char: '', dashed: false, solid: false, owners: [], blocked: null })))
   }
 
   cell(row, column) {
@@ -208,9 +208,9 @@ class Grid {
     ;[...text].forEach((char, offset) => { this.cell(row, column + offset).char = char })
   }
 
-  block(target, name) {
+  block(target) {
     for (let row = target.y; row < target.y + target.h; row++) {
-      for (let column = target.x; column < target.x + target.w; column++) this.cell(row, column).blocked = name
+      for (let column = target.x; column < target.x + target.w; column++) this.cell(row, column).blocked = target
     }
   }
 
@@ -254,14 +254,14 @@ function drawNode(target, grid) {
     rectangle(grid, target, Boolean(target.style.dash))
     grid.write(target.y + 1, target.x + 2, target.name)
     if (target.fact) grid.write(target.y + 2, target.x + 2, target.fact)
-    grid.block(target, target.name)
+    grid.block(target)
     return
   }
   if (target.kind === 'group') {
     rectangle(grid, target, target.style.dash !== false)
     grid.write(target.y, target.x + 2, ` ${target.title} `)
     target.items.forEach((entry) => grid.write(entry.y, entry.x, entry.text))
-    grid.block(target, target.title)
+    grid.block(target)
     return
   }
   if (target.kind === 'site') {
@@ -287,7 +287,7 @@ function route(each, grid) {
     const points = sourceRow === targetRow ? [[sourceRow, start], [targetRow, end]] : [[sourceRow, start], [sourceRow, bend], [targetRow, bend], [targetRow, end]]
     const problem = pathProblem(grid, points, owner)
     if (problem) {
-      each.problem = problem
+      Object.assign(each, { problem, failedPoints: points })
       continue
     }
     for (let index = 1; index < points.length; index++) grid.segment(...points[index - 1], ...points[index], { owner, dashed: each.dash })
@@ -296,7 +296,26 @@ function route(each, grid) {
     Object.assign(each, { points, bend, gapStart, gapEnd, targetRow })
     return
   }
-  throw new Error(`link ${label(each.from)} -> ${label(each.to)}: ${each.problem}`)
+  throw new Error(`link ${label(each.from)} -> ${label(each.to)}: ${each.problem}${blockAdvice(each, firstBlocker(grid, each.failedPoints))}`)
+}
+
+// A flat list in a site puts its parts side by side, so a part beside a linked part can block the link on its way in or out.
+function blockAdvice(each, blocker) {
+  if (!blocker) return ''
+  const site = blocker.parent
+  const besideEnd = site && site.kind === 'site' && site !== each.container && [each.from, each.to].some((end) => ancestors(end).includes(site))
+  if (besideEnd) return `. Stack the parts of "${site.title}" in one column: site(title, [[a, b, c]])`
+  return '. Put the linked boxes next to each other'
+}
+
+function firstBlocker(grid, points) {
+  for (let index = 1; index < points.length; index++) {
+    for (const [row, column] of segmentCells(...points[index - 1], ...points[index])) {
+      const cell = grid.cell(row, column)
+      if (cell?.blocked) return cell.blocked
+    }
+  }
+  return null
 }
 
 function endpoint(target) {
@@ -336,7 +355,7 @@ function pathProblem(grid, points, owner) {
     for (const [row, column] of segmentCells(...points[index - 1], ...points[index])) {
       const cell = grid.cell(row, column)
       if (!cell) return 'the line leaves the diagram'
-      if (cell.blocked) return `the line crosses "${cell.blocked}". Put the linked boxes next to each other`
+      if (cell.blocked) return `the line crosses "${label(cell.blocked)}"`
       const sharedHead = cell.char === '►' && cell.owners.every((other) => other.to === owner.to)
       const sharedTail = cell.char === '◄' && cell.owners.every((other) => other.from === owner.from)
       if (cell.char && !sharedHead && !sharedTail) return 'the line crosses a label'

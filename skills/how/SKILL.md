@@ -50,6 +50,17 @@ Do not draw boxes by hand. Write the diagram with the box kit, run it, and paste
 Rules for the spec:
 
 - Put each machine or site in a `site` and each part in a `box`.
+- `site(title, [a, b])` puts a and b side by side. `site(title, [[a, b]])` stacks them. A part beside a linked part can block the link. When 2 or more parts link to another machine, stack them:
+
+  ```js
+  const agentA = box('agent', 'active'), dbA = box('MariaDB', 'primary')
+  const agentB = box('agent', 'standby'), dbB = box('MariaDB', 'replica')
+  boxes([site('metal-1', [[agentA, dbA]]), site('metal-2', [[agentB, dbB]])], [
+    link(agentA, agentB, { label: 'votes' }),
+    link(dbA, dbB, { label: 'binlog' }),
+  ]).print()
+  ```
+
 - Put repeated parts in a `group`. Show the first 2 or 3, `'...'` and the last.
 - For many machines that have the same parts, draw one machine for each role, such as one active and one standby. Put the count in the title, such as `metal-2..3 / standby`.
 - For a link between machines in one column, such as replication, link a node to the node under it. The kit draws it down.
