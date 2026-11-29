@@ -18,6 +18,7 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 - **yagni**: Build for the current scale and complexity. Choose the simplest design that meets the need.
 - **one-pattern**: Use the pattern already in the code. If a better pattern fits, change all uses or propose a separate refactor.
 - **oop**: Group behavior in classes with clear jobs. In Go, group behavior in a struct with methods. Add an interface only when callers need it.
+- **code-shape**: Give each function one job. Try to keep a file under 500 lines. This is a guide, not a hard limit. When a file grows past it, look for a split by responsibility. Put public and high-level functions at the top of a file and low-level helpers at the bottom.
 - **separate-logic**: Keep business logic apart from database, network and framework code. Then each part can be read and tested alone.
 - **fsm**: Model a lifecycle as a finite-state machine: named states, allowed transitions and one place that changes state.
 - **no-compat**: Before production, change code in place. Do not add a shim, alias, fallback, migration patch or comment about old behavior. After production, keep contracts compatible. Ask if unsure.

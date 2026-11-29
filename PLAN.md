@@ -68,7 +68,7 @@ One file, `principles.md`, at the plugin root. Short numbered rules: root cause,
 
 ## Existing skills
 
-`state-chart` and `prose` replace `tanmoy-state-chart` and `technical-writing`, and the old copies are removed. `code-style` and `tanmoy-publish` stay outside dot for now.
+`state-chart` and `prose` replace `tanmoy-state-chart` and `technical-writing`, and the old copies are removed. The rules of `code-style` are now **code-shape** in principles.md, and the old skill is removed. `tanmoy-publish` stays outside dot for now.
 
 ## Triggering
 

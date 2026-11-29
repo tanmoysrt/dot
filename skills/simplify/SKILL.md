@@ -9,6 +9,7 @@ Write code that a new engineer can read and change. Keep its behavior the same.
 
 ## Non-negotiables
 
+- Follow [principles.md](../../principles.md): **code-shape**, **oop**, **yagni**, **comments**, **names**.
 - Do not change behavior.
 - When the user asks for one part (structure, names or comments), change only that part. For a general cleanup before a commit or pull request, do all three.
 - Follow the repo rules, then the patterns already in the code.
@@ -29,6 +30,7 @@ Write code that a new engineer can read and change. Keep its behavior the same.
    - deep nesting that an early return can remove
    - constant tables used once
    - files longer than 500 lines
+   - low-level helpers above the public functions that use them
    - names that are short, generic or different from the name used elsewhere
    - comments that repeat the code or describe the change
 3. List each removal and rename. Wait for approval unless the user said "do it".
