@@ -45,6 +45,9 @@ class Canvas:
 
     def draw_edge(self, transition):
         corners = dedupe(self.placement.paths.get(id(transition), []))
+        if not corners:
+            return
+        corners = self.snap(corners, transition.source, transition.target)
         cells = [cell for cell in orthogonal(corners) if cell not in self.boxes]
         if not cells:
             return
@@ -74,6 +77,27 @@ class Canvas:
                 break
         self.write(cells[0][0], cells[0][1], text)
         self.label_cells.update(cells)
+
+    def snap(self, corners, source, target):
+        """Moves the straight ends of an edge into the span of their boxes, so the edge leaves and enters through a border, not beside it."""
+        axis = 0 if len(corners) < 2 or corners[0][0] == corners[1][0] else 1
+        if all(point[axis] == corners[0][axis] for point in corners):
+            low = max(self.span(source, axis)[0], self.span(target, axis)[0])
+            high = min(self.span(source, axis)[1], self.span(target, axis)[1])
+            if low <= high:
+                return [replace_axis(point, axis, clamp(point[axis], low, high)) for point in corners]
+            return bend(corners, axis, self.span(source, axis), self.span(target, axis))
+        corners = snap_end(corners, axis, self.span(source, axis))
+        return snap_end(corners[::-1], axis, self.span(target, axis))[::-1]
+
+    def span(self, key, axis):
+        """The cells of a box border that an edge can cross, on one axis."""
+        center_x, center_y = self.placement.boxes[key]
+        if axis == 1:
+            return center_y, center_y
+        width = len(self.placement.box_text(self.chart.states[key]))
+        left = center_x - width // 2
+        return (left + 1, left + width - 2) if width > 2 else (center_x, center_x)
 
     def put(self, cell, char):
         existing = self.cells.get(cell)
@@ -110,6 +134,34 @@ def orthogonal(corners):
             y += sign(end[1] - y)
             cells.append((x, y))
     return cells
+
+
+def snap_end(corners, axis, span):
+    """Moves the first straight run of corners into span."""
+    position = corners[0][axis]
+    moved = clamp(position, *span)
+    run_length = 1
+    while run_length < len(corners) and corners[run_length][axis] == position:
+        run_length += 1
+    return [replace_axis(point, axis, moved) for point in corners[:run_length]] + corners[run_length:]
+
+
+def bend(corners, axis, source_span, target_span):
+    """A straight edge between boxes that share no span: leave the source, turn one step before the target, and enter it."""
+    first, last = corners[0], corners[-1]
+    other = 1 - axis
+    turn = last[other] - (1 if last[other] > first[other] else -1)
+    start = clamp(first[axis], *source_span)
+    end = clamp(last[axis], *target_span)
+    return [replace_axis(first, axis, start), replace_axis(replace_axis(first, other, turn), axis, start), replace_axis(replace_axis(first, other, turn), axis, end), replace_axis(last, axis, end)]
+
+
+def clamp(value, low, high):
+    return min(max(value, low), high)
+
+
+def replace_axis(point, axis, value):
+    return (value, point[1]) if axis == 0 else (point[0], value)
 
 
 def dedupe(points):
