@@ -9,6 +9,7 @@ from dotkit.lint.command import add_lint
 from dotkit.log import AppendLog
 from dotkit import pull
 from dotkit.review import CodexReview
+from dotkit.show import Show
 from dotkit.tla.command import add_tla
 from dotkit.skills import SkillIndex
 from dotkit.why import History
@@ -84,9 +85,37 @@ def main(root):
     review.set_defaults(run=lambda args: CodexReview(args.model or ("gpt-6-luna" if args.text else "gpt-6.1-sol"), args.effort).review(
         args.base, args.commit, args.focus, args.pr, args.text, args.rules))
 
+    add_show(commands)
+
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)
     return args.run(args) or 0
+
+
+def add_show(commands):
+    show = commands.add_parser("show", help="Show a file in a kitty overlay, or a split pane with --split. Exit 3 without kitty.")
+    show.add_argument("paths", nargs="*", help="A file to show, or two files to compare side by side.")
+    show.add_argument("--split", action="store_true", help="Show in a pane on the right, not over the chat.")
+    show.add_argument("--page", type=int, default=1, help="The PDF page to show.")
+    show.add_argument("--diff", action="store_true", help="Show the git diff side by side. Put git diff arguments after --.")
+    show.add_argument("--edit", action="store_true", help="Open the file in hx and wait until the user closes it.")
+    show.add_argument("--close", action="store_true", help="Close the split pane.")
+    show.set_defaults(run=lambda args: run_show(args, split_command(sys.argv[1:])[1]))
+
+
+def run_show(args, git_args):
+    show = Show(args.split)
+    if args.close:
+        return show.close()
+    if args.diff:
+        return show.diff(git_args)
+    if args.edit and len(args.paths) == 1:
+        return show.edit(args.paths[0])
+    if len(args.paths) == 2:
+        return show.compare(*args.paths)
+    if len(args.paths) == 1:
+        return show.file(args.paths[0], args.page)
+    raise SystemExit("give one file, two files to compare, --diff or --close")
 
 
 def split_command(argv):
