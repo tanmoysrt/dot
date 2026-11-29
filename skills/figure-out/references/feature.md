@@ -22,7 +22,7 @@ Understand the need, design, propose and build. A simple design lasts longer and
 6. For a DocType form change, also use [doctype-design](../../doctype-design/SKILL.md).
 7. For a screen change, use [mockup](../../mockup/SKILL.md). Get the ASCII layout approved, then make several HTML variants. Write UI code only after the user picks one.
 8. Send the proposal. Wait for approval.
-9. Build the approved design with the smallest diff. Before handover, check the diff with [trim](../../trim/SKILL.md) and [naming](../../naming/SKILL.md).
+9. Build the approved design with the smallest diff. Before handover, check the diff with [simplify](../../simplify/SKILL.md). For a change to an API, lock, job or stored data, check it with [blast-radius](../../blast-radius/SKILL.md).
 
 ## Proposal
 

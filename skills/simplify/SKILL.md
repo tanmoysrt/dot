@@ -1,37 +1,46 @@
 ---
 name: simplify
-description: Make code smaller and clearer without changing its behavior. Use for "simplify", "looks complex", "make it simpler", "reduce lines", "over-engineered" or "YAGNI", in any language. Load it together with any code style skill.
+description: Make code smaller, clearer and better named without changing its behavior, and keep useless comments out. Use for "simplify", "looks complex", "reduce lines", "over-engineered", "YAGNI", "better name", "rename", "no abbreviation", "weird name", "remove useless comments", "don't add useless comments", "trim", or before a commit or pull request. Load it before you write code when the user asks for full names or few comments.
 ---
 
 # Simplify
 
-Make a change smaller and easier to read. Keep its behavior the same.
+Write code that a new engineer can read and change. Keep its behavior the same.
 
 ## Non-negotiables
 
 - Do not change behavior.
+- When the user asks for one part (structure, names or comments), change only that part. For a general cleanup before a commit or pull request, do all three.
+- Follow the repo rules, then the patterns already in the code.
 - Do not add an abstraction, helper or file for one use.
-- Use the pattern already in the code.
-- Use fewer lines, but do not make the code dense. Keep a blank line between logical blocks.
-- Keep each function under complexity 8.
+- Keep code clear. Leave a blank line between logical blocks.
+- Keep each function's complexity at 8 or less.
+- Use full words and one name for each concept. Follow [naming.md](references/naming.md).
+- Comment only on things the code cannot explain. Follow [comments.md](references/comments.md).
+- Propose a public API, field, route or DocType rename before changing it.
 
 ## Steps
 
-1. Run `dotkit lint complexity`. Use `--base main` for a branch.
-2. Read the diff. Look for:
-   - unused parameters, options and branches
+1. Run `dotkit lint complexity`, `dotkit lint names` and `dotkit lint comments` for the parts you work on. Add `--base main` for a branch.
+2. Read the diff. Check for:
+   - parameters, options and branches that are not used
    - wrappers and helpers with one caller
    - repeated code
-   - deep nesting that an early return removes
+   - deep nesting that an early return can remove
    - constant tables used once
-   - files over 400 lines
-3. List each cut and the lines it saves. Wait for approval unless the user said "do it".
-4. Make the cuts. Run `dotkit lint complexity` again, then the build or type check.
+   - files longer than 400 lines
+   - names that are short, generic or different from the name used elsewhere
+   - comments that repeat the code or describe the change
+3. List each removal and rename. Wait for approval unless the user said "do it".
+4. Make the changes. Search for each old name.
+5. Run the checks again, then run the build, tests or type check. For changed Markdown, follow [prose](../prose/SKILL.md).
 
 ## Reply
 
 ```
-Cut                                   Lines
-inline parse_options (one caller)     -14
-early return in sync_vm               -6 (nesting 4 to 2)
+Change                                      Effect
+inline parse_options (one caller)           -14 lines
+early return in sync_vm                     nesting 4 to 2
+mem_mib -> memory_mib                       full word
+drop "now uses the new client" comment      history, not behavior
 ```

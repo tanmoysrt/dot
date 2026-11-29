@@ -21,7 +21,8 @@ Run `/dot:dot` or `dotkit index` for the list. The shared rules are in [principl
 |---|---|
 | Understand | `why`, `how`, `figure-out` |
 | Design | `erd`, `doctype-design`, `mockup`, `state-chart`, `formal-verify`, `diagram` |
-| Clean | `trim`, `no-compat`, `naming`, `simplify`, `prose` |
+| Clean | `simplify`, `no-compat`, `prose` |
+| Safety | `blast-radius`, `correct` |
 | Ship | `commit`, `pr`, `pr-comments`, `review` |
 | Other | `handover`, `work-log`, `dot` |
 

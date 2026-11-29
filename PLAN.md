@@ -28,11 +28,11 @@ dot/
 | | `state-chart` | Mermaid state chart, rules, bug paths (from tanmoy-state-chart) | - |
 | | `formal-verify` | TLA+ model, TLC, chart, property tests | `dotkit tla check / chart / scaffold` |
 | | `diagram` | Hand-drawn roughjs diagram, render and fix loop | `dotkit diagram` (renders) |
-| Clean | `trim` | Cut verbose comments, docstrings, docs | `dotkit lint comments` |
+| Clean | `simplify` | Smaller code, full names, few comments, YAGNI, existing pattern | `dotkit lint complexity / names / comments` |
 | | `no-compat` | Remove shims, fallbacks, old-behavior traces | `dotkit lint compat` |
-| | `naming` | Full words, one name per concept | `dotkit lint names` |
-| | `simplify` | YAGNI, fewer lines, existing pattern | `dotkit lint complexity` |
 | | `prose` | STE, no em dash, no hard wrap | `dotkit lint prose` |
+| Safety | `blast-radius` | Find breakage outside the diff, prove the safety fact by running code | - |
+| | `correct` | Stop repeated mistakes with structure, types, checks or tests | - |
 | Ship | `commit` | Plan small conventional commits, stage one, wait for "next" | `dotkit lint commit`: checks the message format, no co-author line |
 | | `pr` | Short Problem / Solution description | - |
 | | `pr-comments` | Read bot comments. Fix the valid ones. Reply to and resolve the rest. Repeat until clear. | `dotkit pr threads <pr>` |
