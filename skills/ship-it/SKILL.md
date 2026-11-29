@@ -22,13 +22,14 @@ Run simplify, review, blast-radius, commit and pr as one flow. The agent runs ea
 2. **Clean up** by [simplify](../simplify/SKILL.md). Make the changes without its approval stop. Keep the behavior the same.
 3. **Review** by [review](../review/SKILL.md). For an API, data or wire contract, a migration, a lock, a background job, permissions or secrets, also run [blast-radius](../blast-radius/SKILL.md). Run `dotkit review` with `--focus`, or `--text` for docs and skills, at each risk level. Fix the valid findings. Stop at "No findings". When valid findings remain after 3 rounds, stop the flow and report them.
 4. Plan the commits by [commit](../commit/SKILL.md). Choose the next step:
+   - On a branch in a `gh stack`: one pull request for each branch by [pr](../pr/SKILL.md), bottom first. Review each branch alone with `dotkit review --base <branch below>`.
    - On a feature branch: a pull request by [pr](../pr/SKILL.md). Write its title and description now.
    - On the main or develop branch of a repo whose agent file gives a release step: that release.
    - Otherwise: push only.
 5. Show the plan and wait for "go".
 6. Make each planned commit. Before each one, run `dotkit lint commit` on its message.
 7. **Review again** after the commits: `dotkit review --base <base>` for the whole branch. Fix a valid finding in a new commit and review again. When valid findings remain after 3 rounds, do not push. Report them. Show the user each new commit.
-8. Push. On a feature branch, open the pull request with `gh pr create`. On the main or develop branch, run the release step when the agent file gives one.
+8. Push. For a stack, run `gh stack submit`. On a feature branch, open the pull request with `gh pr create`. On the main or develop branch, run the release step when the agent file gives one.
 
 ## Reply
 
