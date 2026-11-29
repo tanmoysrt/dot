@@ -11,7 +11,7 @@ Split the work into small commits, each with one purpose. The user reviews each 
 ## Non-negotiables
 
 - Do not commit or push until the user approves that commit.
-- Use `<type>(<scope>): <Subject in sentence case>`. Types: feat, fix, refactor, perf, docs, test, chore, build, ci.
+- Use `<type>(<scope>): <Subject in sentence case>`. Types: feat, fix, refactor, perf, docs, test, chore, build, ci, revert, style.
 - Use only scopes allowed by the repo. Find them in the repo's `CLAUDE.md` or `AGENTS.md`. If neither lists scopes, use the service or top folder name and ask.
 - Do not add a co-author, session or "generated with" line.
 - Add a body only when the subject cannot explain the reason. Keep it to 1 to 3 lines.
