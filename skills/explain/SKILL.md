@@ -9,7 +9,7 @@ Teach one idea of the codebase to a reader who does not know it yet.
 
 ## Non-negotiables
 
-- Follow [principles.md](../../principles.md): **verify**, **ste**, **reply**, **ascii**.
+- Follow [principles.md](../../principles.md): **verify**, **ste**, **reply**, **ascii**, **discuss**.
 - Read the code before you explain it. Do not guess from names.
 - Assume the reader knows general programming, but not this codebase, its domain or its framework.
 - Define each project term the first time you use it. Use at most 5 new terms.

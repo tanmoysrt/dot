@@ -31,6 +31,7 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 
 - **short**: Lead with the result. Cut words that do no work. Use no preamble or closing summary.
 - **reply**: Write each reply to the user in Simplified Technical English (ASD-STE100), with the bottom line up front (BLUF). For a handover or a status update, use SBAR: Situation, Background, Assessment and Recommendation. This rule does not apply to code, or when the user asks for a different format.
+- **discuss**: To explain or propose a design, give the claim in one sentence first. Then give the problem with a number, and the rules that must stay true with their assumptions. Start from the smallest case that works and add one change at a time, each with one new idea. Show one real failure path as evidence. Name the hard question and answer it honestly. Say what the idea is not good for and how sure you are. Use the words the reader already uses. Leave out terms and notation the reader does not need yet.
 - **ste**: Use Simplified Technical English: short, common words, active voice and one idea per sentence.
 - **no-slop**: Use no em dash, semicolon, exclamation mark, emoji, marketing word or dramatic text.
 - **names**: Use full words, not abbreviations. Use one name for each thing in code, docs, API and UI.

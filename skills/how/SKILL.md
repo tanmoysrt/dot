@@ -9,7 +9,7 @@ Answer the question the user asked about how a system works. Give the key idea, 
 
 ## Non-negotiables
 
-- Follow [principles.md](../../principles.md): **verify**, **short**, **ste**, **ascii**.
+- Follow [principles.md](../../principles.md): **verify**, **short**, **ste**, **ascii**, **discuss**.
 - Do not guess from names. Read each step in the code.
 - Before you say that something is not built, search the other branches and the merged pull requests, such as with `git log --all --grep`.
 - For a large area, send one read-only Explore agent with the question when one is available.
