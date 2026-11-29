@@ -62,7 +62,8 @@ Run `/dot:dot` or `dotkit index` for the full list.
 | | `prose` | Write text in Simplified Technical English |
 | Safety | `blast-radius` | Find what a change can break outside its diff |
 | | `correct` | Stop mistakes that come back, with a check or a test |
-| Ship | `commit` | Plan small conventional commits |
+| Ship | `ship-it` | Clean up, review, commit and ship in one flow, with one stop |
+| | `commit` | Plan small conventional commits |
 | | `pr` | Write and raise a pull request |
 | | `review` | Review your own work, with a Codex second opinion |
 | | `pr-comments` | Triage review comments from bots and people |
