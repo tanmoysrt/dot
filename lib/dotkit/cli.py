@@ -34,7 +34,8 @@ def main(root):
 
     doctype = commands.add_parser("doctype", help="Draw a DocType form as ASCII and check its balance.")
     doctype.add_argument("path", help="The DocType JSON file.")
-    doctype.set_defaults(run=lambda args: Layout(args.path).report())
+    doctype.add_argument("--doc", help="A record as JSON, such as from /api/resource/<DocType>/<name>.")
+    doctype.set_defaults(run=lambda args: Layout(args.path, args.doc).report())
 
     erd = commands.add_parser("erd", help="ASCII ERD of Frappe DocTypes.")
     erd.add_argument("paths", nargs="+", help="DocType JSON files or app folders.")

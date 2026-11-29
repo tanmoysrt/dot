@@ -31,7 +31,7 @@ Run `/dot:dot` or `dotkit index` for the list. The shared rules are in [principl
 dotkit index                      list skills, check links
 dotkit log <slug> "<entry>"       append-only work log
 dotkit why <path>:<lines>         commits and pull requests behind lines
-dotkit doctype <file.json>        DocType form as ASCII, with balance checks
+dotkit doctype <file.json>        DocType form as ASCII like the browser, with balance checks (--doc for a record)
 dotkit erd <folder> --only ...    ASCII ERD of DocTypes
 dotkit bench <slug> -- <command>  time a command against a baseline
 dotkit lint <rule>                comments, compat, names, complexity, prose, commit

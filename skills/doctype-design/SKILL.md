@@ -22,7 +22,7 @@ Design Frappe DocType forms. Review the layout before changing the real DocType 
 1. List the fields the requirement needs. Remove fields that no user reads or sets.
 2. Group fields by subject, such as "Network". Put state and identity first. Put technical and rare fields in a later tab.
 3. Write the draft DocType JSON in `.tmp/`.
-4. Run `dotkit doctype <file.json>`. It draws the form as ASCII and lists findings:
+4. Run `dotkit doctype <file.json>`. It draws the form as the browser shows it. To compare with a real record, save its JSON from `/api/resource/<DocType>/<name>` and add `--doc <record.json>`. It also lists findings:
    - long descriptions
    - one checkbox between two text fields
    - uneven columns
