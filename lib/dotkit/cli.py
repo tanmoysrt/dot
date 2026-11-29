@@ -6,6 +6,8 @@ from dotkit.doctype import Layout
 from dotkit.erd import Diagram
 from dotkit.lint.command import add_lint
 from dotkit.log import AppendLog
+from dotkit import pull
+from dotkit.review import CodexReview
 from dotkit.skills import SkillIndex
 from dotkit.why import History
 
@@ -46,6 +48,27 @@ def main(root):
     bench.epilog = "Put the command after --. Without a command, print the results."
 
     add_lint(commands)
+
+    pr = commands.add_parser("pr", help="Review threads of a pull request.").add_subparsers(dest="action", required=True)
+    threads = pr.add_parser("threads", help="List open review threads and the bot confidence score.")
+    threads.add_argument("number", type=int)
+    threads.add_argument("--all", action="store_true", help="Show resolved threads too.")
+    threads.set_defaults(run=lambda args: pull.PullRequest(args.number).threads(args.all))
+    reply = pr.add_parser("reply", help="Reply in a review thread.")
+    reply.add_argument("thread")
+    reply.add_argument("body")
+    reply.set_defaults(run=lambda args: pull.reply(args.thread, args.body))
+    resolve = pr.add_parser("resolve", help="Resolve a review thread.")
+    resolve.add_argument("thread")
+    resolve.set_defaults(run=lambda args: pull.resolve(args.thread))
+
+    review = commands.add_parser("review", help="Run a Codex review of the uncommitted changes, a branch or a commit.")
+    review.add_argument("--base", help="Review the branch diff from this base.")
+    review.add_argument("--commit", help="Review one commit.")
+    review.add_argument("--model", default="gpt-6.1-sol")
+    review.add_argument("--effort", default="medium")
+    review.add_argument("--focus", help="What to look at most.")
+    review.set_defaults(run=lambda args: CodexReview(args.model, args.effort).run(args.base, args.commit, args.focus))
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)

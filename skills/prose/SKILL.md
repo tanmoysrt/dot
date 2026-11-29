@@ -1,0 +1,25 @@
+---
+name: prose
+description: Write or fix docs, READMEs, plans, pull request text and commit messages in Simplified Technical English. Use for "STE", "simplified English", "rewrite this", "too wordy", "no em dash" or any doc you write. Not for code or identifiers.
+---
+
+# Prose
+
+Write text a new reader understands on first read. Give them clear Simplified Technical English.
+
+## Non-negotiables
+
+- Use short, common words and active voice. Put one idea in each sentence. Keep instructions to 20 words or fewer.
+- Use no em dash, semicolon, exclamation mark or emoji.
+- Use no marketing words or filler, such as "robust", "seamless", "very" or "it is important to note".
+- Use one name for each thing.
+- In Markdown, put each paragraph on one line. Do not hard-wrap.
+- Describe current behavior only.
+- Use no preamble or closing summary.
+
+## Steps
+
+1. Decide the one point of the text before writing.
+2. Write the text. Follow [rules.md](references/rules.md).
+3. Run `dotkit lint prose <file>`, or `dotkit lint prose --stdin` for text outside a file.
+4. Fix each finding. Read each sentence again and cut words that do no work.

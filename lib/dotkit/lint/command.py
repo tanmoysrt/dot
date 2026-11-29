@@ -31,7 +31,7 @@ def add_lint(commands):
         parser.add_argument("--stdin", action="store_true", help="Read text from stdin (prose rule).")
         parser.set_defaults(run=run_code_rule)
     commit = rules.add_parser("commit", help="Check a commit message.")
-    commit.add_argument("--message", help="The message. Default: stdin, or the HEAD commit when stdin is a terminal.")
+    commit.add_argument("--message", help="The message, or - to read it from stdin. Default: the message of --ref.")
     commit.add_argument("--ref", default="HEAD", help="Check the message of this commit.")
     commit.add_argument("--scopes", default="", help="Allowed scopes, comma separated.")
     commit.set_defaults(run=run_commit_rule)
@@ -43,9 +43,7 @@ def run_code_rule(args):
 
 
 def run_commit_rule(args):
-    message = args.message
-    if message is None and not sys.stdin.isatty():
-        message = sys.stdin.read()
+    message = sys.stdin.read() if args.message == "-" else args.message
     if message is None:
         message = subprocess.run(["git", "log", "-1", "--format=%B", args.ref], capture_output=True, text=True).stdout
     scopes = [scope for scope in args.scopes.split(",") if scope]

@@ -1,20 +1,28 @@
 # Perf
 
-Measure first. Do cheap changes with a large gain first. Measure after each change.
+Measure each change. Give the user before and after results and skipped ideas.
 
-1. **Goal.** Name the metric and the target, such as "p95 of `/api/x` under 200 ms". Ask if it is not clear.
-2. **Baseline.** Measure before you change anything:
+## Non-negotiables
+
+- Do not guess where time or memory goes. Profile it.
+- Use the same input and machine for each run.
+
+## Steps
+
+1. Name the metric and target, such as "p95 of `/api/x` under 200 ms". Ask if it is unclear.
+2. Measure the baseline before changing anything:
    ```
    dotkit bench <slug> --label baseline --runs 10 -- <command>
    ```
-   Use the same input and the same machine for each run. For code that is not a command, use the language tool:
+   For code that is not a command, use the language tool:
    - Python: `python -m cProfile -s cumtime`, `py-spy top`
    - Go: `go test -bench . -benchmem -count 10`, `go tool pprof`
    - SQL: `EXPLAIN ANALYZE`, the slow query log
-3. **Profile.** Find where the time or memory goes. Do not guess.
-4. **Ideas.** List each idea with its effort (lines added and removed) and its expected gain. Sort: low effort and high gain first.
-5. **One change at a time.** Make the change. Run `dotkit bench <slug> --label "<change>" -- <command>`. It compares the result with the baseline. Keep the change if the gain is larger than the noise. Otherwise revert it. Log each result.
-6. **Stop** when the target is met, or when only high-effort, low-gain ideas remain. Do not do those. List them.
+3. Profile where time or memory goes.
+4. List each idea with effort (lines added and removed) and expected gain. Sort low effort and high gain first.
+5. Make one change at a time. Run `dotkit bench <slug> --label "<change>" -- <command>`. It compares the result with the baseline. Log each result.
+6. Revert a change if its gain is not larger than the noise.
+7. Stop when the target is met or only high-effort, low-gain ideas remain. List those ideas.
 
 ## Reply
 

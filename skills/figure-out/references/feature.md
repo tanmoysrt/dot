@@ -1,18 +1,28 @@
 # Feature
 
-Understand the requirement, design like a staff engineer, propose, then build. A simple design lasts longer and costs less to keep.
+Understand the need, design, propose and build. A simple design lasts longer and costs less to keep.
 
-1. **Requirement.** Restate it in 2 to 4 lines: who needs what, and the expected scale. Ask only the questions that change the design.
-2. **Read the code.** Find the code it touches and the patterns it must follow (**one-pattern**). Use [how](../../how/SKILL.md) for an unknown area.
-3. **Designs.** Find 2 or 3 correct ways to do it. For each, give the shape, the size of the change and the main risk. Recommend the simplest one that meets the requirement and the scale (**yagni**). Prefer the one with the smallest diff.
-4. **Backend.**
-   - Classes with clear jobs where they fit the existing code (**oop**). Business logic apart from the database, network and framework code (**separate-logic**).
-   - A lifecycle or status is a finite-state machine (**fsm**). Show its states and transitions with [state-chart](../../state-chart/SKILL.md).
-   - A new or changed table or DocType: show the data model with [erd](../../erd/SKILL.md).
-   - A new or changed DocType form: also use [doctype-design](../../doctype-design/SKILL.md).
-5. **Frontend.** A new or changed screen: use [mockup](../../mockup/SKILL.md). Get the ASCII layout approved, then several HTML variants. Write UI code only after the user picks one.
-6. **Propose.** Send the proposal and wait for approval.
-7. **Build.** Do the approved design with the smallest diff. No tests unless asked. Before handover, check the diff with [trim](../../trim/SKILL.md) and [naming](../../naming/SKILL.md).
+## Non-negotiables
+
+- Do not build before the user approves the proposal.
+- Follow **one-pattern** when you read the code.
+- Choose the simplest design that meets the need and scale (**yagni**). Prefer the smallest diff.
+- Put business logic apart from database, network and framework code (**separate-logic**).
+- Use classes with clear jobs where they fit the existing code (**oop**).
+- Model a lifecycle or status as a finite-state machine (**fsm**).
+- Do not write tests unless asked.
+
+## Steps
+
+1. Restate the need in 2 to 4 lines: who needs what and expected scale. Ask only design-changing questions.
+2. Find touched code and its patterns. Use [how](../../how/SKILL.md) for unknown areas.
+3. Find 2 or 3 correct designs. Give each shape, size and main risk. Recommend the simplest.
+4. For a lifecycle or status change, show states and transitions with [state-chart](../../state-chart/SKILL.md).
+5. For a table or DocType change, show the model with [erd](../../erd/SKILL.md).
+6. For a DocType form change, also use [doctype-design](../../doctype-design/SKILL.md).
+7. For a screen change, use [mockup](../../mockup/SKILL.md). Get the ASCII layout approved, then make several HTML variants. Write UI code only after the user picks one.
+8. Send the proposal. Wait for approval.
+9. Build the approved design with the smallest diff. Before handover, check the diff with [trim](../../trim/SKILL.md) and [naming](../../naming/SKILL.md).
 
 ## Proposal
 

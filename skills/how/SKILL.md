@@ -1,22 +1,29 @@
 ---
 name: how
-description: "Explain how code or a system works now, step by step, in simple words with a small ASCII diagram. Use for 'how does X work', 'explain', 'walk me through', 'what happens when', or before a change in an unknown area. Not for the reason behind a design: use dot:why."
+description: Explain how code or a system works now, step by step, in plain words with a small ASCII diagram. Use for "how does X work", "explain", "walk me through", "what happens when" or before a change in an unknown area. Not for why a design exists. Use dot:why.
 ---
 
 # How
 
-Follow [principles.md](../../principles.md): **verify**, **short**, **ste**, **ascii**.
+Explain system flow. Give the user its code path and limits.
 
-1. If the scope is unclear, pick the most likely meaning, say it, and go on.
+## Non-negotiables
+
+- Follow [principles.md](../../principles.md): **verify**, **short**, **ste**, **ascii**.
+- Do not guess from names. Read each step in the code.
+- For a large area, send one read-only Explore agent with the question when one is available.
+- Leave out unneeded detail. Use an example when the user asks for a simpler answer.
+
+## Steps
+
+1. If the scope is unclear, choose the most likely meaning, say it and continue.
 2. Find the entry point: the API, command, job or event that starts the flow.
-3. Follow one real case from start to end. Read each step in the code. Do not guess from names. For a large area, send one read-only Explore agent with the question, when one is available.
+3. Follow one real case from start to end in the code.
 4. Write the answer.
 
 ## Reply
 
-- One sentence: what X does.
-- A small ASCII diagram of the flow, when there are 3 or more parts.
-- Numbered steps. One step for each hop. Each step has a `file:line`.
-- Limits and failure cases that change the answer, if any.
-
-Use plain words, as for a new engineer. Leave out internal detail that the question does not need. When the user asks for a simpler answer, explain with an example.
+- Say what X does in one sentence.
+- Add a small ASCII diagram when the flow has 3 or more parts.
+- List one numbered step per hop, each with a `file:line`.
+- Note relevant limits and failure cases.

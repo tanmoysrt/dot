@@ -29,15 +29,18 @@ class ProseLint:
 
     def check_file(self, path, lines, wanted):
         in_code = False
+        skip_until = frontmatter_end(lines)
         for number, text in enumerate(lines, 1):
+            if number <= skip_until:
+                continue
             if text.strip().startswith("```"):
                 in_code = not in_code
                 continue
             if in_code or (wanted is not None and number not in wanted):
                 continue
-            prose = re.sub(r"`[^`]*`|\[([^\]]*)\]\([^)]*\)", r"\1", text)
+            prose = re.sub(r"`[^`]*`|\"[^\"]*\"|\[([^\]]*)\]\([^)]*\)", r"\1", text)
             yield from line_findings(path, number, prose)
-            if path.endswith(".md") and is_wrapped(lines, number):
+            if (path.endswith(".md") or path == "stdin") and is_wrapped(lines, number):
                 yield Finding(path, number, "hard-wrap", "paragraph is split over lines, keep one paragraph on one line")
 
 
@@ -59,6 +62,15 @@ def line_findings(path, number, text):
         count = len(sentence.split())
         if count > MAX_WORDS:
             yield Finding(path, number, "long-sentence", f"{count} words, split it")
+
+
+def frontmatter_end(lines):
+    if not lines or lines[0].strip() != "---":
+        return 0
+    for number, text in enumerate(lines[1:], 2):
+        if text.strip() == "---":
+            return number
+    return 0
 
 
 def is_wrapped(lines, number):
