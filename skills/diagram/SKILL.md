@@ -47,4 +47,4 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
 
 ## Reply
 
-Give the PNG and SVG paths and each detail you assumed.
+Show an ASCII sketch of the final diagram in chat, so the user can check it without opening the image. Follow **ascii** in [principles.md](../../principles.md). Then give the PNG and SVG paths and each detail you assumed.
