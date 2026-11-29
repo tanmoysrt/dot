@@ -27,7 +27,7 @@ A caller list is not enough. Find breakage that a text search cannot show. Prove
    - the source code of the library you call, at its pinned version
 4. Write a small script or test in `.tmp/`. It must call the real code and fail loudly if the fact is false. Run it.
 5. Estimate each risk's chance and cost. Keep confirmed risks separate from cleared risks.
-6. For a large or risky change, ask a second model with `dotkit review --focus "<safety fact>"`. Check its findings yourself.
+6. For a large or risky change, after your own proof, ask Codex with `dotkit review --focus "<safety fact>"`. It skips when Codex is not available. Check its findings yourself.
 
 ## Reply
 

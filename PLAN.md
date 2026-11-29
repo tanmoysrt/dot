@@ -36,7 +36,8 @@ dot/
 | Ship | `commit` | Plan small conventional commits, stage one, wait for "next" | `dotkit lint commit`: checks the message format, no co-author line |
 | | `pr` | Short Problem / Solution description | - |
 | | `pr-comments` | Read bot comments. Fix the valid ones. Reply to and resolve the rest. Repeat until clear. | `dotkit pr threads <pr>` |
-| | `review` | Codex review loop, or report-only review of a PR | `dotkit review` (codex, stdin closed) |
+| | `review` | Own review first, then a focused Codex second opinion when available | `dotkit review` (skips without Codex) |
+| | `pr-review` | Review another person's PR by link, repo rules, draft comments, post as pending | `dotkit review --pr`, `dotkit pr threads` |
 | Misc | `handover` | Compact prompt for the next agent | - |
 | | `work-log` | Weekly or monthly log from gh and fr | - |
 

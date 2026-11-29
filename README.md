@@ -23,7 +23,7 @@ Run `/dot:dot` or `dotkit index` for the list. The shared rules are in [principl
 | Design | `erd`, `doctype-design`, `mockup`, `state-chart`, `formal-verify`, `diagram` |
 | Clean | `simplify`, `no-compat`, `prose` |
 | Safety | `blast-radius`, `correct` |
-| Ship | `commit`, `pr`, `pr-comments`, `review` |
+| Ship | `commit`, `pr`, `pr-comments`, `review`, `pr-review` |
 | Other | `handover`, `work-log`, `dot` |
 
 ## dotkit
@@ -39,5 +39,5 @@ dotkit lint <rule>                comments, compat, names, complexity, prose, co
 dotkit chart <file.mmd>           ASCII state chart
 dotkit tla check|chart|scaffold   PlusCal and TLC, state chart, property tests
 dotkit pr threads|reply|resolve   pull request review threads
-dotkit review                     Codex review, with stdin closed
+dotkit review                     Codex second opinion after your own review (Sol for code, Luna for text), skips when Codex is not available
 ```

@@ -26,12 +26,15 @@ SCORE = re.compile(r"Confidence Score:\s*(\d)\s*/\s*5", re.I)
 NOISE = re.compile(r"<details>\s*<summary>[^<]*Prompt To Fix.*?</details>|<!--.*?-->|<[^>]+>|\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)", re.S | re.I)
 BOT = re.compile(r"greptile|\[bot\]|-bot$|^bot-", re.I)
 
+LINK = re.compile(r"github\.com/([^/]+)/([^/]+)/pull/(\d+)")
 
 class PullRequest:
     """Review threads of a pull request: list the open ones, reply to one, resolve one."""
 
-    def __init__(self, number):
-        self.number = number
+    def __init__(self, reference):
+        link = LINK.search(str(reference))
+        self.owner, self.repo, number = link.groups() if link else (*repository(), reference)
+        self.number = int(number)
 
     def threads(self, show_all):
         data = self.query()
@@ -52,10 +55,9 @@ class PullRequest:
             print()
 
     def query(self):
-        owner, repo = repository()
         threads, cursor = [], None
         while True:
-            args = ["-F", f"owner={owner}", "-F", f"repo={repo}", "-F", f"number={self.number}"]
+            args = ["-F", f"owner={self.owner}", "-F", f"repo={self.repo}", "-F", f"number={self.number}"]
             if cursor:
                 args += ["-f", f"after={cursor}"]
             data = json.loads(gh("api", "graphql", "-f", f"query={THREADS_QUERY}", *args))["data"]["repository"]["pullRequest"]

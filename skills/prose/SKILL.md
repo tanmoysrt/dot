@@ -23,3 +23,4 @@ Write text a new reader understands on first read. Give them clear Simplified Te
 2. Write the text. Follow [rules.md](references/rules.md).
 3. Run `dotkit lint prose <file>`, or `dotkit lint prose --stdin` for text outside a file.
 4. Fix each finding. Read each sentence again and cut words that do no work.
+5. For a long or important text, ask Codex Luna after your own pass: `dotkit review --text <files>`. It skips when Codex is not available.
