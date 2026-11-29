@@ -8,7 +8,7 @@ The agent loads a skill when your request matches it. You can also start it your
 
 | Tool | Start a skill | How the agent finds skills |
 |---|---|---|
-| Claude Code | `/dot:<name>` | A start-up hook adds the skill list to each session. |
+| Claude Code | `/dot:<name>` | A start-up hook adds the skill list to each session. It also adds `.tmp/` to `.git/info/exclude`, so the scratch files of the skills stay out of git in this clone only. |
 | Codex | `$<name>` or `/skills` | Codex reads the skill list from `~/.codex/skills`. |
 | pi | `/skill:<name>` | pi reads the `skills` folder. Run `/reload` after a change. |
 

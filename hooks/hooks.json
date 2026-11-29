@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Before you start a task, find the dot skill that fits it in this list and load it with the Skill tool (dot:<name>). If no skill fits, continue. Slash skills start only when the user types them.'; python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" index"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" exclude-tmp; echo 'Before you start a task, find the dot skill that fits it in this list and load it with the Skill tool (dot:<name>). If no skill fits, continue. Slash skills start only when the user types them.'; python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" index"
           }
         ]
       }

@@ -9,6 +9,7 @@ from dotkit.lint.command import add_lint
 from dotkit.log import AppendLog
 from dotkit import pull
 from dotkit.review import CodexReview
+from dotkit.scratch import exclude_scratch
 from dotkit.show import Show
 from dotkit.tla.command import add_tla
 from dotkit.skills import SkillIndex
@@ -21,6 +22,9 @@ def main(root):
 
     index = commands.add_parser("index", help="List the skills. Exit 1 when a skill or a link is broken.")
     index.set_defaults(run=lambda args: SkillIndex(root).report())
+
+    exclude = commands.add_parser("exclude-tmp", help="Add .tmp/ to .git/info/exclude of the current repo, so scratch files stay out of git.")
+    exclude.set_defaults(run=lambda args: exclude_scratch())
 
     log = commands.add_parser("log", help="Append to, or show, an append-only work log in ./.tmp/logs.")
     log.add_argument("name", help="Log name, such as the bug or task slug.")
