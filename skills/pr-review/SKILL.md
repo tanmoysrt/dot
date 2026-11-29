@@ -1,7 +1,6 @@
 ---
 name: pr-review
 description: Review another person's pull request from a link or number against the repo's own rules, and draft review comments. Use for /dot:pr-review, "review this pr", "review pr <link>" or "check this pull request".
-disable-model-invocation: true
 ---
 
 # Pull request review

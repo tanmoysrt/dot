@@ -1,7 +1,6 @@
 ---
 name: work-log
 description: Summarize the user's work during a period from GitHub and Frappe sites as a short weekly or monthly log or Gameplan post. Use for /dot:work-log, "weekly log", "what did I do this week", "monthly summary", "what shipped" or "draft gp post".
-disable-model-invocation: true
 ---
 
 # Work log

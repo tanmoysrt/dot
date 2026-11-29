@@ -1,7 +1,6 @@
 ---
 name: review
 description: Review your own work before handover, first by yourself, then with a focused Codex second opinion when Codex is available. Use for /dot:review, "review your work", "review with codex", "take review from codex", "any security hole" or "review the content". For another person's pull request, use dot:pr-review.
-disable-model-invocation: true
 ---
 
 # Review

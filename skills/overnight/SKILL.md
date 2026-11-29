@@ -1,7 +1,6 @@
 ---
 name: overnight
 description: Run long, multi-phase work while the user is away, such as an overnight audit or feature build, and keep going until every item is done and checked. Use for /dot:overnight, "dont wait for me", "going to sleep", "by morning" or "keep doing".
-disable-model-invocation: true
 ---
 
 # Overnight

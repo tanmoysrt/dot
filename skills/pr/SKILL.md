@@ -1,7 +1,6 @@
 ---
 name: pr
 description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "pr description", "better pr subject" or "draft pr".
-disable-model-invocation: true
 ---
 
 # Pull request

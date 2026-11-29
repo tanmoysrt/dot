@@ -1,7 +1,6 @@
 ---
 name: handover
 description: Write a compact prompt so another agent or session can continue without the chat history. Use for /dot:handover, "handover", "prompt for another agent", "prepare context for next session" or "compact this".
-disable-model-invocation: true
 ---
 
 # Handover

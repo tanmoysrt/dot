@@ -1,7 +1,6 @@
 ---
 name: no-compat
 description: Remove backward compatibility code such as shims, aliases, fallbacks, migration patches and comments about old behavior. Use for "no backward compat", "remove legacy", "drop old support", "clean old traces" or "fix in place".
-disable-model-invocation: true
 ---
 
 # No compat

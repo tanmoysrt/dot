@@ -1,7 +1,6 @@
 ---
 name: formal-verify
 description: Model a system in PlusCal, check it with TLC, show it as a state chart, and link it to code with property tests (Hypothesis, rapid). Use for /dot:formal-verify, "formal verification", "TLA+", "PlusCal", "model check" or "prove this race cannot happen".
-disable-model-invocation: true
 ---
 
 # Formal verify

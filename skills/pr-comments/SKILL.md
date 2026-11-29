@@ -1,7 +1,6 @@
 ---
 name: pr-comments
 description: Triage pull request review comments from Greptile, other bots or people. Fix valid comments, reply to and resolve the rest, and repeat until no thread is open. Use for /dot:pr-comments, "check greptile", "fix review comments", "reply on the pr" or "until 5/5".
-disable-model-invocation: true
 ---
 
 # Pull request comments

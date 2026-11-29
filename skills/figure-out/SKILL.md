@@ -1,7 +1,6 @@
 ---
 name: figure-out
 description: Find the cause of a bug, plan a feature, investigate an unknown or improve a slow path. Use for /dot:figure-out, "figure out", "find the root cause", "investigate", "why is it slow" or "build this feature".
-disable-model-invocation: true
 ---
 
 # Figure out

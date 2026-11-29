@@ -1,7 +1,6 @@
 ---
 name: correct
 description: Find the mistakes that keep coming back in a repo and stop each one with structure, a type, a check or a test. Use for /dot:correct, "same mistake again", "stop agents doing this" or "make this rule enforced".
-disable-model-invocation: true
 ---
 
 # Correct

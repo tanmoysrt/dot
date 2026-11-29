@@ -4,8 +4,7 @@ Tanmoy's skill pack for Claude Code, Codex and pi. Its 25 skills help you unders
 
 ## How skills start
 
-- **auto**: the agent loads the skill when your request matches it. You can also start it yourself.
-- **slash**: the skill starts only when you type it.
+The agent loads a skill when your request matches it. You can also start it yourself.
 
 | Tool | Start a skill | How the agent finds skills |
 |---|---|---|
@@ -46,33 +45,33 @@ Restart open sessions. Codex and pi read the files directly, so they need only a
 
 Run `/dot:dot` or `dotkit index` for the full list.
 
-| Group | Skill | Starts | Use it to |
-|---|---|---|---|
-| Understand | `how` | auto | Explain how code works now, step by step, with an ASCII diagram |
-| | `why` | auto | Explain why code has its design, from commits and pull requests |
-| | `explain` | auto | Teach a part of the codebase to a novice |
-| | `figure-out` | slash | Find a bug's cause, plan a feature or improve a slow path |
-| Design | `erd` | auto | Draw an ASCII ERD of tables or DocTypes |
-| | `doctype-design` | auto | Design or review a lean Frappe DocType form |
-| | `mockup` | auto | Show screen options before UI code |
-| | `state-chart` | auto | Draw a lifecycle and find its bugs |
-| | `formal-verify` | slash | Model a system in PlusCal and check it with TLC |
-| | `diagram` | auto | Draw a hand-drawn style PNG and SVG diagram |
-| Clean | `simplify` | auto | Make code smaller and clearer, with better names |
-| | `no-compat` | slash | Remove shims, aliases and fallbacks |
-| | `prose` | auto | Write text in Simplified Technical English |
-| Safety | `blast-radius` | auto | Find what a change can break outside its diff |
-| | `correct` | slash | Stop mistakes that come back, with a check or a test |
-| Ship | `commit` | slash | Plan small conventional commits |
-| | `pr` | slash | Write and raise a pull request |
-| | `review` | slash | Review your own work, with a Codex second opinion |
-| | `pr-comments` | slash | Triage review comments from bots and people |
-| | `pr-review` | slash | Review another person's pull request |
-| Other | `overnight` | slash | Work through a list of items while you are away |
-| | `show` | auto | Open a file, diff or editor in a kitty overlay or split |
-| | `handover` | slash | Write a prompt so another agent can continue |
-| | `work-log` | slash | Summarize your work for a week or a month |
-| | `dot` | auto | List the skills and choose the right one |
+| Group | Skill | Use it to |
+|---|---|---|
+| Understand | `how` | Explain how code works now, step by step, with an ASCII diagram |
+| | `why` | Explain why code has its design, from commits and pull requests |
+| | `explain` | Teach a part of the codebase to a novice |
+| | `figure-out` | Find a bug's cause, plan a feature or improve a slow path |
+| Design | `erd` | Draw an ASCII ERD of tables or DocTypes |
+| | `doctype-design` | Design or review a lean Frappe DocType form |
+| | `mockup` | Show screen options before UI code |
+| | `state-chart` | Draw a lifecycle and find its bugs |
+| | `formal-verify` | Model a system in PlusCal and check it with TLC |
+| | `diagram` | Draw a hand-drawn style PNG and SVG diagram |
+| Clean | `simplify` | Make code smaller and clearer, with better names |
+| | `no-compat` | Remove shims, aliases and fallbacks |
+| | `prose` | Write text in Simplified Technical English |
+| Safety | `blast-radius` | Find what a change can break outside its diff |
+| | `correct` | Stop mistakes that come back, with a check or a test |
+| Ship | `commit` | Plan small conventional commits |
+| | `pr` | Write and raise a pull request |
+| | `review` | Review your own work, with a Codex second opinion |
+| | `pr-comments` | Triage review comments from bots and people |
+| | `pr-review` | Review another person's pull request |
+| Other | `overnight` | Work through a list of items while you are away |
+| | `show` | Open a file, diff or editor in a kitty overlay or split |
+| | `handover` | Write a prompt so another agent can continue |
+| | `work-log` | Summarize your work for a week or a month |
+| | `dot` | List the skills and choose the right one |
 
 ## Principles
 
