@@ -2,7 +2,7 @@
 // Usage in a drawing script:
 //   import { diagram } from '<skill dir>/scripts/kit.mjs'
 //   const d = await diagram(1400, 650)
-//   d.title('Title', 'short subtitle'); d.rect(40, 120, 300, 160); d.save('out/diagram')
+//   d.rect(40, 120, 300, 160); d.save('out/diagram')
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -49,10 +49,6 @@ export async function diagram(width, height) {
     arrow: (from, to, style = {}) => {
       kit.line([from, to], style)
       kit.head(to[0], to[1], Math.atan2(to[1] - from[1], to[0] - from[0]), style.stroke || C.ink)
-    },
-    title: (title, subtitle) => {
-      kit.text(30, 40, title, { size: 24, anchor: 'start' })
-      if (subtitle) kit.text(30, 70, subtitle, { size: 16, anchor: 'start', color: C.gray })
     },
     save: (name) => {
       mkdirSync(dirname(name) || '.', { recursive: true })

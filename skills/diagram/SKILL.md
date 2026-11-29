@@ -17,7 +17,7 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
 - Do not use Unicode arrows in text. The font does not have them. Use words or `|`.
 - Keep the canvas as small as the content allows.
 - Use upright Patrick Hand, with box titles at 16 to 22 and sub-labels at 12 to 15.
-- Put the title and subtitle at the top left, not in a centered banner.
+- Do not draw a title or subtitle on the canvas. The chat or post gives the context.
 - Use orange outlines for a datacenter or site. Use black for racks, servers and chassis.
 - Use blue for the private network and switches. Use green for links between sites or racks.
 - Use grey dashed (`{ dash: '6 6' }`) for the management network and red for power.
@@ -33,18 +33,17 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
 
    ```js
    import { diagram, C } from '<skill dir>/scripts/kit.mjs'
-   const d = await diagram(1400, 650)
-   d.title('Title', 'short subtitle')
-   d.rect(40, 120, 300, 160, { stroke: C.orange })
-   d.text(190, 150, 'Site name', { size: 20 })
-   d.arrow([340, 200], [600, 200], { stroke: C.green })
+   const d = await diagram(1400, 560)
+   d.rect(40, 40, 300, 160, { stroke: C.orange })
+   d.text(190, 70, 'Site name', { size: 20 })
+   d.arrow([340, 120], [600, 120], { stroke: C.green })
    d.save('.tmp/diagrams/<name>/diagram')
    ```
 
-   The kit has `rect`, `fillRect`, `line`, `path`, `circle`, `text`, `head`, `arrow`, `title` and `save`. The first run installs roughjs, resvg and the Patrick Hand font into `~/.cache/dot-diagram`.
+   The kit has `rect`, `fillRect`, `line`, `path`, `circle`, `text`, `head`, `arrow` and `save`. The first run installs roughjs, resvg and the Patrick Hand font into `~/.cache/dot-diagram`.
 3. Run `node .tmp/diagrams/<name>/draw.mjs`.
 4. Open and inspect the PNG. Fix overlaps, clipped text, crossing lines and empty space. Render again and repeat until the diagram is clean.
 
 ## Reply
 
-Show an ASCII sketch of the final diagram in chat, so the user can check it without opening the image. Follow **ascii** in [principles.md](../../principles.md). Then give the PNG and SVG paths and each detail you assumed.
+Show an ASCII sketch of the final diagram in chat, so the user can check it without opening the image. Follow **ascii** in [principles.md](../../principles.md). Then give the PNG and SVG paths and each detail you assumed. When the user asks to see the image, open it with [show](../show/SKILL.md).
