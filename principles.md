@@ -14,6 +14,7 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 
 ## Design
 
+- **experience**: Choose the option that makes the user experience (UX), the developer experience (DX) and the agent experience (AX) better. Do not break existing behavior.
 - **yagni**: Build for the current scale and complexity. Choose the simplest design that meets the need.
 - **one-pattern**: Use the pattern already in the code. If a better pattern fits, change all uses or propose a separate refactor.
 - **oop**: Group behavior in classes with clear jobs. In Go, group behavior in a struct with methods. Add an interface only when callers need it.
