@@ -15,7 +15,7 @@ for skill in ~/Desktop/experiments/dot/skills/*; do ln -sfn "$skill" ~/.codex/sk
 
 ## Skills
 
-Run `/dot:dot` or `dotkit index` for the list. The shared rules are in [principles.md](principles.md).
+Run `/dot:dot` or `dotkit index` for the list. In Claude Code, a start-up hook adds this list to each session, so the model can find the right skill before it starts a task. The shared rules are in [principles.md](principles.md).
 
 | Group | Skills |
 |---|---|
