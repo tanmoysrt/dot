@@ -15,6 +15,7 @@ Show screen options before UI code changes. The user gets an ASCII layout, then 
 - Use one primary button on a screen.
 - Use no eyebrow text above titles, box inside a box, gradient, emoji or dramatic copy.
 - Write copy in Simplified Technical English. Keep labels short and plain.
+- Remove taglines, helper text and secondary labels. If a screen needs them to make sense, fix the layout.
 - Use real-looking data, not "Lorem ipsum" or "Item 1".
 
 ## Steps
