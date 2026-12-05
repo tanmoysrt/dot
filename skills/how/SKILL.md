@@ -9,7 +9,7 @@ Answer the question the user asked about how a system works. Give the key idea, 
 
 ## Non-negotiables
 
-- Follow [principles.md](../../principles.md): **verify**, **short**, **ste**, **ascii**, **discuss**.
+- Follow [principles.md](../../principles.md): **verify**, **hold-scope**, **numbers**, **short**, **ste**, **ascii**, **discuss**.
 - Do not guess from names. Read each step in the code.
 - Before you say that something is not built, search the other branches and the merged pull requests, such as with `git log --all --grep`.
 - For a large area, send one read-only Explore agent with the question when one is available.
@@ -88,5 +88,7 @@ For a **solution**:
 5. **Result**: the measured number, with where and when it was measured.
 6. **Where in code**: one `file:line` for each key idea, with a few words each. Do not add more.
 7. **Limits**.
+
+When the user asks for a nicer diagram, a PNG or an image, do not draw a new one. Save the same `draw.mjs` spec as a PNG by [diagram](../diagram/SKILL.md) (`await drawing.save(...)`), and open it with `dotkit show` by [show](../show/SKILL.md) in the same turn.
 
 Before you send, count. The main idea has at most 2 sentences, and the problem has 1 sentence. **Where in code** has one `file:line` for each key idea. Cut what is over.
