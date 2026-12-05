@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Clean up, review, commit and ship the current work in one flow, with automatic self and Codex reviews and one approval stop. Use for /dot:ship-it, "ship it", "ship this", "wrap it up", "commit and raise pr" or "release it". Not for watching CI or review comments after the pull request opens. Use the built-in /ship or /steward for that.
+description: Clean up, review, commit and ship the current work in one flow, with automatic self and Codex reviews and one approval stop. Use for /dot:ship-it, "ship it", "ship this", "wrap it up", "commit and raise pr" or "release it". Not for "raise pr" alone or "raise pr directly". Use dot:pr. Not for CI, conflicts or review comments after the pull request opens. Use dot:pr-comments.
 ---
 
 # Ship it
@@ -42,6 +42,7 @@ Blast       skipped (no contract change)
 Commits     1 fix(placement): Save the host after the SSH call
             2 refactor(placement): Use full names
 Next        pull request "fix(placement): Save the host after the SSH call"
+Diff        4 files, +62 -31 (git diff --shortstat <base>)
 ```
 
-After shipping, report the commits, the final review result and the pull request link or the release version.
+After shipping, report the commits, the diff size from `git diff --shortstat <base>...HEAD`, the final review result and the pull request link or the release version.

@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "pr description", "better pr subject" or "draft pr".
+description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "raise pr directly", "pr description", "better pr subject", "draft pr", "add backport label" or "manual backport".
 ---
 
 # Pull request
@@ -16,16 +16,19 @@ Write a pull request that a reviewer understands from the title alone, and fully
 - A frontend change always has screenshots. A performance change always has numbers before and after.
 - Do not add an AI signature, "generated with" line or co-author.
 - Do not push or create the pull request until the user asks.
+- "raise pr" does not start [simplify](../simplify/SKILL.md) or [review](../review/SKILL.md). Run them only when the user asks, or use [ship-it](../ship-it/SKILL.md) for the full flow.
+- When the change needs pull requests in more than one repo, link them to each other under `Depends on`. Give the merge and deploy order.
 
 ## Steps
 
-1. Read the branch: `git log --oneline <base>..HEAD` and `git diff <base>...HEAD --stat`. Find the linked issue, if any.
+1. Read the branch: `git log --oneline <base>..HEAD` and `git diff <base>...HEAD --stat`. Find the linked issue, if any. Work may not be committed yet, or may be on the base branch. Then, to raise a pull request, first plan the commits by [commit](../commit/SKILL.md) on a new branch.
 2. Pick the kind: bug, feature or perf. Read its template.
 3. Write the title and the description. Fill each section the template asks for: the state chart and the pseudocode for a feature, the `dotkit bench` results for a performance change.
 4. Run `dotkit lint commit --message "<title>" --max-length 80`. Run `printf '%s' "<description>" | dotkit lint prose --stdin`. Fix each finding.
 5. Show the title and the description. Wait for approval.
 6. When asked, push the branch and run `gh pr create --title "<title>" --body "<body>"`. Add `--draft` or `--label <label>` when the user asks.
+7. For a fix, run `gh label list --search backport`. When the repo has backport labels, ask which branches need it, unless the user already said. For a failed automatic backport or a stack, follow [backport.md](references/backport.md).
 
 ## Reply
 
-The title, then the description in its template.
+The title, then the description in its template, then the diff size from `git diff --shortstat <base>...HEAD`. After the pull request is open, give its link.
