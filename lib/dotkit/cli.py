@@ -8,7 +8,9 @@ from dotkit.erd import Diagram
 from dotkit.lint.command import add_lint
 from dotkit.log import AppendLog
 from dotkit import pull
+from dotkit.recall import add_recall
 from dotkit.review import CodexReview
+from dotkit.rollout import add_rollout
 from dotkit.scratch import exclude_scratch
 from dotkit.show import Show
 from dotkit.tla.command import add_tla
@@ -64,11 +66,14 @@ def main(root):
     chart.add_argument("--json", action="store_true", help="Print the layout in pixels for an HTML or image renderer.")
     chart.set_defaults(run=lambda args: draw_chart(args.path, args.direction, args.json))
 
-    pr = commands.add_parser("pr", help="Review threads of a pull request.").add_subparsers(dest="action", required=True)
+    pr = commands.add_parser("pr", help="Review threads, checks and merge state of a pull request.").add_subparsers(dest="action", required=True)
     threads = pr.add_parser("threads", help="List open review threads and the bot confidence score.")
     threads.add_argument("number", help="Pull request number or link.")
     threads.add_argument("--all", action="store_true", help="Show resolved threads too.")
     threads.set_defaults(run=lambda args: pull.PullRequest(args.number).threads(args.all))
+    status = pr.add_parser("status", help="Merge state and each failed check with the end of its log. Exit 1 when red or in conflict.")
+    status.add_argument("number", help="Pull request number or link.")
+    status.set_defaults(run=lambda args: pull.PullRequest(args.number).status())
     reply = pr.add_parser("reply", help="Reply in a review thread.")
     reply.add_argument("thread")
     reply.add_argument("body")
@@ -90,6 +95,8 @@ def main(root):
         args.base, args.commit, args.focus, args.pr, args.text, args.rules))
 
     add_show(commands)
+    add_rollout(commands)
+    add_recall(commands)
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)
