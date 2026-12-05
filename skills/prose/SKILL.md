@@ -13,6 +13,7 @@ Write text a new reader understands on first read. Give them clear Simplified Te
 - Use no em dash, semicolon, exclamation mark or emoji.
 - Use no marketing words or filler, such as "robust", "seamless", "very" or "it is important to note".
 - Use one name for each thing.
+- Give each number its unit and scope, by **numbers** in [principles.md](../../principles.md).
 - In Markdown, put each paragraph on one line. Do not hard-wrap.
 - Describe current behavior only.
 - Use no preamble or closing summary.

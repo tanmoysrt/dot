@@ -25,4 +25,5 @@ Fixes #<issue>
 
 - Put `Fixes #<issue>` or `Closes #<issue>` on the first line only when an issue exists.
 - Use the same input and machine for before and after.
+- Give each number its scope: for one request or in total, idle or under load, for one core or all cores.
 - Add a row, with both values, for each metric that got worse.

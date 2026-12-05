@@ -10,7 +10,7 @@ Explain code's history. Give its reason and evidence.
 ## Non-negotiables
 
 - Answer from the record, not the code.
-- Follow [principles.md](../../principles.md): **verify**, **short**.
+- Follow [principles.md](../../principles.md): **verify**, **hold-scope**, **short**.
 
 ## Steps
 

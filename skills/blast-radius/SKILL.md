@@ -9,6 +9,7 @@ A caller list is not enough. Find breakage that a text search cannot show. Prove
 
 ## Non-negotiables
 
+- Do not change the code under review. Follow **hold-scope** in [principles.md](../../principles.md).
 - Find the one or two facts that make the change safe. Spend most of your time proving them.
 - Prove each fact by running code. Do not rely on your own explanation.
 - State how far each proof got: run in a script or seen in the running app. If you could not run it, write "unproven" and show the `file:line` you rely on.
