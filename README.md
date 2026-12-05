@@ -1,6 +1,6 @@
 # dot
 
-Tanmoy's skill pack for Claude Code, Codex and pi. Its 27 skills help you understand, design, clean and ship code. The `dotkit` CLI runs the checks that a script does better than a model.
+Tanmoy's skill pack for Claude Code, Codex and pi. Its 28 skills help you understand, design, clean and ship code. The `dotkit` CLI runs the checks that a script does better than a model.
 
 ## How skills start
 
@@ -71,6 +71,7 @@ Run `/dot:dot` or `dotkit index` for the full list.
 | Operate | `rollout` | Change many servers in batches, with a health check between batches |
 | Other | `overnight` | Work through a list of items while you are away |
 | | `recall` | Find a past Claude Code, Codex or pi session and what it found |
+| | `audit-installed-skills` | Find installed skills that are unused, never loaded, too big or often corrected |
 | | `show` | Open a file, diff or editor in a kitty overlay or split |
 | | `handover` | Write a prompt so another agent can continue |
 | | `work-log` | Summarize your work for a week or a month |

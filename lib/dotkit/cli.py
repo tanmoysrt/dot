@@ -12,6 +12,7 @@ from dotkit.recall import add_recall
 from dotkit.review import CodexReview
 from dotkit.rollout import add_rollout
 from dotkit.scratch import exclude_scratch
+from dotkit.skill_audit import add_skill_audit
 from dotkit.show import Show
 from dotkit.tla.command import add_tla
 from dotkit.skills import SkillIndex
@@ -97,6 +98,7 @@ def main(root):
     add_show(commands)
     add_rollout(commands)
     add_recall(commands)
+    add_skill_audit(commands)
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)
