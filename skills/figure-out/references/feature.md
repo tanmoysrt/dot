@@ -24,6 +24,7 @@ Understand the need, design, propose and build. A simple design lasts longer and
 8. For a screen change, use [mockup](../../mockup/SKILL.md). Get the ASCII layout approved, then make several HTML variants. Write UI code only after the user picks one.
 9. Before you send, check the proposal against the template below. Add a state chart for a lifecycle, such as a role, a failover or a job. Add an ERD when tables change. Give each hard part one real failure path. List the files in the plan, in order. Then send it and wait for approval.
 10. Build the approved design with the smallest diff. Before handover, check the diff with [simplify](../../simplify/SKILL.md). For a change to an API, lock, job or stored data, check it with [blast-radius](../../blast-radius/SKILL.md).
+11. Before handover, run the real entry point once, as the user does: the page, API call, command or job. Follow the result to its end, such as the redirect, the stored record or the final status. Show what you ran and what you saw. Tests alone are not this check.
 
 ## Proposal
 

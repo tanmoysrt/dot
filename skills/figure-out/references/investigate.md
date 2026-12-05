@@ -4,10 +4,10 @@ Test possible causes in order. Give the user a confirmed or probable cause and p
 
 ## Non-negotiables
 
-- Do not fix unless the user asks.
+- Do not fix unless the user asks. Follow **hold-scope** in [principles.md](../../../principles.md).
 - Read before you write.
 - On a shared host, ask before each change.
-- Make a change only if you can undo it. Never change production.
+- Read production freely: logs, queries, metrics and status. Change production only after the user approves that change in this chat. Show the exact command first, and make only changes you can undo.
 - Call a cause probable only when no available test can confirm it. Say what evidence is missing.
 
 ## Steps
