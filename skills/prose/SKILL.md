@@ -1,6 +1,6 @@
 ---
 name: prose
-description: Write or fix text in Simplified Technical English (ASD-STE100), such as docs, READMEs, plans, replies, messages, pull request and commit text. Use for "STE", "simplified English", "craft a reply", "rewrite this", "too wordy", "long paragraphs" or "no em dash". Not for code or identifiers.
+description: Write or fix text in Simplified Technical English (ASD-STE100), such as docs, READMEs, plans, replies, messages, pull request and commit text. Use for "STE", "simplified English", "update the docs", "write docs", "document this", "craft a reply", "rewrite this", "too wordy", "long paragraphs" or "no em dash". Not for code or identifiers.
 ---
 
 # Prose
@@ -21,7 +21,7 @@ Write text a new reader understands on first read. Give them clear Simplified Te
 ## Steps
 
 1. Decide the one point of the text before writing.
-2. Write the text. Follow [rules.md](references/rules.md).
+2. Write the text. Follow [rules.md](references/rules.md). For a README or a page in a docs folder, also follow [docs.md](references/docs.md).
 3. Run `dotkit lint prose <file>`, or `dotkit lint prose --stdin` for text outside a file.
 4. Fix each finding. Read each sentence again and cut words that do no work.
 5. For a long or important text, ask Codex Luna after your own pass: `dotkit review --text <files>`. It skips when Codex is not available.
