@@ -22,7 +22,7 @@ Understand the need, design, propose and build. A simple design lasts longer and
 6. For a table or DocType change, show the model with [erd](../../erd/SKILL.md).
 7. For a DocType form change, also use [doctype-design](../../doctype-design/SKILL.md).
 8. For a screen change, use [mockup](../../mockup/SKILL.md). Get the ASCII layout approved, then make several HTML variants. Write UI code only after the user picks one.
-9. Before you send, check the proposal against the template below. Add a state chart for a lifecycle, such as a role, a failover or a job. Add an ERD when tables change. Give each hard part one real failure path. List the files in the plan, in order. Then send it and wait for approval.
+9. Before you send, check the proposal against the template below. Add a state chart for a lifecycle, such as a role, a failover or a job. Add an ERD when tables change. Fill the shape table, so the user sees each new name and its job before the build. Give each hard part one real failure path. Give the build order in the plan. Then send it and wait for approval.
 10. Build the approved design with the smallest diff. Write the code by **comments** and **names** in [principles.md](../../../principles.md) from the first line, and run `dotkit lint comments` and `dotkit lint names` on the diff. Before handover, check the diff with [simplify](../../simplify/SKILL.md). For a change to an API, lock, job or stored data, check it with [blast-radius](../../blast-radius/SKILL.md).
 11. Before handover, run the real entry point once, as the user does: the page, API call, command or job. Follow the result to its end, such as the redirect, the stored record or the final status. Show what you ran and what you saw. Tests alone are not this check.
 
@@ -30,6 +30,7 @@ Understand the need, design, propose and build. A simple design lasts longer and
 
 ```
 Requirement   <2 to 4 lines, with the problem as a number>
+Usage         <the API call, Desk steps or command that the user runs>
 Rules         <what must stay true, and the assumptions it needs>
 Build-up      <2 to 4 steps from the simplest form to the design. Each step names the failure that the next step fixes>
 Options       A (recommended): <shape>, <size>, <risk>
@@ -37,8 +38,12 @@ Options       A (recommended): <shape>, <size>, <risk>
 Data          <ERD, if tables change>
 States        <state chart, if there is a lifecycle>
 Screens       <layout, if UI changes>
+Shape         | Change | Kind | Symbol | Job | Trigger |
+              New and changed classes, public methods with their signature, API routes, jobs, hooks and settings fields.
+              Kind is model, service, API, job, hook, setting, Desk or Go. Leave out private helpers and plain getters.
+Tests         <the plan by test/references/plan.md, when tests are in scope. Approval of the proposal approves it>
 Hard parts    <each with one real failure path>
 Not for       <what the design does not solve>
-Plan          <files to change, in order>
+Plan          <build order, one line for each step>
 Questions     <the hard question, answered honestly, then open questions>
 ```

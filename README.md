@@ -58,6 +58,7 @@ Run `/dot:dot` or `dotkit index` for the full list.
 | | `formal-verify` | Model a system in PlusCal and check it with TLC |
 | | `diagram` | Draw a hand-drawn style PNG and SVG diagram |
 | Clean | `simplify` | Make code smaller and clearer, with better names |
+| | `test` | Plan and write the few tests that catch real defects, and prove each one |
 | | `no-compat` | Remove shims, aliases and fallbacks |
 | | `prose` | Write text in Simplified Technical English |
 | Safety | `blast-radius` | Find what a change can break outside its diff |

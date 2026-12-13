@@ -13,19 +13,20 @@ Write code that a new engineer can read and change. Keep its behavior the same.
 - Do not change behavior.
 - When the user asks for one part (structure, names or comments), change only that part. For a general cleanup before a commit or pull request, do all three.
 - Follow the repo rules, then the patterns already in the code.
-- Do not add an abstraction, helper or file for one use.
+- Do not add an abstraction, helper or file for one use. A function that moves a business rule away from side effects is the exception, by **smallest-diff**.
 - In a function, put a blank line between blocks that do different steps, such as load, check, change and save. The blank line is enough. Do not add a comment to name a block.
 - Keep each function's complexity at 8 or less.
 - Use full words and one name for each concept. Follow [naming.md](references/naming.md).
 - Comment only what the code cannot say, such as a strange case or an external quirk. Follow [comments.md](references/comments.md).
 - Propose a public API, field, route or DocType rename before changing it.
+- Sometimes code cannot run in a test without patches of its own methods. Then move the decision into a function or class with no database, network or framework code. Keep a thin wrapper for the side effects. Then use [test](../test/SKILL.md) for the tests, when tests are in scope.
 
 ## Steps
 
 1. Run `dotkit lint complexity`, `dotkit lint names` and `dotkit lint comments` for the parts you work on. Add `--base main` for a branch.
 2. Read the diff. Check for:
    - parameters, options and branches that are not used
-   - wrappers and helpers with one caller
+   - wrappers and helpers with one caller that do not separate a rule from side effects
    - repeated code
    - deep nesting that an early return can remove
    - constant tables used once
@@ -33,6 +34,7 @@ Write code that a new engineer can read and change. Keep its behavior the same.
    - low-level helpers above the public functions that use them
    - names that are short, generic or different from the name used elsewhere
    - comments that repeat the code or describe the change
+   - in tests: checks of copied constants, checks of mock calls that the stored state can replace, and repeated cases. Run `dotkit lint tests`.
 3. List each removal and rename. Wait for approval unless the user said "do it".
 4. Make the changes. Search for each old name.
 5. Run the checks again, then run the build, tests or type check. For changed Markdown, follow [prose](../prose/SKILL.md).

@@ -9,11 +9,11 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 - **act-on-approval**: After the user approves a change, make it yourself. Give a `!` command only when a tool call is blocked, and say what blocked it. One approval covers the steps of the approved plan. A new kind of change needs a new approval. A dev or test machine that the user names is not production.
 - **root-cause**: Fix the first place the system went wrong. A fallback, retry, broad catch or guard hides the bug. Use one only for a valid state.
 - **sweep**: After a fix, search for the same fault elsewhere. Fix the pattern, not one case.
-- **smallest-diff**: Make the change in the fewest clear lines. Do not add a helper, layer or file for one use.
+- **smallest-diff**: Make the change in the fewest clear lines. Do not add a helper, layer or file for one use. A function with one caller is correct when it moves a business rule away from database, network or framework code.
 - **verify**: Check the code, framework source or real system before you state how it behaves. Mark a guess as a guess. Mark a number as an estimate when you did not measure it, read it in the code or find it in a source. Search the web for a product, license or price fact before you state it.
 - **no-commit**: Do not stage, commit or push unless the user asks. Do not add a co-author, session or "generated with" line.
 - **lessons**: When a review, a check or the user finds your mistake, save its cause and fix in the agent memory. Then a later agent does not repeat it. Do not save a one-time fact or what the repo already records.
-- **tests**: Follow the test rule of the repo. When it asks for tests, add a focused test for each bug fix and behavior change. When it does not, write tests only when the user asks. A test must catch a real regression. Do not test hard-coded values or mock the whole path.
+- **tests**: Follow the test rule of the repo. When it asks for tests, add a focused test for each bug fix and behavior change. When it does not, write tests only when the user asks. A test must catch a real regression. Do not test hard-coded values or mock the whole path. To write tests, follow [test](skills/test/SKILL.md): name the defect each test catches, show the plan first and prove that each test fails on its defect.
 
 ## Design
 
