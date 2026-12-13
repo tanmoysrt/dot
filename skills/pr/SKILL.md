@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "raise pr directly", "pr description", "better pr subject", "draft pr", "add backport label" or "manual backport".
+description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "raise pr directly", "pr description", "update the pr", "better pr subject", "draft pr", "add backport label" or "manual backport".
 ---
 
 # Pull request

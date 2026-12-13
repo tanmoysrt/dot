@@ -22,7 +22,7 @@ Make the docs describe the system as it is now, in the fewest pages that a reade
 ## Steps
 
 1. Take stock: `dotkit docs <folder> --list`. Read the entry pages and the site navigation, if the repo has one. Find the readers, such as a new developer, a maintainer or an operator.
-2. Read each page and mark each problem. Problems: repeated, old or low-value text, and two pages that contradict. Also a fact in the wrong page or split over pages, a note about old behavior, and a fact a reader needs that no page has.
+2. Read each page and mark each problem. Problems: repeated, old or low-value text, and two pages that contradict. Also a fact in the wrong page or split over pages, and a note about old behavior. Also a fact that a reader needs and no page has.
 3. Check each "old" or contradicting claim against the code before you mark it.
 4. Choose one action for each page or section: keep, rewrite, merge, move, remove or keep as a record. Choose the target structure: one job for each page and one page for each fact. Keep the current layout where it works. Split a page when it does 2 jobs.
 5. Show the audit table and the target structure. Wait for approval.

@@ -93,7 +93,7 @@ The agent can load a skill when your request matches its description. You can al
 
 The Claude Code plugin adds three hooks:
 
-- At session start, it lists the skills and tells the agent to load one that fits. It also excludes `.tmp/` from Git in that clone.
+- At session start, it lists the skills and tells the agent to load one that fits. A dot skill comes before a built-in or Anthropic skill that also fits. It also excludes `.tmp/` from Git in that clone.
 - After a prompt, it points to matching skills that the session has not loaded. The trigger words can have other words between them, and a negated request, such as "no mockup", gets no hint. The agent decides whether a skill fits.
 - Before a reply ends, it stops a reply that gives you a `!` command for a change the agent can make itself. The reply passes when you asked for the command, when a tool call was blocked, or when the command needs a login or `sudo`.
 

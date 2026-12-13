@@ -1,6 +1,6 @@
 ---
 name: benchmark
-description: Measure CPU, memory, network, disk or object store speed on one or more machines, with a plan first, a fair method, an honest noise rule and results saved for later comparison. Use for /dot:benchmark, "run a benchmark", "benchmark it", "max cpu perf", "max networking speed", "compare to previous server", "previous server", "compare with previous tests", "recall the cpu", "is it 1 core or all core" or "is the change worth it". Not for one slow code path. Use figure-out.
+description: Measure CPU, memory, network, disk or object store speed on one or more machines, with a plan first, a fair method, an honest noise rule and results saved for later comparison. Use for /dot:benchmark, "run a benchmark", "benchmark it", "max cpu perf", "max networking speed", "compare to previous server", "previous server", "compare with previous tests", "is it 1 core or all core" or "is the change worth it". Not for one slow code path. Use figure-out.
 ---
 
 # Benchmark

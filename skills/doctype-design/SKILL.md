@@ -1,6 +1,6 @@
 ---
 name: doctype-design
-description: Design or review a lean, balanced Frappe DocType form. Use for creating or changing a DocType, "doctype layout", "form looks heavy" or "review the doctype".
+description: Design or review a lean, balanced Frappe DocType form. Use for creating or changing a DocType, "doctype layout", "doctype structure", "form looks heavy" or "review the doctype".
 ---
 
 # DocType design

@@ -1,6 +1,6 @@
 ---
 name: figure-out
-description: Find the cause of a bug, plan a feature, split a large goal into phases, investigate an unknown or improve a slow path. Use for /dot:figure-out, "figure out", "find the root cause", "investigate", "why is it slow", "build this feature", "architect", "make X HA", "roadmap" or "split into phases".
+description: Find the cause of a bug, plan a feature, split a large goal into phases, investigate an unknown or improve a slow path. Use for /dot:figure-out, "figure out", "find the root cause", "investigate", "check why", "debug the issue", "why is it slow", "build this feature", "architect", "make X HA", "roadmap" or "split into phases".
 ---
 
 # Figure out

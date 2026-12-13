@@ -1,6 +1,6 @@
 ---
 name: pr-comments
-description: Keep an open pull request green. Triage review comments from Greptile, other bots or people, fix failed CI checks and merge conflicts, and repeat until no thread is open and checks pass. Use for /dot:pr-comments, "check greptile", "fix review comments", "reply on the pr", "until 5/5", "ci failing", "fix the ci", "fix the merge conflict" or "make it green".
+description: Keep an open pull request green. Triage review comments from Greptile, other bots or people, fix failed CI checks and merge conflicts, and repeat until no thread is open and checks pass. Use for /dot:pr-comments, "check greptile", "fix review comments", "reply on the pr", "until 5/5", "ci failing", "fix the ci", "fix the merge conflict", "fix the conflict", "ci failure", "greptile review" or "make it green".
 ---
 
 # Pull request comments
