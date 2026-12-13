@@ -8,7 +8,7 @@ The agent loads a skill when your request matches it. You can also start it your
 
 | Tool | Start a skill | How the agent finds skills |
 |---|---|---|
-| Claude Code | `/dot:<name>` | A start-up hook adds the skill list to each session. It also adds `.tmp/` to `.git/info/exclude`, so the scratch files of the skills stay out of git in this clone only. |
+| Claude Code | `/dot:<name>` | A start-up hook adds the skill list to each session. It also adds `.tmp/` to `.git/info/exclude`, so the scratch files of the skills stay out of git in this clone only. A prompt hook names the skill whose trigger words your prompt uses, when the session has not loaded it. A stop hook stops a reply that gives you a `!` command to run after you approved the change. |
 | Codex | `$<name>` or `/skills` | Codex reads the skill list from `~/.codex/skills`. |
 | pi | `/skill:<name>` | pi reads the `skills` folder. Run `/reload` after a change. |
 
@@ -95,5 +95,6 @@ dotkit chart <file.mmd>           ASCII state chart
 dotkit tla check|chart|scaffold   PlusCal and TLC, state chart, property tests
 dotkit pr threads|reply|resolve   pull request review threads
 dotkit show <file> [--split]      file, --diff or --edit in a kitty overlay or split pane
+dotkit hook route|handback         Claude Code prompt and stop hooks of the plugin
 dotkit review                     Codex second opinion after your own review (Sol for code, Luna for text), skips when Codex is not available
 ```

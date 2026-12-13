@@ -5,6 +5,7 @@ from dotkit.bench import Benchmark
 from dotkit.chart.command import draw_chart
 from dotkit.doctype import Layout
 from dotkit.erd import Diagram
+from dotkit.hook import add_hook
 from dotkit.lint.command import add_lint
 from dotkit.log import AppendLog
 from dotkit import pull
@@ -99,6 +100,7 @@ def main(root):
     add_rollout(commands)
     add_recall(commands)
     add_skill_audit(commands)
+    add_hook(commands, root)
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)
