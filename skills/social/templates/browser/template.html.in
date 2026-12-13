@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f3f4f6; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: #111318;
+        background: radial-gradient(1200px 700px at 50% 0%, #fbfbfc, #f3f4f6 70%); }
+      /* The camera moves inside the top 900 px; the captions sit in the band under it, so a zoom never covers them. */
+      #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 900px; overflow: hidden; }
+      #camera { position: absolute; inset: 0; transform-origin: 0 0; }
+      #window { position: absolute; left: 210px; top: 26px; width: 1500px; border-radius: 20px; overflow: hidden; background: #fff;
+        box-shadow: 0 0 0 1px #e3e5e9, 0 30px 80px rgba(17, 19, 24, .10); }
+      .bar { height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 22px; background: #fbfbfc; border-bottom: 1px solid #eef0f3; }
+      .bar i { width: 13px; height: 13px; border-radius: 50%; background: #dfe2e7; }
+      .url { margin: 0 auto; transform: translateX(-36px); padding: 6px 22px; border-radius: 9px; background: #f1f2f4; font-size: 21px; color: #5b616b; }
+      #screen { display: block; width: 1500px; height: __SCREEN_HEIGHT__px; object-fit: cover; }
+      #pointer { position: absolute; left: 0; top: 0; width: 34px; height: 34px; transform-origin: 4px 3px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.25)); opacity: 0; }
+      .ripple { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid #2f8f5b; opacity: 0; }
+      .captions { position: absolute; left: 0; right: 0; top: 900px; height: 180px; }
+      .caption { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 46px; font-weight: 600; letter-spacing: -.02em; opacity: 0; }
+      .key { position: absolute; right: 210px; top: 948px; display: flex; gap: 10px; opacity: 0; }
+      .key b { padding: 12px 20px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #d9dce1, 0 4px 0 #d9dce1; font-size: 28px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="1920" data-height="1080">
+      <div id="stage"><div id="camera">
+        <div id="window">
+          <div class="bar"><i></i><i></i><i></i><span class="url" data-layout-ignore>__URL__</span></div>
+          <video id="screen" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0" src="assets/screen.mp4" muted playsinline></video>
+        </div>
+        __RIPPLES__
+        <svg id="pointer" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#111318" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </div></div>
+      <div class="captions">__CAPTIONS__</div>
+      __KEYS__
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      __TIMELINE__
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
