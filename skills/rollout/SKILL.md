@@ -1,6 +1,6 @@
 ---
 name: rollout
-description: Roll out one change over many servers, VMs, hosts or sites in batches, with a health check after each batch and a status table. Use for /dot:rollout, "roll out", "rollout plan", "upgrade all servers", "trigger for all proxies", "in batches of 5", "how many pending", "update me every 15s" or "skip failed, report later". Not for a deploy that a repo pipeline already runs.
+description: Roll out one change over many servers, VMs, hosts or sites in batches, with a health check after each batch and a status table. Use for /dot:rollout, "roll out", "rollout plan", "upgrade all servers", "trigger for all proxies", "in batches of 5", "how many pending", "update me every 15s", "status every minute", "queue another 50", "wake 100 more" or "skip failed, report later". Not for a deploy that a repo pipeline already runs.
 ---
 
 # Rollout
@@ -10,7 +10,7 @@ Change many targets in small batches. Do not start a batch until the last batch 
 ## Non-negotiables
 
 - Follow [principles.md](../../principles.md): **verify**, **idempotent**, **numbers**, **reply**.
-- Change production only after the user says "go" to the plan in this chat. Reading production to build the target list needs no approval.
+- Change production only after the user says "go" to the plan in this chat. Then run each batch yourself, by **act-on-approval**. Reading production to build the target list needs no approval.
 - Do the action with one script that takes a target name and is safe to run twice. Keep it in `.tmp/rollouts/<name>/`.
 - The health check reads a real signal from the target. Examples: a ping from its namespace, an HTTP 200, `systemctl is-active` or the new version string. The exit code of the trigger is not a health check.
 - Start each batch with `dotkit rollout next`. It refuses while a target of the last batch is not marked.

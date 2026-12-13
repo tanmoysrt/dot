@@ -14,7 +14,7 @@ Turn a large goal into a roadmap of phases. Each phase ships alone. Build nothin
 
 ## Steps
 
-1. **Goal.** Write the goal as rules that must stay true, such as "no committed write is lost". Add a target number where one applies, such as "writes stop for 30 s or less". Ask only the questions that change the roadmap.
+1. **Goal.** Write the goal as rules that must stay true, such as "no committed write is lost". Add a target number where one applies, such as "writes stop for 30 s or less". Ask only the questions that change the roadmap, and ask them before the inventory.
 2. **Inventory.** List every part that runs in the deployment, also the parts that the docs do not show. Look at the setup stages, systemd units, containers, cron jobs and open ports. When you have access to a live host, check it with `systemctl list-units --type=service` and `ss -ltnp`. Use the docs only to explain a part. For each part, write:
    - What it does now, what it must do for the goal and what must change.
    - **owns**: the data, keys and files it keeps outside the main database, such as a SQLite file.

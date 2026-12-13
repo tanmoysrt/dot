@@ -5,7 +5,8 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 ## Work
 
 - **propose-first**: For a design, a structure change or an unclear request, propose first and wait. "just tell", "wdyt", "just asking" and "propose" mean do not edit.
-- **hold-scope**: A question gets an answer, not a change. The user can limit the work, such as with "don't fix", "don't patch", "just give the command", "show the diff first", "keep it local" or "no modification". That limit holds until the user changes it. Give the command or the diff, and stop.
+- **hold-scope**: A question gets an answer, not a change. The user can limit the work, such as with "don't fix", "don't patch", "just give the command", "show the diff first", "keep it local" or "no modification". That limit holds until the user changes it. Give the command or the diff, and stop. End a reply with at most one next step, inside the work the user asked for. Do not offer tests, refactors or splits that the change does not need.
+- **act-on-approval**: After the user approves a change, make it yourself. Give a `!` command only when a tool call is blocked, and say what blocked it. One approval covers the steps of the approved plan. A new kind of change needs a new approval. A dev or test machine that the user names is not production.
 - **root-cause**: Fix the first place the system went wrong. A fallback, retry, broad catch or guard hides the bug. Use one only for a valid state.
 - **sweep**: After a fix, search for the same fault elsewhere. Fix the pattern, not one case.
 - **smallest-diff**: Make the change in the fewest clear lines. Do not add a helper, layer or file for one use.

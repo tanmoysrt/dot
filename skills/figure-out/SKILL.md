@@ -12,6 +12,10 @@ Choose a method for a bug, feature, large goal, unknown cause or slow path. Give
 - Follow [principles.md](../../principles.md).
 - Keep the log append-only. Never edit old entries.
 - After an investigation, continue with bug or feature work only after the user approves the fix. Keep the same log and confirmed cause. Do not investigate again.
+- Before the research, find what the request is about. Its main word can name 2 things in the repo, such as a VM or the host that runs it. In that case, ask which one first.
+- Take the numbers and decisions the user gives as facts. Do not argue against them. Measure only to compare before and after a change.
+- Read the latest upstream code (`git fetch`) before you say that a feature or tool does not exist.
+- Follow **act-on-approval** and **hold-scope**.
 
 ## Steps
 
@@ -29,3 +33,4 @@ Choose a method for a bug, feature, large goal, unknown cause or slow path. Give
    dotkit log <slug> "<what and the result>" --kind hypothesis|test|result|change|decision
    ```
    The log is in `.tmp/logs/<slug>.md`. Read it with `dotkit log <slug>` after a break or compaction.
+4. When a fix or a check must run on many servers, VMs or sites, switch to [rollout](../rollout/SKILL.md). This includes requests such as "queue another 50" or "status every minute".
