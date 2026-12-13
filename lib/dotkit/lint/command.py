@@ -9,6 +9,7 @@ from dotkit.lint.complexity import ComplexityLint
 from dotkit.lint.diff import Diff
 from dotkit.lint.names import NameLint
 from dotkit.lint.prose import ProseLint
+from dotkit.lint.tests import TestLint
 
 CODE_RULES = {
     "comments": lambda diff, args: CommentLint(diff),
@@ -16,6 +17,7 @@ CODE_RULES = {
     "names": lambda diff, args: NameLint(diff, args.allow),
     "complexity": lambda diff, args: ComplexityLint(diff),
     "prose": lambda diff, args: ProseLint(prose_sources(diff, args)),
+    "tests": lambda diff, args: TestLint(diff),
 }
 
 
