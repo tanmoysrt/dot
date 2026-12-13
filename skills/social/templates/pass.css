@@ -1,0 +1,72 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; }
+body {
+  font-family: Inter, sans-serif; color: #111318; background: #f3f4f6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden; position: relative; -webkit-font-smoothing: antialiased;
+}
+/* Light curves in two corners. They stay clear of the card, so each notch shows the same flat page. */
+.sky { position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 1000px 220px at 0 -40px, #ffffffcc 0 60%, transparent 61%),
+    radial-gradient(ellipse 1100px 240px at 100% calc(100% + 40px), #ffffffcc 0 60%, transparent 61%);
+}
+.headline { display: none; position: relative; z-index: 1; }
+/* The shadow follows the notches, so each notch shows the same light shade as the card edge. */
+.wrap { position: relative; z-index: 1;
+  filter: drop-shadow(0 0 0.6px rgba(17,19,24,.28)) drop-shadow(0 0 16px rgba(17,19,24,.06)); }
+.pass {
+  --cut: 700px; width: 980px; height: 420px; display: flex; background: #fff; border-radius: var(--radius, 22px);
+  -webkit-mask:
+    radial-gradient(circle 16px at var(--cut) 0, #0000 15.5px, #000 16px) top / 100% 51% no-repeat,
+    radial-gradient(circle 16px at var(--cut) 100%, #0000 15.5px, #000 16px) bottom / 100% 51% no-repeat;
+}
+/* No eyebrows: a field name is plain grey sentence case, and the brand is a normal word. */
+.label { font-size: 17px; font-weight: 500; color: #8a8f98; }
+.brand { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.main { width: 700px; padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px dashed #e4e6ea; }
+.top { height: 40px; display: flex; justify-content: space-between; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 9px; padding: 8px 15px; border-radius: 99px;
+  background: #f5f6f7; border: 1px solid #e6e8eb; font-size: 17px; font-weight: 600; }
+.pill i { width: 10px; height: 10px; border-radius: 50%; background: #2f8f5b; box-shadow: 0 0 0 4px #2f8f5b22; }
+.route { display: flex; align-items: center; gap: 28px; }
+.route .end { text-align: right; }
+.big { font-size: 60px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin-top: 4px; }
+.sub { font-size: 20px; color: #8a8f98; margin-top: 4px; }
+.path { flex: 1; height: 2px; position: relative; top: 2px;
+  background: repeating-linear-gradient(90deg, #c9cdd3 0 7px, transparent 7px 14px); }
+.plane { position: absolute; left: var(--fly, 50%); top: 50%; width: 34px; height: 34px; fill: #8a8f98;
+  transform: translate(-50%, -50%) rotate(90deg); background: #fff; padding: 2px; }
+.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.value { font-size: 24px; font-weight: 600; margin-top: 4px; }
+.stub { flex: 1; padding: 40px 34px; display: flex; flex-direction: column; gap: 14px; }
+.seat { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid #e6e8eb; border-radius: 12px; }
+.seat b { font-size: 22px; font-weight: 600; }
+.seat span { font-size: 17px; color: #8a8f98; }
+.barcode { margin-top: auto; height: 46px; display: flex; gap: 3px; align-items: stretch; }
+.barcode i { background: #9aa0a8; border-radius: 1px; }
+
+/* 4:5 and square: a vertical pass that fills the frame, with large text for phones. No headline: the post text says it. */
+@media (max-aspect-ratio: 1/1) {
+  .wrap { --radius: 34px; }
+  .pass { --cut: 700px; flex-direction: column; width: 960px; height: 940px;
+    -webkit-mask:
+      radial-gradient(circle 24px at 0 var(--cut), #0000 23.5px, #000 24px) left / 51% 100% no-repeat,
+      radial-gradient(circle 24px at 100% var(--cut), #0000 23.5px, #000 24px) right / 51% 100% no-repeat; }
+  .main { width: auto; height: 700px; border-right: 0; border-bottom: 3px dashed #e4e6ea; padding: 60px 64px; }
+  .top { height: 60px; }
+  .brand { font-size: 34px; }
+  .label { font-size: 26px; }
+  .pill { font-size: 26px; padding: 12px 24px; gap: 14px; }
+  .pill i { width: 16px; height: 16px; }
+  .route { gap: 24px; }
+  .big { font-size: 116px; letter-spacing: -.03em; }
+  .sub { font-size: 32px; margin-top: 8px; }
+  .plane { width: 56px; height: 56px; }
+  .value { font-size: 44px; margin-top: 8px; }
+  .stub { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 20px; padding: 48px 64px 56px; }
+  .seat { padding: 22px 26px; border-radius: 18px; gap: 6px; }
+  .seat b { font-size: 42px; }
+  .seat span { font-size: 28px; }
+  .barcode { display: none; }
+}

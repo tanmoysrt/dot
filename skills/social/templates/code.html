@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>DRBD witness</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #eef0f3;
+    font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  .window { width: 940px; background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 0 0 1px #dfe2e6, 0 24px 48px rgba(17,19,24,.08); }
+  .bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-bottom: 1px solid #eceef1; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #e3e5e9; }
+  .bar span { margin-left: 14px; font: 500 16px "JetBrains Mono", monospace; color: #8a8f98; }
+  /* No ligatures: show the code as typed, so "->" stays two characters. */
+  pre { padding: 22px 0 26px; font: 400 19px/1.62 "JetBrains Mono", monospace; font-variant-ligatures: none; color: #24292f; }
+  .line { display: block; padding: 0 30px; }
+  .line.hit { background: #eaf6ee; box-shadow: inset 3px 0 0 #2f8f5b; }
+  .k { color: #8250df; } .s { color: #0a6b8a; } .n { color: #b35900; } .c { color: #8a8f98; } .w { color: #2f8f5b; font-weight: 700; }
+</style></head>
+<body>
+<div class="window">
+  <div class="bar"><i></i><i></i><i></i><span>/etc/drbd.d/atlas.res</span></div>
+<pre><span class="line"><span class="k">resource</span> atlas {</span><span class="line">  <span class="k">device</span>    <span class="s">/dev/drbd0</span>;</span><span class="line">  <span class="k">disk</span>      <span class="s">/dev/nvme0n1p3</span>;</span><span class="line">  <span class="k">meta-disk</span> internal;</span><span class="line"> </span><span class="line">  <span class="k">net</span>     { <span class="k">protocol</span> C; }                <span class="c"># synchronous</span></span><span class="line">  <span class="k">options</span> { <span class="k">quorum</span> majority; <span class="k">on-no-quorum</span> io-error; }</span><span class="line"> </span><span class="line">  <span class="k">on</span> node-a  { <span class="k">node-id</span> <span class="n">0</span>; <span class="k">address</span> <span class="n">10.0.0.1:7789</span>; }</span><span class="line">  <span class="k">on</span> node-b  { <span class="k">node-id</span> <span class="n">1</span>; <span class="k">address</span> <span class="n">10.0.0.2:7789</span>; }</span><span class="line hit">  <span class="k">on</span> witness { <span class="k">node-id</span> <span class="n">2</span>; <span class="k">address</span> <span class="n">10.0.0.3:7789</span>; <span class="w">disk none</span>; }</span><span class="line"> </span><span class="line">  <span class="k">connection-mesh</span> { <span class="k">hosts</span> node-a node-b witness; }</span><span class="line">}</span></pre>
+</div>
+</body></html>

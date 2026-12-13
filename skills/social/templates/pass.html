@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Launch: boarding pass</title>
+<link rel="stylesheet" href="pass.css">
+</head>
+<body>
+<div class="sky"></div>
+<div class="wrap"><div class="pass">
+  <section class="main">
+    <div class="top"><span class="brand">Acme Cloud</span><span class="pill"><i></i>Public beta</span></div>
+    <div class="route">
+      <div><div class="label">From</div><div class="big">Today</div><div class="sub">Open to all</div></div>
+      <div class="path"><svg class="plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+      <div class="end"><div class="label">To</div><div class="big">BOM</div><div class="sub">Mumbai, India</div></div>
+    </div>
+    <div class="fields">
+      <div><div class="label">Flight</div><div class="value">AC v2</div></div>
+      <div><div class="label">Class</div><div class="value">Public beta</div></div>
+      <div><div class="label">Boarding</div><div class="value">Now</div></div>
+    </div>
+  </section>
+  <section class="stub">
+    <div class="seat"><b>Ubuntu VM</b><span>Raw</span></div>
+    <div class="seat"><b>Pilot VM</b><span>Managed by Acme</span></div>
+    <div class="barcode" id="barcode"></div>
+  </section>
+</div></div>
+<script>document.getElementById('barcode').innerHTML = [3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2].map(w => `<i style="width:${w}px"></i>`).join('')</script>
+</body></html>

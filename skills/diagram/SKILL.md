@@ -1,6 +1,6 @@
 ---
 name: diagram
-description: Draw a hand-drawn Excalidraw-style diagram as a PNG and SVG file with roughjs, and box diagrams as aligned ASCII from the same layout. Use for "required diagrams", "draw the architecture", "draw a diagram", "make a diagram", "infra diagram", "rack diagram", "diagram for the gp post" or "make an image of this flow". Not for a sketch inside a chat answer. Use dot:how.
+description: Draw a hand-drawn Excalidraw-style diagram as a PNG and SVG file with roughjs, and box diagrams as aligned ASCII from the same layout. Use for "required diagrams", "draw the architecture", "draw a diagram", "make a diagram", "infra diagram", "rack diagram", "diagram for the gp post" or "make an image of this flow". Not for a sketch inside a chat answer. Use dot:how. Not for an image in a social media post. Use social.
 ---
 
 # Diagram

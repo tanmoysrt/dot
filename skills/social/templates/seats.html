@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Launch video: seat map, one class for each VM kind</title>
+<link rel="stylesheet" href="pass.css">
+<style>
+  .stage { position: relative; z-index: 1; width: 1040px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; }
+  .head .brand { font-size: 30px; }
+  .head .sub { margin-top: 2px; }
+  /* The cabin from above: the nose is on the right. */
+  .cabin { position: relative; height: 250px; background: #fff; border-radius: 70px 160px 160px 70px;
+    box-shadow: 0 0 0 1px #e3e5e9, 0 16px 40px rgba(17,19,24,.06); display: flex; align-items: center; padding: 0 150px 0 90px; justify-content: center; }
+  .rows { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, 30px); gap: 12px 16px; }
+  /* A seat: the thick left edge is the backrest, so the seat faces the nose. */
+  .rows i { width: 40px; height: 30px; border-radius: 8px; background: #dfe2e7; border-left: 8px solid #b3b9c1; }
+  .rows i.pilot { background: #7fbf9b; border-left-color: #2f8f5b; }
+  .rows i.aisle { background: none; border: 0; }
+  .legend { margin-top: 30px; display: flex; gap: 48px; font-size: 22px; }
+  .legend span { display: flex; align-items: center; gap: 12px; }
+  .legend i { width: 30px; height: 22px; border-radius: 6px; background: #dfe2e7; border-left: 7px solid #b3b9c1; }
+  .legend i.pilot { background: #7fbf9b; border-left-color: #2f8f5b; }
+  .legend em { font-style: normal; color: #8a8f98; }
+</style></head><body>
+<div class="sky"></div>
+<div class="stage">
+  <div class="head"><div><div class="brand">Acme Cloud v2</div><div class="sub">Mumbai, India</div></div><span class="pill" id="pill"><i></i>Public beta</span></div>
+  <div class="cabin" id="cabin"><div class="rows" id="rows"></div></div>
+  <div class="legend" id="legend">
+    <span><i></i>Ubuntu VM <em>raw</em></span>
+    <span><i class="pilot"></i>Pilot VM <em>managed by Acme</em></span>
+  </div>
+</div>
+<script>
+const ROWS = 14, seats = []
+let html = ''
+for (let row = 0; row < ROWS; row++) {
+  for (let place = 0; place < 5; place++) {
+    const kind = place === 2 ? 'aisle' : row >= ROWS / 2 ? 'pilot' : ''
+    html += `<i class="${kind}"></i>`
+  }
+}
+document.getElementById('rows').innerHTML = html
+document.querySelectorAll('#rows i:not(.aisle)').forEach((node, k) => seats.push({ node, row: Math.floor(k / 4) }))
+
+const clamp = (x) => Math.max(0, Math.min(1, x))
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3)
+const show = (node, start, length, rise = 16) => {
+  const t = easeOut((window.now - start) / length)
+  node.style.opacity = t
+  node.style.transform = `translateY(${rise * (1 - t)}px)`
+}
+window.duration = 8000
+window.seek = (ms) => {
+  window.now = ms
+  show(document.getElementById('cabin'), 0, 600, 0)
+  // Seats fill row by row from the back to the nose, in 0.6 s to 3.4 s.
+  for (const seat of seats) {
+    const t = easeOut((ms - 600 - seat.row * 200) / 300)
+    seat.node.style.opacity = t
+    seat.node.style.transform = `scale(${0.6 + 0.4 * t})`
+  }
+  show(document.getElementById('legend'), 3600, 600)
+  show(document.getElementById('pill'), 4200, 500, 8)
+}
+window.seek(0)
+</script>
+</body></html>
