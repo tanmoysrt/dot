@@ -6,12 +6,17 @@ import sys
 from dotkit.skills import SkillIndex
 
 QUOTED = re.compile(r'"([^"]+)"')
-SKILL_NAME = re.compile(r'"skill":\s*"(?:dot:)?([a-z0-9-]+)"')
+# Only dot: names count. A built-in or other skill with the same short name, such as simplify, is not the dot skill.
+SKILL_NAME = re.compile(r'"skill":\s*"dot:([a-z0-9-]+)"')
 SLASH_NAME = re.compile(r"<command-name>/dot:([a-z0-9-]+)")
 PASTED = re.compile(r"<pasted_content[^>]*>.*?</pasted_content[^>]*>", re.S)
-# Trigger words that past prompts also used for other kinds of requests, such as "show me changes per group" or "keep doing"
-# to mean "continue".
-NOISY = {"show me", "show it", "rename", "better name", "next", "go", "commit", "keep doing", "trim", "preview"}
+# Trigger words that past prompts also used for other kinds of requests, such as "show me changes per group", "keep doing"
+# to mean "continue", or "what is MT/s" as a quick question. They stay in the descriptions for the model to read.
+NOISY = {"show me", "show it", "rename", "better name", "next", "go", "commit", "keep doing", "trim", "preview", "what is x", "tell me how we do x"}
+NEGATIONS = {"no", "dont", "don't", "not", "without", "bypass", "skip", "remove", "never"}
+PLACEHOLDERS = {"x", "<link>"}
+GAP_WORDS = 2
+SENTENCE_WORD = r"[^\s.!?]+"
 
 
 def route_hook(root):
@@ -24,20 +29,22 @@ def route_hook(root):
 class Router:
     def __init__(self, root):
         self.triggers = {skill.name: triggers(skill.description) for skill in SkillIndex(root).skills if not skill.slash_only}
+        self.patterns = {name: [(phrase, phrase_pattern(phrase)) for phrase in phrases] for name, phrases in self.triggers.items()}
 
     def hint(self, prompt, loaded):
         found = [(name, phrase) for name, phrase in self.matches(prompt) if name not in loaded]
         if not found:
             return ""
         names = ", ".join(f'dot:{name} ("{phrase}")' for name, phrase in found)
-        return f"This prompt matches {names}. Load it with the Skill tool before you act, unless it does not fit the request."
+        return (f"This prompt matches {names}. Load it with the Skill tool before you act, unless it does not fit the request. "
+                "Use it instead of any other skill that also fits, including built-in and Anthropic skills.")
 
     def matches(self, prompt):
-        """The first trigger phrase of each skill that the prompt contains, as a whole phrase. Pasted text does not count."""
+        """The first trigger phrase of each skill that the prompt contains. Pasted text does not count."""
         text = " ".join(PASTED.sub(" ", prompt).lower().split())
         found = []
-        for name, phrases in self.triggers.items():
-            phrase = next((phrase for phrase in phrases if contains(text, phrase)), None)
+        for name, patterns in self.patterns.items():
+            phrase = next((phrase for phrase, pattern in patterns if is_asked(text, phrase, pattern)), None)
             if phrase:
                 found.append((name, phrase))
         return found
@@ -52,8 +59,29 @@ def triggers(description):
     return [phrase for phrase in phrases if not phrase.startswith("/") and phrase not in NOISY]
 
 
-def contains(text, phrase):
-    return re.search(r"(?<![\w-])" + re.escape(phrase) + r"(?![\w-])", text) is not None
+def phrase_pattern(phrase):
+    """The words in order, with up to 2 other words between them and an optional plural s. A placeholder such as x
+    stands for 1 to 6 words, with no gap next to it. A gap or a placeholder does not cross the end of a sentence."""
+    words = phrase.split()
+    pattern = ""
+    for index, word in enumerate(words):
+        if index:
+            next_to_placeholder = word in PLACEHOLDERS or words[index - 1] in PLACEHOLDERS
+            pattern += r"\s+" if next_to_placeholder else r"\s+(?:%s\s+){0,%d}" % (SENTENCE_WORD, GAP_WORDS)
+        pattern += r"(?:%s\s+){0,5}%s" % (SENTENCE_WORD, SENTENCE_WORD) if word in PLACEHOLDERS else re.escape(word) + "s?"
+    return re.compile(r"(?<![\w-])" + pattern + r"(?![\w-])")
+
+
+def is_asked(text, phrase, pattern):
+    """True when one match of the phrase is not negated. A negation counts in the 3 words before the match, inside the
+    same clause, and in the words between the phrase words: "do not make a mockup", "raise no pr", but not "dont wait, raise pr"."""
+    phrase_words = set(phrase.split())
+    for match in pattern.finditer(text):
+        clause = re.split(r"[,.;:!?]", text[:match.start()])[-1]
+        around = set(clause.split()[-3:]) | (set(match.group(0).split()) - phrase_words)
+        if not around & NEGATIONS:
+            return True
+    return False
 
 
 def loaded_skills(transcript_path):

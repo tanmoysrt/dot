@@ -94,7 +94,7 @@ The agent can load a skill when your request matches its description. You can al
 The Claude Code plugin adds three hooks:
 
 - At session start, it lists the skills and tells the agent to load one that fits. It also excludes `.tmp/` from Git in that clone.
-- After a prompt, it points to matching skills that the session has not loaded. The agent decides whether they fit.
+- After a prompt, it points to matching skills that the session has not loaded. The trigger words can have other words between them, and a negated request, such as "no mockup", gets no hint. The agent decides whether a skill fits.
 - Before a reply ends, it stops a reply that gives you a `!` command for a change the agent can make itself. The reply passes when you asked for the command, when a tool call was blocked, or when the command needs a login or `sudo`.
 
 Codex reads skills from `~/.codex/skills`. pi reads the configured `skills` folders. These installs do not add the Claude Code hooks.
@@ -124,7 +124,7 @@ Make sure `~/.local/bin` is on `PATH`. Run `dotkit --help` or `dotkit <command> 
 | `pr`, `review` | Manage pull request threads and checks, or ask Codex for a second review |
 | `show` | Open a file, diff or editor in kitty |
 | `rollout` | Track batches of targets and their status |
-| `recall`, `skill-audit` | Find past sessions, or check installed skills against them |
+| `recall`, `skill-audit` | Find past sessions, or check installed skills and the prompt hints against them |
 | `hook` | Run the Claude Code prompt or stop hook |
 
 ### Requirements by feature

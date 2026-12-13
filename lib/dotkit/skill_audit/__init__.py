@@ -5,6 +5,7 @@ import time
 from dotkit.sessions import TOOLS, session_cwd, session_files
 from dotkit.skill_audit.inventory import installed_skills
 from dotkit.skill_audit.report import print_report, save, verdicts
+from dotkit.skill_audit.routes import RouteScan
 from dotkit.skill_audit.usage import UsageScan
 
 
@@ -28,3 +29,4 @@ def run_audit(args):
     print_report(rows, scan.sessions, args.days, args.all)
     os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
     save(rows, scan.sessions, args.days, args.json)
+    RouteScan().scan(files).report()
