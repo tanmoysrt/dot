@@ -17,6 +17,7 @@ from dotkit.rollout import add_rollout
 from dotkit.scratch import exclude_scratch
 from dotkit.skill_audit import add_skill_audit
 from dotkit.show import Show
+from dotkit.social import add_social
 from dotkit.tla.command import add_tla
 from dotkit.skills import SkillIndex
 from dotkit.why import History
@@ -105,6 +106,7 @@ def main(root):
     add_hook(commands, root)
     add_benchmark(commands)
     add_docs(commands)
+    add_social(commands)
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)

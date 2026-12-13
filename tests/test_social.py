@@ -1,0 +1,87 @@
+import contextlib
+import io
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib"))
+
+from dotkit.social import Renderer, count_posts, write_gallery, x_length
+
+try:
+    import playwright  # noqa: F401
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
+
+
+class CountTest(unittest.TestCase):
+    def test_link_counts_as_23_and_emoji_as_2(self):
+        self.assertEqual(x_length("Try it: frappe.io/products/some/long/path"), len("Try it: ") + 23)
+        self.assertEqual(x_length("ok \U0001F680"), 5)
+        self.assertEqual(x_length("See frappe.io/products."), len("See .") + 23)
+
+    def test_post_over_the_x_limit_fails(self):
+        posts = "short post\n---\n" + "word " * 60
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(count_posts(posts), 1)
+        self.assertIn("post 2: X 299/280", output.getvalue())
+
+    def test_heading_picks_the_network(self):
+        linkedin = "LinkedIn\n" + "word " * 100
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(count_posts(linkedin + "\n---\nX 2\nshort post"), 0)
+        self.assertIn("linkedin 1: X 499/280", output.getvalue())
+        self.assertIn("x 2: X 10/280, first line 10, total 10. ok", output.getvalue())
+
+
+
+class GalleryTest(unittest.TestCase):
+    def test_one_entry_per_concept_with_escaped_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            for name in ("chart.png", "chart.mp4", "code.png"):
+                root.joinpath(name).write_bytes(b"")
+            root.joinpath("code.html").write_text("<title>Code card: a < b</title>")
+            root.joinpath("posts.md").write_text("X 1\nTry it: <LINK>\n---\nLinkedIn\nLonger post")
+            with contextlib.redirect_stdout(io.StringIO()):
+                write_gallery(root, False)
+            page = root.joinpath("index.html").read_text()
+        self.assertIn('<h2>1. chart</h2><video src="chart.mp4"', page)
+        self.assertNotIn('src="chart.png"', page)
+        self.assertIn("<h2>2. Code card: a &lt; b</h2>", page)
+        self.assertIn("Try it: &lt;LINK&gt;", page)
+        self.assertIn("<b>LinkedIn</b>", page)
+
+@unittest.skipUnless(HAS_PLAYWRIGHT, "playwright is not installed")
+class RenderTest(unittest.TestCase):
+    def test_small_label_on_linkedin_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            page = pathlib.Path(folder, "page.html")
+            page.write_text('<h1 style="font-size:80px">Big title</h1><p style="font-size:13px">FLIGHT</p><p style="display:none;font-size:9px">hidden</p><p style="visibility:hidden;font-size:9px">hidden</p>')
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(Renderer("linkedin").render(str(page), f"{folder}/out.png", 0, 30, None), 1)
+            self.assertIn("13px: FLIGHT", output.getvalue())
+            self.assertNotIn("hidden", output.getvalue())
+            self.assertTrue(pathlib.Path(folder, "out.png").exists())
+
+    def test_still_shows_the_end_of_the_animation(self):
+        from playwright.sync_api import sync_playwright
+        with tempfile.TemporaryDirectory() as folder, sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            path = pathlib.Path(folder, "chart.html")
+            path.write_text('<style>@keyframes grow { from { width: 0 } } .bar { width: 90%; animation: grow 1.2s .5s both }</style><div class="bar">9.2</div>')
+            page.goto(path.as_uri())
+            renderer = Renderer("x")
+            self.assertEqual(renderer.start_time(page, None, False), 1700)
+            self.assertEqual(renderer.start_time(page, None, True), 0)
+            self.assertEqual(renderer.start_time(page, 3, False), 3000)
+            page.evaluate("window.duration = 8000")
+            self.assertEqual(renderer.start_time(page, None, False), 8000)
+            browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
