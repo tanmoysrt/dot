@@ -1,6 +1,6 @@
 # dot
 
-dot is a pack of 33 skills for Claude Code, Codex and pi. Skills give the agent steps for tasks such as code review, bug checks and design.
+dot is a pack of 33 skills for Claude Code, Codex, pi and Antigravity. Skills give the agent steps for tasks such as code review, bug checks and design.
 
 Use dot to get evidence before a fix. Get a proposal before a design change. Run checks before you ship. The shared [principles](principles.md) set these rules.
 
@@ -32,6 +32,20 @@ for skill in "$HOME/dot/skills/"*; do ln -sfn "$skill" "$HOME/.codex/skills/"; d
 
 Add the absolute path to `dot/skills` to the `skills` list in `~/.pi/agent/settings.json`. For example, use `/home/alex/dot/skills`. Then run `/reload`.
 
+**Antigravity**
+
+Add the absolute path to `dot/skills` to the `entries` list in `~/.gemini/config/skills.json`. Make the file if it does not exist:
+
+```json
+{
+  "entries": [
+    { "path": "/home/alex/dot/skills" }
+  ]
+}
+```
+
+Then start a new session.
+
 ## Start with one task
 
 Start a new session in your project. Choose a skill or name one directly:
@@ -41,6 +55,7 @@ Start a new session in your project. Choose a skill or name one directly:
 | Claude Code | `/dot:dot` | `/dot:<name>` |
 | Codex | `/skills` | `$<name>` |
 | pi | `/skill:dot` | `/skill:<name>` |
+| Antigravity | `/dot` | `/<name>` |
 
 For example, in Claude Code:
 
@@ -98,7 +113,7 @@ The Claude Code plugin adds three hooks:
 - After a prompt, it points to matching skills that the session has not loaded. The trigger words can have other words between them, and a negated request, such as "no mockup", gets no hint. The agent decides whether a skill fits.
 - Before a reply ends, it stops a reply that gives you a `!` command for a change the agent can make itself. The reply passes when you asked for the command, when a tool call was blocked, or when the command needs a login or `sudo`.
 
-Codex reads skills from `~/.codex/skills`. pi reads the configured `skills` folders. These installs do not add the Claude Code hooks.
+Codex reads skills from `~/.codex/skills`. pi reads the configured `skills` folders. Antigravity reads the folders in `~/.gemini/config/skills.json`. These installs do not add the Claude Code hooks.
 
 ## dotkit
 
@@ -149,6 +164,6 @@ claude plugin marketplace update dot
 claude plugin update dot@dot
 ```
 
-Restart Claude Code and Codex sessions. Run `/reload` in pi.
+Restart Claude Code, Codex and Antigravity sessions. Run `/reload` in pi.
 
 For contributors, [CLAUDE.md](CLAUDE.md) lists the version and release steps.
