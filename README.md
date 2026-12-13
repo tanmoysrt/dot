@@ -70,6 +70,7 @@ Run `/dot:dot` or `dotkit index` for the full list.
 | | `pr-comments` | Keep a pull request green: review comments, failed checks and conflicts |
 | | `pr-review` | Review another person's pull request |
 | Operate | `rollout` | Change many servers in batches, with a health check between batches |
+| | `benchmark` | Measure CPU, network, disk or object store speed, and compare with saved results |
 | Other | `overnight` | Work through a list of items while you are away |
 | | `recall` | Find a past Claude Code, Codex or pi session and what it found |
 | | `audit-installed-skills` | Find installed skills that are unused, never loaded, too big or often corrected |

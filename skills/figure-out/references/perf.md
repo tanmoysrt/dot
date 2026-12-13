@@ -1,5 +1,7 @@
 # Perf
 
+For a benchmark of a machine, a network or a store, not of one code path, use [benchmark](../../benchmark/SKILL.md).
+
 Measure each change. Give the user before and after results and skipped ideas.
 
 ## Non-negotiables
