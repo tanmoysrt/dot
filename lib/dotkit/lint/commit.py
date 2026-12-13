@@ -4,7 +4,12 @@ from dotkit.lint import Finding
 
 TYPES = "feat|fix|refactor|perf|docs|test|chore|build|ci|revert|style"
 SUBJECT = re.compile(rf"^({TYPES})(\(([a-z0-9-]+)\))?!?: (.+)$")
-TRAILERS = re.compile(r"co-authored-by|generated with|claude|codex|session|🤖", re.I)
+# Attribution forms only: a co-author or session trailer, a "generated with" line, the robot mark or a session link.
+# Words such as "session" or "claude" in a subject are normal text.
+TRAILERS = re.compile(
+    r"^\s*(co-authored-by|[\w-]*session[\w-]*)\s*:|\b(generated|made|written|created) (with|by)\b|🤖|claude\.ai/code",
+    re.I,
+)
 MAX_SUBJECT = 72
 
 
