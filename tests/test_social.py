@@ -1,13 +1,15 @@
 import contextlib
 import io
 import pathlib
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib"))
 
-from dotkit.social import Renderer, count_posts, write_gallery, x_length
+from dotkit.social import Renderer, add_music, count_posts, media_seconds, write_gallery, x_length
 
 try:
     import playwright  # noqa: F401
@@ -82,6 +84,33 @@ class RenderTest(unittest.TestCase):
             self.assertEqual(renderer.start_time(page, None, False), 8000)
             browser.close()
 
+    def test_render_waits_for_an_async_seek(self):
+        # The label shows only after the promise resolves: a render that does not wait misses it.
+        with tempfile.TemporaryDirectory() as folder:
+            page = pathlib.Path(folder, "page.html")
+            page.write_text("""<p id="label" style="font-size:12px"></p><script>
+window.duration = 1000
+window.seek = (ms) => new Promise(done => setTimeout(() => { label.textContent = 'late'; done() }, 100))
+</script>""")
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                Renderer("x").render(str(page), f"{folder}/out.png", 0, 30, None)
+            self.assertIn("12px: late", output.getvalue())
+
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class MusicTest(unittest.TestCase):
+    def test_track_is_cut_to_the_video(self):
+        with tempfile.TemporaryDirectory() as folder:
+            video, track, out = (f"{folder}/{name}" for name in ("video.mp4", "track.wav", "out.mp4"))
+            make = ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi"]
+            subprocess.run(make + ["-i", "color=white:s=320x180:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", video], check=True)
+            subprocess.run(make + ["-i", "sine=frequency=440:duration=20", track], check=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                add_music(video, track, out, 5, -18)
+            streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", out], capture_output=True, text=True).stdout.split()
+            self.assertEqual(sorted(streams), ["audio", "video"])
+            self.assertAlmostEqual(media_seconds(out), 3, delta=0.15)
 
 if __name__ == "__main__":
     unittest.main()

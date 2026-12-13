@@ -20,6 +20,7 @@ LINKEDIN_LIMIT = 3000
 # A link ends before trailing punctuation, as in "see example.com/a." where the dot ends the sentence.
 URL = re.compile(r"<LINK>|(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?]\S*[^\s.,;:!?)])?", re.I)
 HEADING = re.compile(r"^#*\s*(x|linkedin)\b[\w .-]*$", re.I)
+MUSIC_FADE_IN, MUSIC_FADE_OUT = 0.6, 1.6
 TITLE = re.compile(r"<title>(.*?)</title>", re.S)
 GALLERY = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title>
 <style>body{{font-family:Inter,sans-serif;background:#fafafa;margin:40px auto;color:#111;max-width:1000px}}
@@ -33,7 +34,7 @@ X_LIGHT = ((0, 4351), (8192, 8205), (8208, 8223), (8242, 8247))
 
 SEEK = """ms => {
   document.getAnimations().forEach(animation => { animation.pause(); animation.currentTime = ms })
-  if (window.seek) window.seek(ms)
+  if (window.seek) return window.seek(ms)
 }"""
 # The last moment of the page: the end of its CSS animations, or window.duration for a page that draws with window.seek.
 END = """() => Math.max(0, window.duration || 0,
@@ -83,6 +84,13 @@ def add_social(commands):
     gallery.add_argument("folder", help="The folder with the rendered .png and .mp4 files, and posts.md.")
     gallery.add_argument("--open", action="store_true", help="Open the page in the browser.")
     gallery.set_defaults(run=lambda args: write_gallery(pathlib.Path(args.folder), args.open))
+    music = actions.add_parser("music", help="Put a music track under a video: cut to the video's length, faded in and out and leveled.")
+    music.add_argument("video")
+    music.add_argument("track")
+    music.add_argument("out", help="The .mp4 path for the video with music.")
+    music.add_argument("--start", type=float, default=0, help="The second of the track to start from, to skip its intro.")
+    music.add_argument("--loudness", type=float, default=-18, help="Target loudness in LUFS.")
+    music.set_defaults(run=lambda args: add_music(args.video, args.track, args.out, args.start, args.loudness))
     count = actions.add_parser("count", help="Count each post, separated by lines with ---, as X and LinkedIn count it.")
     count.add_argument("posts")
     count.set_defaults(run=lambda args: count_posts(pathlib.Path(args.posts).read_text()))
@@ -222,6 +230,22 @@ def gallery_posts(text):
         heading = part.splitlines()[0] if network else "Post"
         cards.append(f'<div class="post"><b>{html.escape(heading)}</b><pre>{html.escape(post)}</pre></div>')
     return f'<h2>Posts</h2><div class="posts">{"".join(cards)}</div>'
+
+
+def add_music(video, track, out, start, loudness):
+    """Cut the track to the video's length, fade it in and out, level it, and put it under the video."""
+    seconds = media_seconds(video)
+    fade_out = max(0, seconds - MUSIC_FADE_OUT)
+    effects = f"afade=t=in:d={MUSIC_FADE_IN},afade=t=out:st={fade_out:.3f}:d={MUSIC_FADE_OUT},loudnorm=I={loudness}:TP=-1.5"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", video, "-ss", str(start), "-t", f"{seconds:.3f}", "-i", track,
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", effects, "-c:a", "aac", "-b:a", "192k", "-t", f"{seconds:.3f}", out], check=True)
+    print(f"Saved {out} ({seconds:.1f} s, music from {start:g} s of the track)")
+    return 0
+
+
+def media_seconds(path):
+    probe = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]
+    return float(subprocess.run(probe, capture_output=True, text=True, check=True).stdout)
 
 
 def x_length(post):
