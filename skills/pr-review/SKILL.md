@@ -10,6 +10,7 @@ Review a pull request the way the team does. Report the findings and draft the c
 ## Non-negotiables
 
 - Report only. Do not edit, commit, push or comment until the user says "post".
+- When the user asks a question about the pull request, such as "any conflict?" or "is this needed?", answer it in the first line with the reason. Do a full review only when the user asks for one. Accept the risk the user says is acceptable.
 - Review it yourself first. Then ask Codex about selected parts: `gpt-6.1-sol` for code and logic, `gpt-6-luna` for docs and text. When Codex review is skipped, say so.
 - Apply the repo's own rules. Name the rule behind each finding that comes from one.
 - Report a finding only after you check it in the code at the head of the pull request. Prove a finding about an API, lock, job or stored data with [blast-radius](../blast-radius/SKILL.md).

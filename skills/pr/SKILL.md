@@ -13,7 +13,9 @@ Write a pull request that a reviewer understands from the title alone, and fully
 - Pick the description by the kind of change: [bug.md](references/bug.md), [feature.md](references/feature.md) or [perf.md](references/perf.md).
 - Link the issue on the first line when one exists: `Fixes #<n>` for a bug, `Closes #<n>` for a feature.
 - Each section is 1 to 3 lines. Explain the result, not each changed file.
-- A frontend change always has screenshots. A performance change always has numbers before and after.
+- For a frontend change, take the screenshots yourself with the browser when the app runs. When you cannot, leave the section out. Do not ask the user for them. A performance change always has numbers before and after.
+- Describe the final state of the change. Do not list the fixes made during the work.
+- For a security fix, use a neutral title and description. Do not name the attack, the exploit or the affected input.
 - Do not add an AI signature, "generated with" line or co-author.
 - Do not push or create the pull request until the user asks.
 - "raise pr" does not start [simplify](../simplify/SKILL.md) or [review](../review/SKILL.md). Run them only when the user asks, or use [ship-it](../ship-it/SKILL.md) for the full flow.
