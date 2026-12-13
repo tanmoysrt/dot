@@ -1,103 +1,149 @@
 # dot
 
-Tanmoy's skill pack for Claude Code, Codex and pi. Its 28 skills help you understand, design, clean and ship code. The `dotkit` CLI runs the checks that a script does better than a model.
+dot is a pack of 31 skills for Claude Code, Codex and pi. Skills give the agent steps for tasks such as code review, bug checks and design.
 
-## How skills start
-
-The agent loads a skill when your request matches it. You can also start it yourself.
-
-| Tool | Start a skill | How the agent finds skills |
-|---|---|---|
-| Claude Code | `/dot:<name>` | A start-up hook adds the skill list to each session. It also adds `.tmp/` to `.git/info/exclude`, so the scratch files of the skills stay out of git in this clone only. A prompt hook names the skill whose trigger words your prompt uses, when the session has not loaded it. A stop hook stops a reply that gives you a `!` command to run after you approved the change. |
-| Codex | `$<name>` or `/skills` | Codex reads the skill list from `~/.codex/skills`. |
-| pi | `/skill:<name>` | pi reads the `skills` folder. Run `/reload` after a change. |
+Use dot to get evidence before a fix. Get a proposal before a design change. Run checks before you ship. The shared [principles](principles.md) set these rules.
 
 ## Install
 
+Clone the repo:
+
 ```sh
-# Claude Code
-claude plugin marketplace add ~/Desktop/experiments/dot
+git clone https://github.com/tanmoysrt/dot.git "$HOME/dot"
+```
+
+Choose an agent below. Claude Code hooks and dotkit need Python 3.11 or later.
+
+**Claude Code**
+
+```sh
+claude plugin marketplace add "$HOME/dot"
 claude plugin install dot@dot
-
-# Codex
-for skill in ~/Desktop/experiments/dot/skills/*; do ln -sfn "$skill" ~/.codex/skills/; done
-
-# pi: add the folder to "skills" in ~/.pi/agent/settings.json
-#   "skills": ["/home/<user>/Desktop/experiments/dot/skills"]
-
-# dotkit
-ln -s ~/Desktop/experiments/dot/bin/dotkit ~/.local/bin/dotkit
 ```
 
-`dotkit` needs Python 3.11 or later, `git`, `gh` and Graphviz (`dot`). `dotkit tla` needs Java and `tla2tools.jar` (set `TLA2TOOLS_JAR`). The `diagram` and `state-chart` skills need Node to draw images.
-
-## Update
-
-After a change to a skill, raise `version` in `.claude-plugin/plugin.json`, then run:
+**Codex**
 
 ```sh
-claude plugin marketplace update dot && claude plugin update dot@dot
+mkdir -p "$HOME/.codex/skills"
+for skill in "$HOME/dot/skills/"*; do ln -sfn "$skill" "$HOME/.codex/skills/"; done
 ```
 
-Restart open sessions. Codex and pi read the files directly, so they need only a new session or `/reload`.
+**pi**
 
-## Skills
+Add the absolute path to `dot/skills` to the `skills` list in `~/.pi/agent/settings.json`. For example, use `/home/alex/dot/skills`. Then run `/reload`.
 
-Run `/dot:dot` or `dotkit index` for the full list.
+## Start with one task
 
-| Group | Skill | Use it to |
+Start a new session in your project. Choose a skill or name one directly:
+
+| Agent | Choose a skill | Start a named skill |
 |---|---|---|
-| Understand | `how` | Explain how code works now, step by step, with an ASCII diagram |
+| Claude Code | `/dot:dot` | `/dot:<name>` |
+| Codex | `/skills` | `$<name>` |
+| pi | `/skill:dot` | `/skill:<name>` |
+
+For example, in Claude Code:
+
+> /dot:figure-out Investigate why the save request fails. Propose a fix before you edit code.
+
+The agent checks possible causes and logs each test. Its reply gives the cause, evidence, rejected causes, proposed fix and the path to the log. It waits for approval before it applies the fix.
+
+## Choose a skill by task
+
+| Task | Skill | Use it to |
+|---|---|---|
+| Understand code | `how` | Explain how code works now, step by step, with an ASCII diagram |
 | | `why` | Explain why code has its design, from commits and pull requests |
 | | `explain` | Teach a part of the codebase to a novice |
-| | `figure-out` | Find a bug's cause, plan a feature or improve a slow path |
-| Design | `erd` | Draw an ASCII ERD of tables or DocTypes |
+| Find a cause or plan a change | `figure-out` | Find a bug's cause, plan a feature, split a large goal or improve a slow path |
+| Design data, forms or screens | `erd` | Draw an ASCII ERD of tables or DocTypes |
 | | `doctype-design` | Design or review a lean Frappe DocType form |
 | | `mockup` | Show screen options before UI code |
-| | `state-chart` | Draw a lifecycle and find its bugs |
+| Check a lifecycle or draw a system | `state-chart` | Draw a lifecycle and find its bugs |
 | | `formal-verify` | Model a system in PlusCal and check it with TLC |
 | | `diagram` | Draw a hand-drawn style PNG and SVG diagram |
-| Clean | `simplify` | Make code smaller and clearer, with better names |
+| Clean code, tests or text | `simplify` | Make code smaller and clearer, with better names |
 | | `test` | Plan and write the few tests that catch real defects, and prove each one |
 | | `no-compat` | Remove shims, aliases and fallbacks |
 | | `prose` | Write text in Simplified Technical English |
-| Safety | `blast-radius` | Find what a change can break outside its diff |
+| Check risk or stop repeat mistakes | `blast-radius` | Find what a change can break outside its diff |
 | | `correct` | Stop mistakes that come back, with a check or a test |
-| Ship | `ship-it` | Clean up, review, commit and ship in one flow, with one stop |
+| Review and ship work | `review` | Review your own work, with a Codex second opinion |
 | | `commit` | Plan small conventional commits |
 | | `pr` | Write and raise a pull request, with backports |
-| | `review` | Review your own work, with a Codex second opinion |
+| | `ship-it` | Clean up, review, commit and ship in one flow, with one stop |
+| Review or fix a pull request | `pr-review` | Review another person's pull request |
 | | `pr-comments` | Keep a pull request green: review comments, failed checks and conflicts |
-| | `pr-review` | Review another person's pull request |
-| Operate | `rollout` | Change many servers in batches, with a health check between batches |
+| Change servers or measure speed | `rollout` | Change many servers in batches, with a health check between batches |
 | | `benchmark` | Measure CPU, network, disk or object store speed, and compare with saved results |
-| Other | `overnight` | Work through a list of items while you are away |
-| | `recall` | Find a past Claude Code, Codex or pi session and what it found |
+| Find past work or audit skills | `recall` | Find a past Claude Code, Codex or pi session and what it found |
 | | `audit-installed-skills` | Find installed skills that are unused, never loaded, too big or often corrected |
-| | `show` | Open a file, diff or editor in a kitty overlay or split |
+| Work across sessions | `overnight` | Work through a list of items while you are away |
 | | `handover` | Write a prompt so another agent can continue |
 | | `work-log` | Summarize your work for a week or a month |
+| Show a file or choose a skill | `show` | Open a file, diff or editor in a kitty overlay or split |
 | | `dot` | List the skills and choose the right one |
 
-## Principles
+See [skills](skills) for each skill's steps and requirements. Run `dotkit index` to list skills and check links.
 
-All skills follow the shared rules in [principles.md](principles.md): how to work, how to design code and how to write text. Each rule has a name, such as **verify** or **code-shape**, and skills cite rules by name.
+## How skills start
+
+The agent can load a skill when your request matches its description. You can also start a skill with the commands above.
+
+The Claude Code plugin adds three hooks:
+
+- At session start, it lists the skills and tells the agent to load one that fits. It also excludes `.tmp/` from Git in that clone.
+- After a prompt, it points to matching skills that the session has not loaded. The agent decides whether they fit.
+- Before a reply ends, it stops a reply that gives you a `!` command for a change the agent can make itself. The reply passes when you asked for the command, when a tool call was blocked, or when the command needs a login or `sudo`.
+
+Codex reads skills from `~/.codex/skills`. pi reads the configured `skills` folders. These installs do not add the Claude Code hooks.
 
 ## dotkit
 
+dotkit is the command-line tool for the skills. Scripts make repeat checks and measurements more consistent than a model.
+
+To put dotkit on your command path:
+
+```sh
+mkdir -p "$HOME/.local/bin"
+ln -s "$HOME/dot/bin/dotkit" "$HOME/.local/bin/dotkit"
 ```
-dotkit index                      list skills, check links
-dotkit log <slug> "<entry>"       append-only work log
-dotkit why <path>:<lines>         commits and pull requests behind lines
-dotkit doctype <file.json>        DocType form as ASCII like the browser, with balance checks (--doc for a record)
-dotkit erd <folder> --only ...    ASCII ERD of DocTypes
-dotkit bench <slug> -- <command>  time a command against a baseline
-dotkit benchmark record|show|compare  save system benchmark results outside the repo and compare two of them
-dotkit lint <rule>                comments, compat, names, complexity, prose, tests, commit
-dotkit chart <file.mmd>           ASCII state chart
-dotkit tla check|chart|scaffold   PlusCal and TLC, state chart, property tests
-dotkit pr threads|reply|resolve   pull request review threads
-dotkit show <file> [--split]      file, --diff or --edit in a kitty overlay or split pane
-dotkit hook route|handback         Claude Code prompt and stop hooks of the plugin
-dotkit review                     Codex second opinion after your own review (Sol for code, Luna for text), skips when Codex is not available
+
+Make sure `~/.local/bin` is on `PATH`. Run `dotkit --help` or `dotkit <command> --help` for syntax.
+
+| Command | Job |
+|---|---|
+| `index`, `exclude-tmp` | List skills and check links, or exclude `.tmp/` from Git locally |
+| `log`, `why` | Keep a work log, or find commits and pull requests behind code |
+| `doctype`, `erd` | Check a Frappe DocType form, or draw its data links |
+| `bench`, `benchmark` | Compare command times with the first result, or save and compare system benchmark results |
+| `lint` | Check comments, compatibility code, names, complexity, prose, tests or commit text |
+| `chart`, `tla` | Draw state charts, or check models and create property test files |
+| `pr`, `review` | Manage pull request threads and checks, or ask Codex for a second review |
+| `show` | Open a file, diff or editor in kitty |
+| `rollout` | Track batches of targets and their status |
+| `recall`, `skill-audit` | Find past sessions, or check installed skills against them |
+| `hook` | Run the Claude Code prompt or stop hook |
+
+### Requirements by feature
+
+- Install: Git and your chosen agent.
+- dotkit and Claude Code hooks: Python 3.11 or later.
+- Git history and GitHub tasks: `git` and `gh`, with GitHub access for `gh`.
+- State chart layout: Graphviz (`dot`).
+- TLA+ checks: Java and `tla2tools.jar`. Set `TLA2TOOLS_JAR` to the jar path.
+- Diagram and state chart images: Node and npm. The render scripts download packages on first use.
+- File display: kitty. A second review needs Codex. dotkit skips the second review when Codex cannot run.
+
+## Updates
+
+Run `git -C "$HOME/dot" pull` to update the clone. For Claude Code, then run:
+
+```sh
+claude plugin marketplace update dot
+claude plugin update dot@dot
 ```
+
+Restart Claude Code and Codex sessions. Run `/reload` in pi.
+
+For contributors, [CLAUDE.md](CLAUDE.md) lists the version and release steps.
