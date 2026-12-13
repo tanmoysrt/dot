@@ -91,6 +91,7 @@ dotkit why <path>:<lines>         commits and pull requests behind lines
 dotkit doctype <file.json>        DocType form as ASCII like the browser, with balance checks (--doc for a record)
 dotkit erd <folder> --only ...    ASCII ERD of DocTypes
 dotkit bench <slug> -- <command>  time a command against a baseline
+dotkit benchmark record|show|compare  save system benchmark results outside the repo and compare two of them
 dotkit lint <rule>                comments, compat, names, complexity, prose, tests, commit
 dotkit chart <file.mmd>           ASCII state chart
 dotkit tla check|chart|scaffold   PlusCal and TLC, state chart, property tests
