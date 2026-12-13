@@ -31,13 +31,26 @@ def session_files(days, tools=TOOLS, skip_scratch=True):
     return [(tool, path) for _, tool, path in sorted(found, reverse=True)]
 
 
-def events(path):
-    """Yield (kind, text, time) in order: ("user", text) and ("call", text). A call is the tool name and its input as text.
-    The time is the entry's own time stamp in seconds, or None when the entry has none."""
+def events(path, seen):
+    """Yield (kind, text, time, repeated) in order: ("user", text) and ("call", text). A call is the tool name and its input as text.
+    The time is the entry's own time stamp in seconds, or None when the entry has none.
+    `repeated` is true when the entry's uuid is already in `seen`: a forked or resumed Claude Code session copies the entries
+    of its parent with the same uuids. The caller replays them for context but counts them once."""
     for entry in read_entries(path):
+        repeated = is_seen(entry, seen)
         stamp = timestamp(entry)
         for kind, text in entry_events(entry):
-            yield kind, text, stamp
+            yield kind, text, stamp, repeated
+
+
+def is_seen(entry, seen):
+    uuid = entry.get("uuid")
+    if not uuid:
+        return False
+    if uuid in seen:
+        return True
+    seen.add(uuid)
+    return False
 
 
 def session_cwd(path):

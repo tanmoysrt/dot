@@ -26,9 +26,10 @@ Score each installed skill from what happened in past sessions. Propose removals
 1. Ask: "Audit the last 30 days of sessions? Give another number of days if you want." Wait for the answer.
 2. Run `dotkit skill-audit --days <days>`. It finds every installed skill, reads the Claude Code, Codex and pi session files once, and prints the scorecard. Add `--all` to see the skills that need no action. The full data is in `.tmp/skill-audit.json`.
 3. Read the verdicts:
-   - **worse**: 3 or more rated replies, and 40% or more of them corrections. Open each sample with its resume command or `grep -n` in the session file. Say whether the skill caused the correction.
+   - **worse**: 3 or more rated replies, and 40% or more of them corrections. Open each sample with its resume command or `grep -n` in the session file. Say whether the skill caused the correction. A rejected tool call is counted apart, as `rej`, and is not a correction. Copies of one session, such as a fork or a resume, count once.
    - **unused**: enabled and older than 14 days, with 0 opens. Check the requests with `dotkit recall`.
-   - **rare**: 1 or 2 opens, and its description is in the model's skill list in each session. Propose slash-only (`disable-model-invocation: true`) or a shorter description.
+   - **specialist**: 1 or 2 opens with no correction. It loads when its kind of request comes. Keep it.
+   - **rare**: 1 or 2 opens with a correction, and its description is in the model's skill list in each session. Read the sample. When the skill loaded for a request that does not fit it, propose a narrower description or slash-only (`disable-model-invocation: true`).
    - **heavy**: a body of 2000 tokens or more, opened 3 or more times, and never accepted. An accept is a user reply such as "ok" or "looks good" after an open. Propose a split into references.
    - **unreachable**: the files exist, but the tool never loads them, such as a skill folder one level too deep.
    - **duplicate**: two enabled skills with the same short name in one tool.

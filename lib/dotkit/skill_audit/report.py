@@ -8,14 +8,14 @@ WORSE_SHARE = 0.4
 WORSE_MIN_RATED = 3
 RARE_OPENS = 2
 HEAVY_TOKENS = 2000
-SUMS = ("opens", "sessions", "listing_tokens", "body_tokens", "corrections", "accepts", "interrupts")
-VERDICT_ORDER = ("worse", "unused", "rare", "heavy", "duplicate", "unreachable", "disabled", "new", "used", "managed", "tool")
-QUIET = ("used", "managed", "tool", "new")
+SUMS = ("opens", "sessions", "listing_tokens", "body_tokens", "corrections", "accepts", "interrupts", "rejections")
+VERDICT_ORDER = ("worse", "unused", "rare", "heavy", "duplicate", "unreachable", "disabled", "new", "specialist", "used", "managed", "tool")
+QUIET = ("used", "specialist", "managed", "tool", "new")
 STATE_VERDICTS = {"plugin-tool": "tool", "unreachable": "unreachable", "disabled": "disabled", "managed": "managed"}
 ADVICE = {
     "worse": "read the samples. If the skill caused them, fix its text or remove it",
     "unused": "remove it, or make it slash-only so its description leaves the list",
-    "rare": "make it slash-only, or cut its description",
+    "rare": "read the sample. If it loaded for a request that does not fit, narrow its description or make it slash-only",
     "heavy": "split the body into references that load only when needed",
     "duplicate": "keep one source for this name",
     "unreachable": "it never loads: move it one level up or delete it",
@@ -42,7 +42,7 @@ def make_row(skill, use, sessions):
         "installed": skill.installed, "opens": use.opens, "sessions": len(use.sessions), "by_tool": dict(use.by_tool),
         "last_used": datetime.date.fromtimestamp(use.last).isoformat() if use.last else "",
         "listing_tokens": skill.listing_tokens, "listing_cost": skill.listing_tokens * sessions.get(skill.tool, 0),
-        "body_tokens": skill.body_tokens, "corrections": use.corrections, "accepts": use.accepts, "interrupts": use.interrupts,
+        "body_tokens": skill.body_tokens, "corrections": use.corrections, "accepts": use.accepts, "interrupts": use.interrupts, "rejections": use.rejections,
         "samples": use.samples, "folder": skill.folder, "plugin": skill.plugin, "note": skill.note,
         "unread_references": [path for path in skill.references if not use.reference_reads[path]] if use.opens >= 3 else [],
     }
@@ -65,10 +65,15 @@ def size_verdict(skill, row):
     if row["opens"] == 0:
         return "tool" if skill.runs_alone else "unused"
     if row["opens"] <= RARE_OPENS and skill.model_invocable:
-        return "rare"
+        return low_use_verdict(row)
     if row["body_tokens"] >= HEAVY_TOKENS and row["accepts"] == 0 and row["opens"] >= 3:
         return "heavy"
     return "used"
+
+
+def low_use_verdict(row):
+    """A skill opened once or twice. With no correction, it is a specialist that loads when its kind of request comes."""
+    return "rare" if row["corrections"] else "specialist"
 
 
 def age_days(installed, today):
@@ -96,7 +101,7 @@ def print_report(rows, sessions, days, show_all):
     print(f"Claude Code skill list: about {listing} tokens in each session (estimate: characters / 4)\n")
     counts = collections.Counter(row["verdict"] for row in rows)
     print("  ".join(f"{name} {counts[name]}" for name in VERDICT_ORDER if counts[name]) + "\n")
-    print(f"{'verdict':<11} {'skill':<44} {'opens':>5} {'sess':>4} {'last':>10} {'list tok':>8} {'body tok':>8} {'fix/ok/int':>10}")
+    print(f"{'verdict':<11} {'skill':<44} {'opens':>5} {'sess':>4} {'last':>10} {'list tok':>8} {'body tok':>8} {'fix/ok/int/rej':>14}")
     for row in grouped(rows):
         if show_all or row["verdict"] not in QUIET:
             print_row(row)
@@ -109,9 +114,9 @@ def print_report(rows, sessions, days, show_all):
 
 
 def print_row(row):
-    rating = f"{row['corrections']}/{row['accepts']}/{row['interrupts']}"
+    rating = f"{row['corrections']}/{row['accepts']}/{row['interrupts']}/{row['rejections']}"
     print(f"{row['verdict']:<11} {row['id'][:44]:<44} {row['opens']:>5} {row['sessions']:>4} {row['last_used'] or '-':>10} "
-          f"{row['listing_tokens']:>8} {row['body_tokens']:>8} {rating:>10}")
+          f"{row['listing_tokens']:>8} {row['body_tokens']:>8} {rating:>14}")
 
 
 def print_group(name, rows):

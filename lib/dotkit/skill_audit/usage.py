@@ -5,7 +5,7 @@ import functools
 import os
 import re
 
-from dotkit.sessions import events, resume_command, session_cwd
+from dotkit.sessions import REJECTED, events, resume_command, session_cwd
 
 SKILL_CALL = re.compile(r'^Skill .*?"skill":\s*"([^"]+)"')
 SLASH = re.compile(r"<command-name>/?([^<\s]+)\s*</command-name>")
@@ -22,7 +22,7 @@ SYSTEM_TEXT = (
 INTERRUPT = re.compile(r"^\[Request interrupted")
 CORRECTION = re.compile(
     r"^\s*(nah|no\b|not\b|nope|why|wrong|dont|don't|stop|revert|undo|again|redo|nicer|better|still|isnt|isn't|cant|can't|that's not|thats not)"
-    r"|doesn't want to proceed|not on point|not clear|looks off|absurd|not working|didn.t work|you missed|you forgot",
+    r"|not on point|not clear|looks off|absurd|not working|didn.t work|you missed|you forgot",
     re.I,
 )
 ACCEPT = re.compile(
@@ -40,6 +40,7 @@ class Use:
     corrections: int = 0
     accepts: int = 0
     interrupts: int = 0
+    rejections: int = 0
     samples: list = dataclasses.field(default_factory=list)
     reference_reads: collections.Counter = dataclasses.field(default_factory=collections.Counter)
 
@@ -66,6 +67,7 @@ class UsageScan:
             for path in skill.references:
                 self.by_reference[path].append(skill)
         self.sessions = collections.Counter()
+        self.seen = set()
 
     def scan(self, files):
         for tool, path in files:
@@ -77,27 +79,31 @@ class UsageScan:
         turn = {}
         self.cwd = os.path.realpath(session_cwd(path) or "/") + os.sep
         fallback_time = os.path.getmtime(path)
-        for kind, text, stamp in events(path):
+        for kind, text, stamp, repeated in events(path, self.seen):
             when = stamp or fallback_time
             if when < self.since:
                 continue
             if kind == "user":
-                turn = self.next_turn(turn, text, tool, path)
-            self.count_event(turn, tool, kind, text, path, when)
+                turn = self.next_turn(turn, text, tool, path, repeated)
+            self.count_event(turn, tool, kind, text, path, when, repeated)
 
-    def next_turn(self, turn, text, tool, path):
-        """A real reply rates the open skills and starts a new turn. A slash command starts a new turn without a rating."""
+    def next_turn(self, turn, text, tool, path, repeated):
+        """A real reply rates the open skills and starts a new turn. A slash command starts a new turn without a rating.
+        A repeated reply was rated in the session it came from."""
         if not text.lstrip().startswith(SYSTEM_TEXT):
-            self.rate(turn, text, tool, path)
+            if not repeated:
+                self.rate(turn, text, tool, path)
             return {}
         return {} if SLASH.search(text) else turn
 
-    def count_event(self, turn, tool, kind, text, path, when):
+    def count_event(self, turn, tool, kind, text, path, when, repeated):
+        """A repeated event only rebuilds the open skills of the turn. Its open and its reads were counted in the session it came from."""
         for skill in self.opened(tool, kind, text):
             if not any(skill.names[:1] == open_skill.names[:1] for open_skill in turn.values()):
-                self.count_open(skill, tool, path, when)
+                if not repeated:
+                    self.count_open(skill, tool, path, when)
                 turn[skill.id] = skill
-        if kind == "call" and not EDIT_CALL.search(text):
+        if kind == "call" and not repeated and not EDIT_CALL.search(text):
             self.count_references(tool, text)
 
     def count_open(self, skill, tool, path, when):
@@ -172,6 +178,8 @@ def classify(reply):
     """The Use field that this reply adds to, or None for a neutral reply."""
     if INTERRUPT.match(reply):
         return "interrupts"
+    if reply == REJECTED:
+        return "rejections"
     if CORRECTION.search(reply):
         return "corrections"
     if ACCEPT.search(reply):
