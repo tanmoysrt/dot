@@ -1,5 +1,9 @@
 # dot
 
+## Tests
+
+Run `python3 -m unittest discover -s tests` after a change to `lib/dotkit`.
+
 ## Release
 
 1. Bump `version` in `.claude-plugin/plugin.json` by one patch, such as 0.5.8 to 0.5.9.

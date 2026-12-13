@@ -4,6 +4,7 @@ import sys
 from dotkit.bench import Benchmark
 from dotkit.benchmark import add_benchmark
 from dotkit.chart.command import draw_chart
+from dotkit.docs import add_docs
 from dotkit.doctype import Layout
 from dotkit.erd import Diagram
 from dotkit.hook import add_hook
@@ -103,6 +104,7 @@ def main(root):
     add_skill_audit(commands)
     add_hook(commands, root)
     add_benchmark(commands)
+    add_docs(commands)
 
     argv, command = split_command(sys.argv[1:])
     args = parser.parse_args(argv)

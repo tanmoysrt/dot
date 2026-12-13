@@ -115,6 +115,7 @@ Make sure `~/.local/bin` is on `PATH`. Run `dotkit --help` or `dotkit <command> 
 |---|---|
 | `index`, `exclude-tmp` | List skills and check links, or exclude `.tmp/` from Git locally |
 | `log`, `why` | Keep a work log, or find commits and pull requests behind code |
+| `docs` | Find broken links and anchors, orphan pages, repeated paragraphs and history notes in a docs folder |
 | `doctype`, `erd` | Check a Frappe DocType form, or draw its data links |
 | `bench`, `benchmark` | Compare command times with the first result, or save and compare system benchmark results |
 | `lint` | Check comments, compatibility code, names, complexity, prose, tests or commit text |
