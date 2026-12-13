@@ -8,6 +8,9 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "lib"))
 
 from dotkit.hook.route import Router, loaded_skills  # noqa: E402
+from dotkit.hook.handback import REASON  # noqa: E402
+from dotkit.hook.replay import RouteReplay  # noqa: E402
+from dotkit.skill_audit.handbacks import HandbackScan  # noqa: E402
 from dotkit.skill_audit.routes import RouteScan  # noqa: E402
 
 
@@ -94,6 +97,37 @@ class RouteScanTest(unittest.TestCase):
         counts = [RouteScan().scan([("claude", first), ("claude", second)]) for first, second in ((original, fork), (fork, original))]
 
         self.assertEqual([(dict(scan.hinted), dict(scan.loaded)) for scan in counts], [({"pr": 1}, {"pr": 1})] * 2)
+
+class RouteReplayTest(unittest.TestCase):
+    def test_compares_first_loads_and_lists_hints_with_no_load(self):
+        transcript = write_transcript([
+            prompt("1", "ok raise the pr please"), skill_call("2", "dot:pr"),
+            prompt("3", "<command-name>/dot:how</command-name>"),
+            prompt("5", "explain how the fd store works"), skill_call("6", "dot:how"),
+            prompt("7", "now tidy the wording of it"), skill_call("8", "dot:prose"),
+            prompt("9", "fix the conflict on the branch"),
+        ])
+        replay = RouteReplay(ROOT)
+
+        replay.replay_session(transcript, set())
+
+        self.assertEqual((replay.first_loads, replay.misses, replay.unanswered),
+                         ({"same": 1, "other": 0, "none": 1}, [("prose", "now tidy the wording of it")],
+                          [("pr-comments", "fix the conflict on the branch")]))
+
+
+class HandbackScanTest(unittest.TestCase):
+    def test_counts_only_its_own_stops_and_what_came_next(self):
+        stop = {"type": "user", "isMeta": True, "message": {"role": "user", "content": f"Stop hook feedback:\n[dotkit hook handback]: {REASON}"}}
+        other = {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback:\n[goal]: keep going"}}
+        transcript = write_transcript([
+            prompt("1", "fix it"), {**stop, "uuid": "2"}, skill_call("3", "dot:pr"), prompt("4", "thanks"),
+            {**other, "uuid": "5"}, prompt("6", "next"),
+        ])
+
+        scan = HandbackScan().scan([("claude", transcript)])
+
+        self.assertEqual((scan.stops, scan.ran_tool, scan.next_prompts), (1, 1, ["thanks"]))
 
 if __name__ == "__main__":
     unittest.main()

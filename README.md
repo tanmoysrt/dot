@@ -124,8 +124,8 @@ Make sure `~/.local/bin` is on `PATH`. Run `dotkit --help` or `dotkit <command> 
 | `pr`, `review` | Manage pull request threads and checks, or ask Codex for a second review |
 | `show` | Open a file, diff or editor in kitty |
 | `rollout` | Track batches of targets and their status |
-| `recall`, `skill-audit` | Find past sessions, or check installed skills and the prompt hints against them |
-| `hook` | Run the Claude Code prompt or stop hook |
+| `recall`, `skill-audit` | Find past sessions, or check installed skills and the plugin hooks against them |
+| `hook` | Run the Claude Code prompt or stop hook, or replay past prompts through the prompt hook |
 
 ### Requirements by feature
 

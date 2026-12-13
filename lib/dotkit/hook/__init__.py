@@ -1,5 +1,6 @@
 """Claude Code hooks of the dot plugin. Each reads the hook input as JSON on stdin and prints its answer as JSON."""
 from dotkit.hook.handback import handback_hook
+from dotkit.hook.replay import RouteReplay
 from dotkit.hook.route import route_hook
 
 
@@ -10,3 +11,7 @@ def add_hook(commands, root):
     route.set_defaults(run=lambda args: route_hook(root))
     handback = kinds.add_parser("handback", help="Stop: stop a reply that gives the user a ! command to run after approval.")
     handback.set_defaults(run=lambda args: handback_hook())
+    replay = kinds.add_parser("replay", help="Replay past Claude Code prompts through the route hook, and compare with the skills the agent loaded.")
+    replay.add_argument("--days", type=int, default=30, help="Look back this many days.")
+    replay.add_argument("--show", type=int, default=10, help="List this many misses and hints with no load.")
+    replay.set_defaults(run=lambda args: RouteReplay(root).replay_days(args.days, args.show))
