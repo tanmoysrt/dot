@@ -1,0 +1,74 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Terminal: commands type in, then their real output</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 675px; background: #f3f4f6; display: flex; align-items: center; justify-content: center;
+    font: 22px/1.5 "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: none; color: #111318; overflow: hidden; }
+  .window { width: 1080px; height: 630px; background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 0 0 1px #e3e5e9, 0 16px 40px rgba(17,19,24,.06); display: flex; flex-direction: column; }
+  .bar { height: 48px; flex: none; display: flex; align-items: center; gap: 9px; padding: 0 20px; border-bottom: 1px solid #eef0f3; }
+  .bar i { width: 13px; height: 13px; border-radius: 50%; background: #dfe2e7; }
+  .bar span { flex: 1; text-align: center; margin-right: 57px; font: 500 17px Inter, sans-serif; color: #8a8f98; }
+  /* The screen scrolls up when the session is longer than the window, like a real terminal. */
+  .screen { flex: 1; overflow: hidden; padding: 18px 30px; }
+  .lines { white-space: pre; }
+  .prompt { color: #2f8f5b; font-weight: 600; }
+  .out { color: #5b616b; }
+  .ok { color: #2f8f5b; }
+  .warn { color: #111318; font-weight: 600; }
+  .caret { display: inline-block; width: 12px; height: 26px; vertical-align: -5px; background: #111318; }
+</style></head><body>
+<div class="window">
+  <div class="bar"><i></i><i></i><i></i><span>~/acme/launch</span></div>
+  <div class="screen" id="screen"><div class="lines" id="lines"></div></div>
+</div>
+<script>
+// Each step types one command, then prints its output. Copy real output: do not invent it.
+const SESSION = [
+  { command: 'dotkit social render pass.html pass.png --size linkedin', output: [
+    ['Saved pass.png (1080x1350)', 'out'],
+    ['Text smaller than 14 CSS px is hard to read on a phone. Make it larger:', 'warn'],
+    ['  13px: From', 'out'], ['  13px: To', 'out'], ['  13px: Flight', 'out'], ['  13px: Class', 'out'], ['  13px: Boarding', 'out'] ] },
+  { command: 'dotkit social render pass.html pass.png --size linkedin', output: [
+    ['Saved pass.png (1080x1350)', 'ok'] ] },
+  { command: 'dotkit social count posts.md', output: [
+    ['x 1: X 259/280, first line 55, total 268. ok', 'out'],
+    ['x 2: X 226/280, first line 67, total 235. ok', 'out'],
+    ['x 3: X 248/280, first line 58, total 257. ok', 'out'] ] },
+]
+const TYPE_MS = 28, LINE_MS = 90, THINK_MS = 450, PAUSE_MS = 900, LINE_HEIGHT = 33
+const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+// Lay out the timeline once: when each command starts, and when each output line shows.
+let clock = 500
+const steps = SESSION.map(step => {
+  const start = clock
+  const typed = start + step.command.length * TYPE_MS
+  const shown = typed + THINK_MS
+  clock = shown + step.output.length * LINE_MS + PAUSE_MS
+  return { ...step, start, typed, shown }
+})
+window.duration = clock + 1600
+
+window.seek = (ms) => {
+  const rows = []
+  let typing = true
+  for (const step of steps) {
+    if (ms < step.start) break
+    const letters = Math.min(step.command.length, Math.floor((ms - step.start) / TYPE_MS))
+    rows.push(`<span class="prompt">$ </span>${escape(step.command.slice(0, letters))}`)
+    typing = ms < step.shown
+    const lines = Math.max(0, Math.min(step.output.length, Math.floor((ms - step.shown) / LINE_MS) + 1))
+    for (const [text, tone] of step.output.slice(0, ms < step.shown ? 0 : lines)) rows.push(`<span class="${tone}">${escape(text)}</span>`)
+  }
+  // The caret waits at a new prompt after the last output, and blinks every 0.5 s while it waits.
+  const blink = typing || Math.floor(ms / 500) % 2 === 0
+  const caret = `<span class="caret" style="opacity:${blink ? 1 : 0}"></span>`
+  if (typing && rows.length) rows[rows.length - 1] += caret
+  else rows.push(`<span class="prompt">$ </span>${caret}`)
+  document.getElementById('lines').innerHTML = rows.join('\n')
+  const visible = Math.floor((630 - 48 - 36) / LINE_HEIGHT)
+  document.getElementById('lines').style.transform = `translateY(${-Math.max(0, rows.length - visible) * LINE_HEIGHT}px)`
+}
+window.seek(0)
+</script>
+</body></html>

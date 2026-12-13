@@ -27,6 +27,7 @@ Make one post: an image or a short video, and its text. Show the user 3 concepts
    | A result, before and after | Chart with ranges (`chart.html`), side-by-side compare of the two cases (`compare.html`) | 4 to 6 s |
    | How parts connect | Diagram (`diagram.html`) | still |
    | Code or a config | Code card with the key line marked (`code.html`) | still |
+   | A CLI or a tool | Terminal session with real output (`terminal.html`) | the length of the session, often 8 to 12 s |
 3. Write `.tmp/social/<name>/brief.md` by [post.md](references/post.md). Start `dotkit social write .tmp/social/<name>/brief.md` in the background while you make the images. Save the drafts in `.tmp/social/<name>/posts.md`, each with its heading, such as `X 1`, and a line `---` between posts.
 4. Copy each starter page from `templates/` in this skill folder into `.tmp/social/<name>/`. For `pass.html`, `print.html`, `board.html` and `seats.html`, also copy `pass.css`. Change the content. Follow [image.md](references/image.md), and [video.md](references/video.md) for motion.
 5. Render each one: `dotkit social render <page> <name>.png --size x`. For a video, give `<name>.mp4` and `--seconds`. Use the page name for its files, so the gallery shows one entry for each concept. Look at each result and fix it. Repeat.
