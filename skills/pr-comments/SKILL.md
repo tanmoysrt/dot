@@ -14,7 +14,7 @@ Judge each review comment on its merits. Fix valid comments and answer invalid o
 - Keep replies to 1 to 2 lines in plain English. Do not thank or apologize.
 - Do not commit or push without user approval, unless the user asked you to loop on your own.
 - Fix a failed check at its cause. Do not skip, retry or mark a test flaky until the log proves that the failure is not in this change.
-- Update a branch in conflict the way the repo does, by rebase or by merge. Look at the merged pull requests when unsure. Keep the intent of both sides.
+- Update a branch in conflict by rebase on the base branch. Keep the intent of both sides. Never merge the base branch or the remote branch into a feature branch. This holds even when the repo merges pull requests with merge commits. A merge commit in a branch breaks cherry-pick backports, such as Mergify's. Pull with `git pull --rebase`.
 - Push a rebased branch only with `git push --force-with-lease`, and only after approval or when the user asked you to loop on your own.
 - Stop after 5 rounds. Report the open threads, failed checks and conflicts.
 
