@@ -19,31 +19,14 @@
 
 Paste this prompt into your agent:
 
-> Install dot globally from https://github.com/tanmoysrt/dot. Install its skills for this agent, add `dotkit` to `PATH` and install what it needs.
-
-The skills run `dotkit`, a helper CLI that needs Python 3. Some skills also need Node 20 or later, `gh` or the Codex CLI.
-
-<details>
-<summary>Manual install and update</summary>
-
-```sh
-git clone https://github.com/tanmoysrt/dot.git "$HOME/dot"
-mkdir -p "$HOME/.local/bin" && ln -s "$HOME/dot/bin/dotkit" "$HOME/.local/bin/dotkit"
+```text
+Install dot from https://github.com/tanmoysrt/dot.
+1. Clone it to ~/dot.
+2. Add it to this agent. For Claude Code, add ~/dot as a plugin marketplace and install dot@dot. For other agents, load the skills from ~/dot/skills.
+3. Link ~/dot/bin/dotkit into a folder on my PATH.
+4. Check for Python 3 and Node 20 or later. Tell me what is missing.
+5. List the dot skills that this agent can now load.
 ```
-
-- **Claude Code:** `claude plugin marketplace add "$HOME/dot"`, then `claude plugin install dot@dot`
-- **Codex:** `mkdir -p "$HOME/.codex/skills"`, then `for skill in "$HOME/dot/skills/"*; do ln -sfn "$skill" "$HOME/.codex/skills/"; done`
-- **pi:** add the full path of `dot/skills` to `skills` in `~/.pi/agent/settings.json`, then run `/reload`
-- **Antigravity:** add `{ "path": "/path/to/dot/skills" }` to `entries` in `~/.gemini/config/skills.json`, then start a new session
-
-To update, run `git -C "$HOME/dot" pull`. Then:
-
-- **Claude Code:** `claude plugin marketplace update dot`, then `claude plugin update dot@dot`
-- **Codex:** run the link command again, and remove the links to folders that no longer exist
-- **pi:** run `/reload`
-- **Antigravity:** start a new session
-
-</details>
 
 ## Use
 
@@ -87,7 +70,15 @@ A skill loads when your prompt matches it. To call one directly, use `/dot:<name
 
 ## Update
 
-Ask your agent to update dot.
+Paste this prompt into your agent:
+
+```text
+Update dot in ~/dot.
+1. Pull the latest code.
+2. Update it in this agent. For Claude Code, update the dot marketplace and the dot@dot plugin. For other agents, reload the skills from ~/dot/skills.
+3. Remove links to dot skills that no longer exist.
+4. List the dot skills that changed, and tell me if I must restart.
+```
 
 ## License
 
