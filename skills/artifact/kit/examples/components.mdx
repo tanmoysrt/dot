@@ -1,0 +1,388 @@
+---
+title: Every component of the artifact kit
+lead: This page shows each Markdown structure and each component that a page can use. Open "Source" below an example to copy its MDX. The numbers are example data.
+kind: Guide
+date: 2026-12-19
+links:
+  - label: Component catalog
+    href: https://github.com/tanmoysrt/dot/blob/develop/skills/artifact/references/components.md
+---
+
+<Stats>
+  <Stat value="9" label="components" />
+  <Stat value="8" label="Markdown structures" />
+  <Stat value="1" label="HTML file for each page" />
+</Stats>
+
+## Text
+
+A paragraph explains one idea. Use **bold** for a term at first use, *italics* for a word to stress, `inline code` for a name from the code, and a [link](https://github.com/davatron5000/microlighter) for a source. A claim can cite its source with a footnote.[^logs]
+
+A list holds parallel points:
+
+- The build server makes the image.
+- The registry keeps each layer once.
+  - A layer that did not change is not pushed again.
+  - A pull gets only the new layers.
+- The app server starts the new bench.
+
+### A part of a section
+
+A `###` heading splits a long section. It does not show in the contents.
+
+> A quote holds the words of another person or document, such as an error message from a user.
+
+<Details summary="Source">
+
+```mdx
+A paragraph with **bold**, *italics*, `inline code` and a [link](https://example.com).[^logs]
+
+- A point
+  - A sub-point
+
+### A part of a section
+
+> A quote.
+
+[^logs]: Press build logs, 19 November to 18 December 2026.
+```
+
+</Details>
+
+## Steps and events
+
+A numbered list gives steps in order. Each step starts with a verb.
+
+1. Find the server that built this group last.
+2. Send the build to that server when it is free.
+3. Wait 15 s at most, then send the build to any server.
+4. Push only the layers that changed.
+
+A timeline gives dated events, such as an incident. A tone colors the dot.
+
+<Timeline>
+  <Event time="10:02" title="Alert">Build queue over 200.</Event>
+  <Event time="10:09" title="Cause found" tone="warn">The proxy buffers each push on its own disk.</Event>
+  <Event time="10:31" title="Disk full" tone="bad">Pushes failed.</Event>
+  <Event time="10:44" title="Fixed" tone="ok">Buffering is off. The queue drained in 12 minutes.</Event>
+</Timeline>
+
+<Details summary="Source">
+
+```mdx
+1. Find the server that built this group last.
+2. Send the build to that server when it is free.
+
+<Timeline>
+  <Event time="10:02" title="Alert">Build queue over 200.</Event>
+  <Event time="10:31" title="Disk full" tone="bad">Pushes failed.</Event>
+</Timeline>
+```
+
+</Details>
+
+## Tables
+
+A table gives exact values to compare. A column of numbers aligns right by itself.
+
+| Server | Builds | Cache hits |
+| --- | --- | --- |
+| build-1 | 1,204 | 71% |
+| build-2 | 987 | 64% |
+| build-3 | 559 | 38% |
+
+A table of 4 or more columns scrolls on a phone. Its first column stays in view. A `Tag` gives a status word its tone.
+
+| Idea | Goal | Effort | Benefit | Builds a day | Saved a day |
+| --- | --- | --- | --- | --- | --- |
+| Send each build to its warm server | Cache hits | <Tag ok>Low</Tag> | <Tag ok>High</Tag> | 3,405 | 41 h |
+| Keep the build cache | Cache hits | <Tag ok>Low</Tag> | <Tag warn>Medium</Tag> | 525 | 6 h |
+| Do not buffer pushes in the proxy | Faster push | <Tag ok>Low</Tag> | <Tag warn>Medium</Tag> | 2,750 | 9 h |
+| A stage for each app | Fewer bytes | <Tag bad>High</Tag> | <Tag ok>High</Tag> | 2,750 | 52 h |
+
+<Details summary="Source">
+
+```mdx
+| Idea | Effort | Builds a day |
+| --- | --- | --- |
+| Keep the build cache | <Tag ok>Low</Tag> | 525 |
+```
+
+</Details>
+
+## Notes
+
+A note is a callout for one fact that the reader must not miss. Its tone gives its kind. The default tone is info.
+
+<Note title="One port for each migration">
+Each migration gets its own port from 9100 to 9199.
+</Note>
+
+A warn note gives a risk.
+
+<Note tone="warn" title="Port 9100">
+node_exporter also uses this port. Open the range only on the private network.
+</Note>
+
+A bad note gives a danger, and an ok note gives a result. A note can also have no title.
+
+<Note tone="bad" title="Forced actions can lose data">
+A forced power off does not wait for the guest to stop.
+</Note>
+
+The last note is a result.
+
+<Note tone="ok">
+All 4 tests pass on 3 development hosts.
+</Note>
+
+<Details summary="Source">
+
+```mdx
+<Note tone="warn" title="Port 9100">
+node_exporter also uses this port.
+</Note>
+```
+
+</Details>
+
+## Options side by side
+
+Columns put 2 to 4 options side by side. On a phone they stack. A tone adds a dot to a card title.
+
+<Columns>
+<Card title="Today" tone="bad">
+- One layer for all apps
+- A new frappe commit pushes 2.4 GB
+</Card>
+<Card title="New" tone="ok">
+- One layer for each app
+- A new frappe commit pushes 0.3 GB
+</Card>
+</Columns>
+
+Three options get three columns. A card without a tone has no dot.
+
+<Columns>
+<Card title="Do first">
+- Builds go to the warm server
+- Keep the build cache
+</Card>
+<Card title="Main project">
+- A stage for each app
+</Card>
+<Card title="Measure first">
+- A base without compilers
+</Card>
+</Columns>
+
+<Details summary="Source">
+
+```mdx
+<Columns>
+<Card title="Today" tone="bad">
+- One layer for all apps
+</Card>
+<Card title="New" tone="ok">
+- One layer for each app
+</Card>
+</Columns>
+```
+
+</Details>
+
+## Charts
+
+One series of horizontal bars is plain HTML. `highlight` gives the label that matters the accent color.
+
+<Chart type="hbar" unit="s" title="Median build time" labels={["On another server", "On the same server", "Pull and bench setup"]} values={[290, 159, 173]} highlight="On another server" />
+
+Two or more series get a legend. The first series has the accent color, and the second is neutral.
+
+<Chart type="bar" unit="seconds" labels={["1 app", "2 apps", "3 apps", "5 apps", "8 apps"]} series={[{ name: "Today", values: [140, 210, 290, 360, 470] }, { name: "Plan", values: [90, 110, 130, 150, 180] }]} caption="Median build time by app count. The plan is an estimate." />
+
+A line chart shows a trend over time.
+
+<Chart type="line" unit="builds" labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]} values={[2610, 2790, 2840, 2750, 2980, 1240, 1110]} caption="Builds each day in one week." />
+
+<Details summary="Source">
+
+```mdx
+<Chart type="hbar" unit="s" title="Median build time"
+  labels={["On another server", "On the same server"]} values={[290, 159]}
+  highlight="On another server" />
+
+<Chart type="bar" unit="seconds" labels={["1 app", "8 apps"]}
+  series={[{ name: "Today", values: [140, 470] }, { name: "Plan", values: [90, 180] }]}
+  caption="The plan is an estimate." />
+
+<Chart type="line" unit="builds" labels={["Mon", "Tue"]} values={[2610, 2790]} />
+```
+
+</Details>
+
+## Diagrams
+
+A `mermaid` code block becomes a Pele diagram at build time. A flowchart shows a path or a decision. A tone class marks what a node means: the new path is `ok`, the slow path is `warn` and the old part is `muted`.
+
+```mermaid caption="One build, from the request to the app server."
+flowchart TB
+  press[Press]:::info --> free{Warm server free?}
+  free -->|yes| warm[Build on the warm server]:::ok
+  free -->|no, after 15 s| any[Build on any server]:::warn
+  warm --> reg[(Registry)]
+  any --> reg
+  reg --> app[App server pulls new layers]
+  reg -.-> old[Full image pull]:::muted
+```
+
+A sequence diagram shows messages between actors.
+
+```mermaid caption="Press asks the agent for a build and waits for the result."
+sequenceDiagram
+  Press->>Agent: Build group g-42
+  Agent->>Registry: Push changed layers
+  Registry-->>Agent: Done
+  Agent-->>Press: Image digest
+```
+
+A state diagram shows a lifecycle.
+
+```mermaid caption="The states of one build."
+stateDiagram-v2
+  [*] --> Pending
+  Pending --> Running: a server is free
+  Running --> Success:::ok
+  Running --> Failure:::bad
+  Failure --> Pending: retry
+  Success --> [*]
+```
+
+An architecture diagram shows where the parts run, with icons.
+
+```mermaid caption="The build path across two hosts."
+architecture-beta
+  group build(cloud)[Build host]
+  group app(cloud)[App host]
+  service press(internet)[Press] in build
+  service agent(server)[Agent] in build
+  service reg(database)[Registry] in build
+  service bench(server)[Bench] in app
+  press:R --> L:agent
+  agent:R --> L:reg
+  reg:R --> L:bench
+```
+
+A gantt chart shows a plan in dates.
+
+```mermaid caption="The rollout plan."
+gantt
+  dateFormat YYYY-MM-DD
+  section Build
+    Warm servers  :a1, 2026-01-05, 10d
+    Layer cache   :after a1, 7d
+  section Rollout
+    10 percent    :2026-01-20, 5d
+    All servers   :2026-01-27, 7d
+```
+
+<Details summary="Source">
+
+````mdx
+```mermaid caption="The states of one build."
+stateDiagram-v2
+  [*] --> Pending
+  Pending --> Running: a server is free
+  Running --> Success:::ok
+  Running --> Failure:::bad
+```
+````
+
+The tones are `ok`, `warn`, `bad`, `info` and `muted`. Pele also draws sankey, pie, quadrant, class and ER diagrams. See the catalog for when to use each.
+
+</Details>
+
+## Code
+
+A code block gets colors for its language. A title names the file.
+
+```python title="press/build/scheduler.py"
+def pick_server(group, servers):
+    """Return the server that built this group last, when it is free."""
+    warm = last_build_server(group)
+    if warm in servers and warm.is_free():
+        return warm
+    return min(servers, key=lambda server: server.queue_length)
+```
+
+A shell command needs no title.
+
+```bash
+docker buildx build --cache-from type=registry,ref=registry/frappe:cache .
+```
+
+A diff shows a change.
+
+```diff title="proxy.conf"
+-proxy_request_buffering on;
++proxy_request_buffering off;
+```
+
+<Details summary="Source">
+
+````mdx
+```python title="press/build/scheduler.py"
+def pick_server(group, servers):
+    ...
+```
+````
+
+</Details>
+
+## Images
+
+A Markdown image opens in a full-screen viewer. A tap there zooms in. Its title becomes the caption.
+
+![The build server pushes every app layer to the registry, and the app server pulls them.](assets/layers.png "Today, one commit pushes every app layer.")
+
+`Figure` does the same, with a caption that differs from the image title.
+
+<Figure src="assets/layers.png" alt="The same layer chain, shown again with another caption." caption="The red arrows are the layers that a frappe commit rebuilds." />
+
+<Details summary="Source">
+
+```mdx
+![Alt text for a reader who cannot see the image.](assets/layers.png "The caption.")
+
+<Figure src="assets/layers.png" alt="Alt text." caption="Another caption." />
+```
+
+</Details>
+
+## Folded detail
+
+`Details` folds detail that most readers skip. Two in a row stack as one group.
+
+<Details summary="Raw numbers for each app">
+
+| App | Build hours a day |
+| --- | --- |
+| frappe | 29 |
+| erpnext | 18 |
+| hrms | 7 |
+
+</Details>
+<Details summary="How the numbers were measured">
+
+The numbers come from the build logs of 30 days. A build counts once, also when it ran again after a failure.
+
+</Details>
+
+The end of a page has the footnotes, then `Sources` in small text.
+
+<Sources>
+- [microlighter](https://github.com/davatron5000/microlighter): code colors
+- [Pele](https://github.com/obsidianmd/pele): diagrams and charts
+</Sources>
+
+[^logs]: Press build logs, 19 November to 18 December 2026.

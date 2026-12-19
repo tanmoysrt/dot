@@ -1,0 +1,130 @@
+---
+title: Faster image builds
+lead: Most builds can reuse the work of an earlier build. Send each build to the server that has its cache, and push only the layers that changed.
+kind: Example
+date: 2026-12-19
+links:
+  - label: "Pull request #826"
+    href: https://github.com/frappe/press/pull/826
+---
+
+<Stats>
+  <Stat value="356 s" label="build, on average" />
+  <Stat value="+173 s" label="pull and bench setup" />
+  <Stat value="2,750" label="builds each day" />
+</Stats>
+
+## The problem
+
+A build server makes the image and pushes it to a registry. Each app server then pulls the image. Most repeat builds run on a server without their cache, so they build every layer again.[^builds]
+
+<Chart type="hbar" unit="s" title="Median build time" labels={["On another server", "On the same server", "Pull and bench setup"]} values={[290, 159, 173]} highlight="On another server" />
+
+The cache is on one server, but the scheduler does not know which one.
+
+<Note tone="warn" title="Cache misses">
+3,405 of 4,397 repeat builds ran on another server.
+</Note>
+
+## The design
+
+Press sends each build to the server that built its group last time. When that server is busy, the build waits a short time, then goes to any server.
+
+```mermaid caption="One build, from the request to the app server."
+flowchart LR
+  P[Press] --> S{Warm server free?}
+  S -- yes --> W[Build on the warm server]
+  S -- no, after 15 s --> C[Build on any server]
+  W --> R[(Registry)]
+  C --> R
+  R --> A[App server pulls new layers]
+```
+
+1. Press picks the server that built this group last.
+2. When that server is busy, the build waits up to 15 s.
+3. Each app has its own stage. An app that did not change comes from the cache.
+4. Only the changed layers go to the registry.
+
+## Options
+
+Each option is a separate change. The first group is small and gives most of the gain.
+
+<Columns>
+<Card title="Do first" tone="ok">
+- Builds go to the warm server
+- Keep the build cache
+- Put Chromium in its own layer
+</Card>
+<Card title="Main project" tone="warn">
+- A stage for each app
+- Python packages in parts of one lock
+</Card>
+<Card title="Measure first">
+- A base without compilers
+- Build both CPU types together
+</Card>
+</Columns>
+
+The table gives the numbers behind each option.
+
+| Idea | Goal | Effort | Benefit | Builds a day |
+| --- | --- | --- | --- | --- |
+| Send each build to its warm server | Cache hits | <Tag ok>Low</Tag> | <Tag ok>High</Tag> | 3,405 |
+| Keep the build cache | Cache hits | <Tag ok>Low</Tag> | <Tag warn>Medium</Tag> | 525 |
+| Do not buffer pushes in the proxy | Faster push | <Tag ok>Low</Tag> | <Tag warn>Medium</Tag> | 2,750 |
+| A stage for each app | Fewer bytes | <Tag bad>High</Tag> | <Tag ok>High</Tag> | 2,750 |
+
+## Numbers
+
+Build time grows with the number of apps. The plan keeps it flat, because only changed apps build again.
+
+<Chart type="bar" unit="seconds" labels={["1 app", "2 apps", "3 apps", "5 apps", "8 apps"]} series={[{ name: "Today", values: [140, 210, 290, 360, 470] }, { name: "Plan", values: [90, 110, 130, 150, 180] }]} caption="Median build time by app count. The plan is an estimate." />
+
+## The change
+
+The scheduler change is small.
+
+```python title="press/build/scheduler.py"
+def pick_server(group, servers):
+    """Return the server that built this group last, when it is free."""
+    warm = last_build_server(group)
+    if warm in servers and warm.is_free():
+        return warm
+    return min(servers, key=lambda server: server.queue_length)
+```
+
+The build uses the registry cache:
+
+```bash
+docker buildx build --cache-from type=registry,ref=registry/frappe:cache .
+```
+
+![Today a new frappe commit rebuilds every app layer and pushes 2.4 GB.](assets/layers.png "Today, one commit pushes every app layer.")
+
+## Incident
+
+On 12 December the registry proxy filled its disk.
+
+<Timeline>
+  <Event time="10:02" title="Alert">Build queue over 200.</Event>
+  <Event time="10:09" title="Cause found" tone="warn">The proxy buffers each push on its own disk.</Event>
+  <Event time="10:31" title="Disk full" tone="bad">Pushes failed.</Event>
+  <Event time="10:44" title="Fixed" tone="ok">Buffering is off. The queue drained in 12 minutes.</Event>
+</Timeline>
+
+<Details summary="Raw numbers for each app">
+
+| App | Uncached steps a day | Hours a day |
+| --- | --- | --- |
+| frappe | 1,840 | 29 |
+| hrms | 1,210 | 21 |
+| crm | 430 | 6 |
+
+</Details>
+
+[^builds]: Press build logs, 19 November to 18 December 2026.
+
+<Sources>
+- [Build scheduler](https://github.com/frappe/press/blob/develop/press/press/doctype/deploy_candidate/deploy_candidate.py)
+- [Registry proxy config](https://github.com/frappe/press/blob/develop/press/playbooks/roles/registry/templates/nginx.conf)
+</Sources>
