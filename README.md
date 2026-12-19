@@ -78,9 +78,8 @@ The agent checks possible causes and logs each test. Its reply gives the cause, 
 | | `diagram` | Draw a hand-drawn style PNG and SVG diagram |
 | Write a page for people | `artifact` | Write a plan, report or guide in MDX and build one consistent, self-contained HTML page |
 | Make a social media post | `social` | Make an X or LinkedIn image or short video of code, a diagram, a chart, a launch or a web app feature, with post text that Codex writes and checks |
-| Clean code, tests, text or docs | `simplify` | Make code smaller and clearer, with better names |
+| Clean code, tests, text or docs | `simplify` | Make code smaller and clearer, with better names, and remove shims, aliases and fallbacks |
 | | `test` | Plan and write the few tests that catch real defects, and prove each one |
-| | `no-compat` | Remove shims, aliases and fallbacks |
 | | `prose` | Write text in Simplified Technical English, and keep repo docs current |
 | | `refactor-docs` | Audit a whole docs tree and merge, move or remove pages, with approval |
 | Check risk or stop repeat mistakes | `blast-radius` | Find what a change can break outside its diff |

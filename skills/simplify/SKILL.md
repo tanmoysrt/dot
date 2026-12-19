@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: Make code smaller, clearer and better named without changing its behavior, and keep useless comments out. Use for "simplify", "looks complex", "reduce lines", "over-engineered", "YAGNI", "better name", "rename", "no abbreviation", "weird name", "remove useless comments", "don't add useless comments", "trim", or before a commit or pull request. Load it before you write code when the user asks for full names or few comments.
+description: Make code smaller, clearer and better named without changing its behavior, keep useless comments out and remove backward compatibility code. Use for "simplify", "looks complex", "reduce lines", "over-engineered", "YAGNI", "better name", "rename", "no abbreviation", "weird name", "remove useless comments", "don't add useless comments", "trim", or before a commit or pull request. Also to remove backward compatibility code, such as shims, aliases, fallbacks and migration patches, for "no backward compat", "remove legacy", "drop old support", "clean old traces" or "fix in place". Load it before you write code when the user asks for full names or few comments.
 ---
 
 # Simplify
@@ -11,6 +11,7 @@ Write code that a new engineer can read and change. Keep its behavior the same.
 
 - Follow [principles.md](../../principles.md): **code-shape**, **oop**, **yagni**, **comments**, **names**.
 - Do not change behavior.
+- To remove backward compatibility code, read [no-compat.md](references/no-compat.md) and use its steps and reply.
 - When the user asks for one part (structure, names or comments), change only that part. For a general cleanup before a commit or pull request, do all three.
 - Follow the repo rules, then the patterns already in the code.
 - Do not add an abstraction, helper or file for one use. A function that moves a business rule away from side effects is the exception, by **smallest-diff**.

@@ -1,14 +1,10 @@
----
-name: no-compat
-description: Remove backward compatibility code such as shims, aliases, fallbacks, migration patches and comments about old behavior. Use for "no backward compat", "remove legacy", "drop old support", "clean old traces" or "fix in place".
----
+# Remove backward compatibility
 
-# No compat
+Use this when the user asks to remove backward compatibility, such as "no backward compat", "remove legacy", "drop old support", "clean old traces" or "fix in place". Remove code and text kept only for old code, data or clients. The result describes the current design.
 
-Remove code and text kept only for old code, data or clients. The result describes the current design.
+## Rules
 
-## Non-negotiables
-
+- Follow **no-compat** in [principles.md](../../../principles.md).
 - Do this only for code that is not in production. Ask if unsure.
 - Change code in place and update each caller. Leave no alias.
 - Add no migration patch unless production data needs it.
