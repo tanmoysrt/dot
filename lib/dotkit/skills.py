@@ -49,7 +49,8 @@ class Skill:
         return found
 
     def markdown_files(self):
-        for folder, _, files in os.walk(self.directory):
+        for folder, folders, files in os.walk(self.directory):
+            folders[:] = [name for name in folders if name != "node_modules"]
             for name in sorted(files):
                 if name.endswith(".md"):
                     yield os.path.join(folder, name)
