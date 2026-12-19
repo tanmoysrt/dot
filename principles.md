@@ -4,6 +4,7 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 
 ## Work
 
+- **artifact**: Make each artifact for people to read, such as a plan, report, guide, research note or status page, with [artifact](skills/artifact/SKILL.md): MDX built by its kit into one consistent, minimal page. Do not hand-write page HTML or CSS. A publishing skill decides where the page goes, not how it looks.
 - **workspace**: Do not use a git worktree, also not for a subagent. Before a code change, update the base branch, such as develop, and make a new branch in the main checkout. Say the folder and the branch before the first edit. When the main checkout cannot be used, such as when it has uncommitted work of another task, ask the user before you make a worktree.
 - **propose-first**: For a design, a structure change or an unclear request, propose first and wait. "just tell", "wdyt", "just asking" and "propose" mean do not edit.
 - **hold-scope**: A question gets an answer, not a change. The user can limit the work, such as with "don't fix", "don't patch", "just give the command", "show the diff first", "keep it local" or "no modification". That limit holds until the user changes it. Give the command or the diff, and stop. End a reply with at most one next step, inside the work the user asked for. Do not offer tests, refactors or splits that the change does not need.
