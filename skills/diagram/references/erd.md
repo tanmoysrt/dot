@@ -1,15 +1,12 @@
----
-name: erd
-description: Draw an ASCII entity relationship diagram of tables or DocTypes and any proposed change. Use for changes to tables, DocTypes, links or child tables, or "show the erd", "data model" or "schema".
----
-
 # ERD
+
+Use this for a change to tables, DocTypes, links or child tables, or for "show the erd", "data model" or "schema".
 
 Draw the current model and proposed changes. Show only touched tables and direct links.
 
-## Non-negotiables
+## Rules
 
-- Follow [principles.md](../../principles.md): **ascii**, **names**, **yagni**.
+- Follow [principles.md](../../../principles.md): **ascii**, **names**, **yagni**.
 - Store each fact in one place.
 - Give each link a clear owner and cardinality.
 - A child table holds only rows that cannot live without the parent.

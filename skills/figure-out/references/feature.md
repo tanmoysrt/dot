@@ -18,8 +18,8 @@ Understand the need, design, propose and build. A simple design lasts longer and
 2. Find touched code and its patterns. Use [how](../../how/SKILL.md) for unknown areas. Find an existing path that can carry the change. Examples: a route, a map, data that the control plane already sends, or a similar feature and its API.
 3. Write the rules that must stay true, such as "no committed write is lost", and the assumptions they need. Do this before you list failure cases.
 4. Recommend the smallest design that solves most of the problem. When an existing path can carry the change, that design reuses it. Give its shape, size and main risk. Give at most 2 other designs, one line each.
-5. For a lifecycle or status change, show states and transitions with [state-chart](../../state-chart/SKILL.md).
-6. For a table or DocType change, show the model with [erd](../../erd/SKILL.md).
+5. For a lifecycle or status change, show states and transitions with the state chart of [diagram](../../diagram/references/state-chart.md).
+6. For a table or DocType change, show the model with the ERD of [diagram](../../diagram/references/erd.md).
 7. For a DocType form change, also use [doctype-design](../../doctype-design/SKILL.md).
 8. For a screen change, use [mockup](../../mockup/SKILL.md). Get the ASCII layout approved, then make several HTML variants. Write UI code only after the user picks one.
 9. Before you send, check the proposal against the template below. Add a state chart for a lifecycle, such as a role, a failover or a job. Add an ERD when tables change. Fill the shape table, so the user sees each new name and its job before the build. Give each hard part one real failure path. Give the build order in the plan. Then send it and wait for approval.

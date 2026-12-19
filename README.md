@@ -1,6 +1,6 @@
 # dot
 
-dot is a pack of 32 skills for Claude Code, Codex, pi and Antigravity. Skills give the agent steps for tasks such as code review, bug checks and design.
+dot is a pack of 30 skills for Claude Code, Codex, pi and Antigravity. Skills give the agent steps for tasks such as code review, bug checks and design.
 
 Use dot to get evidence before a fix. Get a proposal before a design change. Run checks before you ship. The shared [principles](principles.md) set these rules.
 
@@ -69,12 +69,10 @@ The agent checks possible causes and logs each test. Its reply gives the cause, 
 |---|---|---|
 | Understand code | `how` | Explain how code works now, step by step, with an ASCII diagram, also for a beginner, or why it has its design, from commits and pull requests |
 | Find a cause or plan a change | `figure-out` | Find a bug's cause, plan a feature, split a large goal or improve a slow path |
-| Design data, forms or screens | `erd` | Draw an ASCII ERD of tables or DocTypes |
-| | `doctype-design` | Design or review a lean Frappe DocType form |
+| Design data, forms or screens | `doctype-design` | Design or review a lean Frappe DocType form |
 | | `mockup` | Show screen options before UI code |
-| Check a lifecycle or draw a system | `state-chart` | Draw a lifecycle and find its bugs |
+| Check a lifecycle or draw a system | `diagram` | Draw a hand-drawn style PNG and SVG diagram, an ASCII ERD of tables or DocTypes, or a lifecycle with its bugs |
 | | `formal-verify` | Model a system in PlusCal and check it with TLC |
-| | `diagram` | Draw a hand-drawn style PNG and SVG diagram |
 | Write a page for people | `artifact` | Write a plan, report or guide in MDX and build one consistent, self-contained HTML page |
 | Make a social media post | `social` | Make an X or LinkedIn image or short video of code, a diagram, a chart, a launch or a web app feature, with post text that Codex writes and checks |
 | Clean code, tests, text or docs | `simplify` | Make code smaller and clearer, with better names, and remove shims, aliases and fallbacks |

@@ -28,7 +28,7 @@ Write a small model and let TLC check every state. Turn the model into property 
 7. Run `dotkit tla scaffold <Name>.tla --lang py` (Hypothesis) or `--lang go` (`pgregory.net/rapid`). Move the file to the test folder. Fill in the setup, one real call for each rule, `to_model` and each invariant. For TypeScript, write `fast-check` commands by hand in the same shape.
 8. Run the tests. A failure is a bug in the code or in `to_model`. Check which one before you fix it.
 9. For pure Python functions with contracts, optionally run CrossHair (`crosshair check <module>.<function>`).
-10. For a page, render the chart with `node ../state-chart/scripts/render.mjs .tmp/tla/<Name>/chart.mmd` and follow the tanmoy-publish skill.
+10. For a page, render the chart with `node ../diagram/scripts/chart-render.mjs .tmp/tla/<Name>/chart.mmd` and follow the tanmoy-publish skill.
 
 ## Reply
 

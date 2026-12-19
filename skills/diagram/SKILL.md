@@ -1,11 +1,19 @@
 ---
 name: diagram
-description: Draw a hand-drawn Excalidraw-style diagram as a PNG and SVG file with roughjs, and box diagrams as aligned ASCII from the same layout. Use for "required diagrams", "draw the architecture", "draw a diagram", "make a diagram", "infra diagram", "rack diagram", "diagram for the gp post" or "make an image of this flow". Not for a sketch inside a chat answer. Use dot:how. Not for an image in a social media post. Use social.
+description: Draw a hand-drawn image, an ASCII ERD of tables or a state chart of a lifecycle. A hand-drawn Excalidraw-style image as a PNG and SVG file with roughjs, with aligned ASCII from the same layout. An ASCII entity relationship diagram (ERD) of tables or DocTypes. A state chart of a lifecycle, with the rules checked by hand and the shortest path to each bug. Use for "required diagrams", "draw the architecture", "draw a diagram", "make a diagram", "infra diagram", "rack diagram", "diagram for the gp post", "make an image of this flow", "show the erd", "data model", "schema", a change to tables, DocTypes, links or child tables, "state chart", "state machine", "state diagram", "lifecycle", "FSM", "flow of states" or status field design. Not for a sketch inside a chat answer. Use dot:how. Not for TLA+ or PlusCal models. Use dot:formal-verify. Not for an image in a social media post. Use social.
 ---
 
 # Diagram
 
-Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean. You get a PNG and an SVG.
+Pick the kind of diagram:
+
+| Kind | When | Follow |
+|---|---|---|
+| Image | An architecture, infra, rack or flow picture | This file |
+| ERD | A change to tables, DocTypes, links or child tables | [erd.md](references/erd.md) |
+| State chart | A lifecycle or a status field | [state-chart.md](references/state-chart.md) |
+
+For an ERD or a state chart, read its file and use its rules, steps and reply. The rest of this file is for an image: draw it with roughjs, inspect it and fix it until it is clean. You get a PNG and an SVG.
 
 ## Non-negotiables
 

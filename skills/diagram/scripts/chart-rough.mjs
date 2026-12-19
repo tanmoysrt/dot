@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const { diagram, C } = await import(join(here, '..', '..', 'diagram', 'scripts', 'kit.mjs'))
+const { diagram, C } = await import(join(here, 'kit.mjs'))
 
 const SCALE = 1.8
 const PAD = 40
