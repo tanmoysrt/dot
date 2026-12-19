@@ -147,12 +147,12 @@ function measure(target) {
   target.stacks.flat().forEach(measure)
   const padding = target.kind === 'site' ? 2 : 0
   const minimumGap = target.kind === 'site' ? 3 : 6
-  target.columnWidths = target.stacks.map((stack) => Math.max(...stack.map((child) => child.w)))
+  target.columnWidths = target.stacks.map((stack) => Math.max(0, ...stack.map((child) => child.w)))
   target.stacks.forEach((stack, column) => stack.forEach((child) => { if (child.kind === 'box' || child.kind === 'site') child.w = target.columnWidths[column] }))
-  target.columnHeights = target.stacks.map((stack) => stack.reduce((sum, child) => sum + child.h, 0) + stack.length - 1)
+  target.columnHeights = target.stacks.map((stack) => (stack.length ? stack.reduce((sum, child) => sum + child.h, 0) + stack.length - 1 : 0))
   target.gaps = target.stacks.slice(1).map((_, index) => Math.max(minimumGap, target.gapNeeds[index] || 0))
   const contentWidth = target.columnWidths.reduce((sum, width) => sum + width, 0) + target.gaps.reduce((sum, width) => sum + width, 0)
-  target.contentHeight = Math.max(...target.columnHeights)
+  target.contentHeight = Math.max(0, ...target.columnHeights)
   target.w = Math.max(contentWidth + 2 * padding, target.kind === 'site' ? target.title.length + 6 : 0)
   target.h = target.contentHeight + 2 * padding
 }
@@ -430,11 +430,11 @@ function drawDownLabel(each, grid) {
   throw new Error(`link ${label(each.from)} -> ${label(each.to)}: no room for the label "${each.label}"`)
 }
 
-// A curve leaves the bend column of its route, so it can cross a straight link in the same gap.
+// A curve leaves the bend column of its route, so it can cross a bent link in the same gap.
 function checkCurve(each, links) {
   if (!each.curve) return
-  const straight = links.find((other) => !other.curve && other.container === each.container && other.gap === each.gap && other.points.length === 4)
-  if (straight) throw new Error(`link ${label(each.from)} -> ${label(each.to)}: a curve shares its gap with the bent link ${label(straight.from)} -> ${label(straight.to)}. Give both links curve: true, or neither`)
+  const bent = links.find((other) => !other.curve && other.container === each.container && other.gap === each.gap && other.points.length === 4)
+  if (bent) throw new Error(`link ${label(each.from)} -> ${label(each.to)}: a curve shares its gap with the bent link ${label(bent.from)} -> ${label(bent.to)}. Give both links curve: true, or neither`)
 }
 
 const label = (target) => target.name || target.title || target.kind

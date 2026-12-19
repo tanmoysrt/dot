@@ -1,8 +1,10 @@
 """Write the HyperFrames project in video/: the captured frames as one screen video in a light browser window,
 with a camera, a pointer, key badges and captions. Edit the settings below, then run: python3 build.py
 """
+import html
 import json
 import pathlib
+import re
 import subprocess
 
 URL_LABEL = "example.com/app/todo"   # the text in the window's address bar
@@ -38,10 +40,16 @@ def main():
     write_screen(frames)
     duration = round(events["end"] / 1000 + OUTRO, 2)
     page = pathlib.Path("template.html.in").read_text()
-    for key, value in {"__URL__": URL_LABEL, "__SCREEN_HEIGHT__": str(round(VIEWPORT[1] * K)), "__DURATION__": str(duration),
-                       "__TIMELINE__": "\n      ".join(timeline(events, duration, points, clicks)), "__CAPTIONS__": captions_html(),
-                       "__KEYS__": keys_html(), "__RIPPLES__": ripples_html(points, clicks)}.items():
-        page = page.replace(key, value)
+    replacements = {
+        "__URL__": html.escape(URL_LABEL),
+        "__SCREEN_HEIGHT__": str(round(VIEWPORT[1] * K)),
+        "__DURATION__": str(duration),
+        "__TIMELINE__": "\n      ".join(timeline(events, duration, points, clicks)),
+        "__CAPTIONS__": captions_html(),
+        "__KEYS__": keys_html(),
+        "__RIPPLES__": ripples_html(points, clicks),
+    }
+    page = re.sub("|".join(map(re.escape, replacements)), lambda match: replacements[match.group(0)], page)
     (PROJECT / "index.html").write_text(page)
     for name, _, _, (_, _, zoom) in SHOTS:
         if zoom > FULL_WIDTH_ZOOM:
@@ -66,11 +74,14 @@ def write_screen(frames):
     """One H.264 video from the frames, each held for its time, with the last frame held through the outro."""
     (PROJECT / "assets").mkdir(parents=True, exist_ok=True)
     kept = frames[SKIP:]
+    if not kept:
+        raise SystemExit(f"SKIP={SKIP} drops all {len(frames)} frames")
+    concat_path = lambda name: str(pathlib.Path("frames", name).resolve()).replace("'", "'\\''")
     lines = []
     for index, (name, hold) in enumerate(kept):
         seconds = hold / 1000 + (HOLD_FIRST if index == 0 else 0)
-        lines += [f"file '{pathlib.Path('frames', name).resolve()}'", f"duration {seconds}"]
-    lines.append(f"file '{pathlib.Path('frames', kept[-1][0]).resolve()}'")
+        lines += [f"file '{concat_path(name)}'", f"duration {seconds}"]
+    lines.append(f"file '{concat_path(kept[-1][0])}'")
     pathlib.Path("frames.txt").write_text("\n".join(lines) + "\n")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "frames.txt",
                     "-vf", f"fps=30,tpad=stop_mode=clone:stop_duration={OUTRO + 1},format=yuv420p",
@@ -78,11 +89,11 @@ def write_screen(frames):
 
 
 def timeline(events, duration, points, clicks):
-    at = lambda name, offset: round(events[name] / 1000 + offset, 3) if name else duration
+    at = lambda name, offset: round(max(0, events[name] / 1000 + offset), 3) if name else duration
     lines = ['tl.fromTo("#window", { y: 24, scale: 0.985 }, { y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, 0);',
              f'tl.set("#camera", {json.dumps(camera(VIEWPORT[0] / 2, VIEWPORT[1] / 2, 1.0))}, 0);']
     for name, offset, length, (x, y, zoom) in SHOTS:
-        start = min(at(name, offset), duration - length)
+        start = max(0, min(at(name, offset), round(duration - length, 3)))
         lines.append(f'tl.to("#camera", {{ ...{json.dumps(camera(x, y, zoom))}, duration: {length}, ease: "power2.inOut" }}, {start});')
     for number, (show, show_offset, hide, hide_offset, _) in enumerate(CAPTIONS):
         lines.append(f'tl.fromTo("#caption{number}", {{ y: 18, opacity: 0 }}, {{ y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }}, {at(show, show_offset)});')
@@ -96,7 +107,7 @@ def timeline(events, duration, points, clicks):
 
 def pointer(at, duration, points, clicks):
     """The pointer glides to each step with a point, and pulses with a ripple on each click."""
-    lines, first = [], True
+    lines, first, ripple_index = [], True, 0
     for name, point in points.items():
         x, y = canvas(*point)
         if first:
@@ -106,10 +117,11 @@ def pointer(at, duration, points, clicks):
             lines.append(f'tl.to("#pointer", {{ x: {round(x)}, y: {round(y)}, duration: 0.5, ease: "power2.inOut" }}, {at(name, -0.55)});')
         if name in clicks:
             lines.append(f'tl.to("#pointer", {{ scale: 0.82, duration: 0.08, yoyo: true, repeat: 1 }}, {at(name, -0.04)});')
-            lines.append(f'tl.set("#ripple-{name}", {{ x: {round(x)}, y: {round(y)}, scale: 0.2, opacity: 0.5 }}, {at(name, -0.04)});')
-            lines.append(f'tl.to("#ripple-{name}", {{ scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out" }}, {at(name, -0.04)});')
+            lines.append(f'tl.set("#ripple{ripple_index}", {{ x: {round(x)}, y: {round(y)}, scale: 0.2, opacity: 0.5 }}, {at(name, -0.04)});')
+            lines.append(f'tl.to("#ripple{ripple_index}", {{ scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out" }}, {at(name, -0.04)});')
+            ripple_index += 1
     if points:
-        lines.append(f'tl.to("#pointer", {{ opacity: 0, duration: 0.3 }}, {round(duration - 1.2, 3)});')
+        lines.append(f'tl.to("#pointer", {{ opacity: 0, duration: 0.3 }}, {round(max(0, duration - 1.2), 3)});')
     return lines
 
 
@@ -124,15 +136,16 @@ def camera(x, y, zoom):
 
 
 def captions_html():
-    return "".join(f'<div class="caption" id="caption{number}">{text}</div>' for number, (*_, text) in enumerate(CAPTIONS))
+    return "".join(f'<div class="caption" id="caption{number}">{html.escape(text)}</div>' for number, (*_, text) in enumerate(CAPTIONS))
 
 
 def keys_html():
-    return "".join(f'<div class="key" id="key{number}">{"".join(f"<b>{key}</b>" for key in keys)}</div>' for number, (_, *keys) in enumerate(KEYS))
+    return "".join(f'<div class="key" id="key{number}">{"".join(f"<b>{html.escape(key)}</b>" for key in keys)}</div>' for number, (_, *keys) in enumerate(KEYS))
 
 
 def ripples_html(points, clicks):
-    return "".join(f'<div class="ripple" id="ripple-{name}"></div>' for name in points if name in clicks)
+    clicked = [name for name in points if name in clicks]
+    return "".join(f'<div class="ripple" id="ripple{number}"></div>' for number in range(len(clicked)))
 
 
 if __name__ == "__main__":

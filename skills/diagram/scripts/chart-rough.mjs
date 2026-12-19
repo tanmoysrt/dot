@@ -1,11 +1,7 @@
 // Draws a state chart by hand, in the diagram skill's style.
-// Usage: dotkit chart chart.mmd --json | node rough.mjs out/chart
+// Usage: dotkit chart chart.mmd --json | node chart-rough.mjs out/chart
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const here = dirname(fileURLToPath(import.meta.url))
-const { diagram, C } = await import(join(here, 'kit.mjs'))
+import { diagram, C } from './kit.mjs'
 
 const SCALE = 1.8
 const PAD = 40

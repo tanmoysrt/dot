@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Renders a Mermaid file to an SVG with the colors of sites.tanmoysarkar.me.
-// Usage: node render.mjs chart.mmd [out.svg]
+// Usage: node chart-render.mjs chart.mmd [out.svg]
 // The colors are a copy of the diagram part of kit/page.css. Keep them in step.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -37,11 +37,12 @@ svg.pele { --pele-bg:var(--soft); --pele-fg:var(--text); --pele-muted:var(--mute
 const PELE = '1.13.0'
 const CACHE = join(homedir(), '.cache', 'dot-state-chart')
 
-const [input, output = input.replace(/\.\w+$/, '') + '.svg'] = process.argv.slice(2)
+const [input, outArg] = process.argv.slice(2)
 if (!input) {
-  console.error('Usage: node render.mjs chart.mmd [out.svg]')
+  console.error('Usage: node chart-render.mjs chart.mmd [out.svg]')
   process.exit(2)
 }
+const output = outArg || input.replace(/\.\w+$/, '') + '.svg'
 const { render } = await loadPele()
 const result = render(readFileSync(input, 'utf8').trim(), { idPrefix: 'c-', fontSize: 14, fontFamily: 'system-ui, sans-serif', limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 })
 writeFileSync(output, result.svg.replace(/(<svg[^>]*>)/, `$1<style>${STYLE}</style>`))

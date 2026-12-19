@@ -45,6 +45,8 @@ class Recorder:
         point = None
         if locator is not None:
             box = locator.bounding_box()
+            if box is None:
+                raise RuntimeError(f"step {name!r}: element is not visible")
             point = [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2]
         self.events[name] = {"ms": sum(hold for _, hold in self.frames), "point": point, "click": click}
         return point
