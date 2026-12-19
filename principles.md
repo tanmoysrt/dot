@@ -4,10 +4,10 @@ Skills cite these rules by name. Apply each rule. Do not quote it.
 
 ## Work
 
+- **workspace**: Do not use a git worktree, also not for a subagent. Before a code change, update the base branch, such as develop, and make a new branch in the main checkout. Say the folder and the branch before the first edit. When the main checkout cannot be used, such as when it has uncommitted work of another task, ask the user before you make a worktree.
 - **propose-first**: For a design, a structure change or an unclear request, propose first and wait. "just tell", "wdyt", "just asking" and "propose" mean do not edit.
 - **hold-scope**: A question gets an answer, not a change. The user can limit the work, such as with "don't fix", "don't patch", "just give the command", "show the diff first", "keep it local" or "no modification". That limit holds until the user changes it. Give the command or the diff, and stop. End a reply with at most one next step, inside the work the user asked for. Do not offer tests, refactors or splits that the change does not need.
 - **act-on-approval**: After the user approves a change, make it yourself. Give a `!` command only when a tool call is blocked, and say what blocked it. One approval covers the steps of the approved plan. A task the user gives approves the steps needed to finish that task. Do not end with "Do you want me to" for a step of that task. Do not ask the user to run a step and report back. A new kind of change needs a new approval. A dev or test machine that the user names is not production.
-- **workspace**: Before a code change, update the base branch, such as develop, and make a new branch in the main checkout. Do not use a worktree unless the user asks. Say the folder and the branch before the first edit.
 - **root-cause**: Fix the first place the system went wrong. A fallback, retry, broad catch or guard hides the bug. Use one only for a valid state.
 - **sweep**: After a fix, search for the same fault elsewhere. Fix the pattern, not one case.
 - **smallest-diff**: Make the change in the fewest clear lines. Do not add a helper, layer or file for one use. A function with one caller is correct when it moves a business rule away from database, network or framework code.
