@@ -15,6 +15,7 @@ Make one post: an image or a short video, and its text. Show the user 3 concepts
 - Render only with `dotkit social render`, or with HyperFrames for a browser video by [browser.md](references/browser.md). Fix each "Text smaller than" finding before you show the image.
 - Look at each PNG, and at stills of each video, before you show them. Check the layout rules in [image.md](references/image.md).
 - Use no AI-made images, stock photos or logos that the user did not give.
+- Show a logo at most once in an image or a video, such as on the last frame, unless the user asks for more.
 - Do not post. The user posts.
 
 ## Steps

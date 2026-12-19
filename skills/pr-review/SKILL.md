@@ -17,6 +17,7 @@ Review a pull request the way the team does. Report the findings and draft the c
 - Set the risk level from what the pull request touches, not from its size. Use the levels in [review](../review/SKILL.md). For low, skip Codex. For high, use blast-radius on each risky part.
 - When the threads show 3 or more review rounds on the same problem, say that the approach needs a rethink, not one more fix.
 - Do not repeat what a bot or person already said in the threads.
+- Report "needs a rebase" only when `gh pr view <pr> --json mergeStateStatus` gives `BEHIND` or `DIRTY`, or when the base branch changed the same files since the merge base. A branch that is only many commits behind is not a finding.
 - Write each comment by [comments.md](references/comments.md).
 
 ## Steps
