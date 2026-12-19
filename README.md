@@ -1,6 +1,6 @@
 # dot
 
-dot is a pack of 33 skills for Claude Code, Codex, pi and Antigravity. Skills give the agent steps for tasks such as code review, bug checks and design.
+dot is a pack of 32 skills for Claude Code, Codex, pi and Antigravity. Skills give the agent steps for tasks such as code review, bug checks and design.
 
 Use dot to get evidence before a fix. Get a proposal before a design change. Run checks before you ship. The shared [principles](principles.md) set these rules.
 
@@ -67,9 +67,8 @@ The agent checks possible causes and logs each test. Its reply gives the cause, 
 
 | Task | Skill | Use it to |
 |---|---|---|
-| Understand code | `how` | Explain how code works now, step by step, with an ASCII diagram |
+| Understand code | `how` | Explain how code works now, step by step, with an ASCII diagram, also for a beginner |
 | | `why` | Explain why code has its design, from commits and pull requests |
-| | `explain` | Teach a part of the codebase to a novice |
 | Find a cause or plan a change | `figure-out` | Find a bug's cause, plan a feature, split a large goal or improve a slow path |
 | Design data, forms or screens | `erd` | Draw an ASCII ERD of tables or DocTypes |
 | | `doctype-design` | Design or review a lean Frappe DocType form |
