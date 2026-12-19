@@ -9,6 +9,9 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib"))
 
+from unittest import mock
+
+from dotkit import social
 from dotkit.social import Renderer, add_music, count_posts, media_seconds, write_gallery, x_length
 
 try:
@@ -16,6 +19,23 @@ try:
     HAS_PLAYWRIGHT = True
 except ImportError:
     HAS_PLAYWRIGHT = False
+
+
+class ReaderReviewTest(unittest.TestCase):
+    def test_codex_luna_reviews_when_agy_is_missing(self):
+        with mock.patch.object(social.shutil, "which", return_value=None), \
+                mock.patch.object(social, "ask_codex", return_value=0) as ask_codex, \
+                contextlib.redirect_stdout(io.StringIO()):
+            social.review_as_reader(["brief.md", "posts.md"])
+        self.assertEqual(ask_codex.call_args.args[:2], ("gpt-6-luna", "medium"))
+
+    def test_prompt_carries_the_taste_notes(self):
+        with tempfile.TemporaryDirectory() as config:
+            notes = pathlib.Path(config, "dot", "social")
+            notes.mkdir(parents=True)
+            (notes / "taste.md").write_text("one chart, no eyebrow")
+            with mock.patch.dict(social.os.environ, {"XDG_CONFIG_HOME": config}):
+                self.assertIn("Taste notes:\none chart, no eyebrow", social.personal_notes())
 
 
 class CountTest(unittest.TestCase):

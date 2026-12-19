@@ -152,7 +152,7 @@ Make sure `~/.local/bin` is on `PATH`. Run `dotkit --help` or `dotkit <command> 
 - State chart layout: Graphviz (`dot`).
 - TLA+ checks: Java and `tla2tools.jar`. Set `TLA2TOOLS_JAR` to the jar path.
 - Diagram and state chart images: Node and npm. The render scripts download packages on first use.
-- Social post images and videos: Playwright for Python with Chromium, and `ffmpeg`. Post text needs Codex.
+- Social post images and videos: Playwright for Python with Chromium, and `ffmpeg`. Post text needs Codex. The reader review uses Antigravity when `agy` is installed.
 - File display: kitty. A second review needs Codex. dotkit skips the second review when Codex cannot run.
 
 ## Updates

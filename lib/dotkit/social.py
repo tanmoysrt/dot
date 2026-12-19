@@ -1,13 +1,16 @@
-"""Make social post images, videos and text: render HTML at post sizes, draft with Codex Luna, check facts with Codex Sol."""
+"""Make social post images, videos and text: render HTML at post sizes, draft with Codex Luna, check facts with Codex Sol and
+review as a reader with Antigravity (agy)."""
+import datetime
 import html
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import unicodedata
 import webbrowser
 
-from dotkit.review import UNAVAILABLE, CodexReview, codex_problem
+from dotkit.review import TIMEOUT, UNAVAILABLE, CodexReview, codex_problem
 
 # Page size in CSS pixels and the device scale. X shows 16:9 best. LinkedIn shows 4:5 best on phones.
 SIZES = {"x": (1200, 675, 4 / 3), "linkedin": (1080, 1350, 1), "square": (1080, 1080, 1)}
@@ -54,13 +57,24 @@ WRITE_RUBRIC = """Write social media posts from the brief below. Output only the
 Use only the facts in the brief. Invent no number, date, price, customer, region or feature.
 Line 1 is the hook: the problem, the number or the change. Then what changed, then why it matters, in short lines with a blank line between ideas.
 Put the link and the handles at the end. Use no hashtags, emoji, hype words, exclamation marks or em dashes.
-Give 3 different angles for X, each at most 280 characters with a URL counted as 23. Then one LinkedIn post with a first line under 140 characters.
-Match the voice samples when the brief has them."""
+Give 3 different angles for X, each at most 280 characters with a URL counted as 23, unless the brief asks for a longer post.
+Write a LinkedIn post only when the brief names LinkedIn. Then give it a first line under 140 characters.
+Match the voice samples and follow the taste notes when the brief has them."""
 CHECK_RUBRIC = """Check these social post files for factual errors. The brief lists the only facts that a post may state.
 Read each post, each text in the HTML pages, and any code or config they show.
 For each problem give: file, the wrong text, why it is wrong, the fix. Check that code and config are valid for the tool and version they name,
 that each number has its unit, and that each diagram arrow and label is true. If there are no problems, say "No findings."
 Do not edit files."""
+READER_RUBRIC = """Review these social post files as a developer on X who does not know the author, the team or the product.
+The brief is the first file. Judge each post, and each image or video page, on three points:
+1. Engaging: line 1 makes a reader stop scrolling. It gives a number, a before and after, a surprise or a real problem.
+2. Easy to understand: the reader gets the post and the image in one read. Flag jargon with no explanation, a number with
+   no unit, a long sentence, and an image with more than one idea or more than about 12 words.
+3. Correct: each claim and each number is in the brief.
+In each page, also flag text cut at the frame edge, overlapping text, a logo shown more than once and small text above a title.
+Follow the taste notes when they are given. For each problem give: file, the text, the problem, the fix.
+Then rank the posts from best to worst, with one line each on why. If there are no problems, say "No findings." Do not edit files."""
+AGY_MODEL = "gemini-4-neon-medium"
 
 
 def add_social(commands):
@@ -77,9 +91,10 @@ def add_social(commands):
     write = actions.add_parser("write", help="Draft post text from a brief with Codex Luna on high effort.")
     write.add_argument("brief", help="A Markdown file with the facts, the link, the handles and the image.")
     write.set_defaults(run=lambda args: write_posts(args.brief))
-    check = actions.add_parser("check", help="Check the posts and the pages against the brief with Codex Sol on medium effort.")
+    check = actions.add_parser(
+        "check", help="Check the facts with Codex Sol, then review as a reader with agy, or with Codex Luna when agy is missing.")
     check.add_argument("files", nargs="+", help="The brief first, then the posts and the HTML pages.")
-    check.set_defaults(run=lambda args: check_facts(args.files))
+    check.set_defaults(run=lambda args: check_post(args.files))
     gallery = actions.add_parser("gallery", help="Write index.html in a folder: the posts, then one entry for each concept to pick from.")
     gallery.add_argument("folder", help="The folder with the rendered .png and .mp4 files, and posts.md.")
     gallery.add_argument("--open", action="store_true", help="Open the page in the browser.")
@@ -149,16 +164,28 @@ class Renderer:
 
 
 def write_posts(brief_path):
-    brief = pathlib.Path(brief_path).read_text()
-    voice = voice_path()
-    if voice.exists():
-        brief += f"\n\nVoice samples:\n{voice.read_text()}"
+    brief = pathlib.Path(brief_path).read_text() + personal_notes()
     return ask_codex("gpt-6-luna", "high", f"{WRITE_RUBRIC}\n\nBrief:\n{brief}")
 
 
+def check_post(files):
+    """Run both reviews, so a fact problem does not hide a reader problem. Fail when either fails."""
+    facts = check_facts(files)
+    reader = review_as_reader(files)
+    return facts or reader
+
+
 def check_facts(files):
-    listed = "\n".join(f"- {name}" for name in files)
-    return ask_codex("gpt-6.1-sol", "medium", f"{CHECK_RUBRIC}\n\nThe brief is the first file. Files:\n{listed}")
+    return ask_codex("gpt-6.1-sol", "medium", f"{CHECK_RUBRIC}\n\nThe brief is the first file. Files:\n{listed(files)}")
+
+
+def review_as_reader(files):
+    """A second model reads the post as a stranger would. agy gives a view from outside the Codex models that wrote it."""
+    prompt = f"{READER_RUBRIC}{personal_notes()}\n\nThe brief is the first file. Files:\n{listed(files)}"
+    if not shutil.which("agy"):
+        print("agy is not installed, so Codex Luna does the reader review.")
+        return ask_codex("gpt-6-luna", "medium", prompt)
+    return ask_agy(prompt)
 
 
 def count_posts(text):
@@ -277,6 +304,38 @@ def ask_codex(model, effort, prompt):
     return CodexReview(model, effort, ".tmp/social").ask(prompt)
 
 
-def voice_path():
+def ask_agy(prompt):
+    """Run agy once in its sandbox, so it can read the files but not change them. Save the answer in .tmp/social."""
+    print(f"Reader review with agy ({AGY_MODEL}):")
+    command = ["agy", "-p", prompt, "--model", AGY_MODEL, "--sandbox", "--print-timeout", f"{TIMEOUT}s"]
+    try:
+        finished = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT + 60)
+    except subprocess.TimeoutExpired:
+        print(f"agy did not finish in {TIMEOUT // 60} minutes.")
+        return 1
+    streams = (finished.stdout, finished.stderr) if finished.returncode == 0 else (finished.stderr, finished.stdout)
+    answer = "\n".join(stream.strip() for stream in streams if stream.strip())
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    os.makedirs(".tmp/social", exist_ok=True)
+    pathlib.Path(".tmp/social", f"{stamp}-{os.getpid()}-reader-{AGY_MODEL}.md").write_text(answer + "\n")
+    print(answer)
+    return finished.returncode
+
+
+def personal_notes():
+    """The user's voice samples and taste notes, from outside the repo, as text to add to a prompt."""
+    notes = ""
+    for title, name in (("Voice samples", "voice.md"), ("Taste notes", "taste.md")):
+        path = config_path(name)
+        if path.exists():
+            notes += f"\n\n{title}:\n{path.read_text()}"
+    return notes
+
+
+def listed(files):
+    return "\n".join(f"- {name}" for name in files)
+
+
+def config_path(name):
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return pathlib.Path(config, "dot", "social", "voice.md")
+    return pathlib.Path(config, "dot", "social", name)
