@@ -24,7 +24,7 @@ Write the content in MDX with a few components. The kit builds one self-containe
 2. Start from the outline of the kind in [references/outlines.md](references/outlines.md). Use `##` headings, at most 10. Put the answer in the lead. Set `status` for a plan.
 3. Write `page.mdx`. Put local images next to it.
 4. Run `dotkit artifact check page.mdx`. Fix each error and warning. A finding gives its line, such as `page.mdx:14:`.
-5. Run `dotkit artifact build page.mdx -o index.html`. Add `--crumb "label=url"` for a top bar.
+5. Run `dotkit artifact build page.mdx -o index.html`.
 6. Open the page in a browser at 390 px and 1280 px wide, in light and dark. Fix what looks wrong, then build again.
 7. Give the user the path of the page and of `page.mdx`. To publish, follow the user's own publishing skill or rules.
 

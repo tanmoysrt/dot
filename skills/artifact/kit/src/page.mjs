@@ -15,8 +15,9 @@ const THEME = "try{const t=localStorage.getItem('theme');if(t)document.documentE
 const ICON = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
 const SUN = `<svg class="sun" ${ICON}><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`
 const MOON = `<svg class="moon" ${ICON}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>`
+const THEME_BUTTON = `<button class="theme" type="button" aria-label="Switch light and dark mode">${SUN}${MOON}</button>`
 
-export function page({ body, frontmatter, crumbs = [], code = { script: '', css: '' } }) {
+export function page({ body, frontmatter, code = { script: '', css: '' } }) {
   const { title = 'Untitled', lead = '' } = frontmatter
   const sections = headings(body)
   const article = sourcesLast(body)
@@ -27,16 +28,16 @@ export function page({ body, frontmatter, crumbs = [], code = { script: '', css:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(plain(lead))}">
-${preview(frontmatter, crumbs)}
+${preview(frontmatter)}
 <script>${THEME}</script>
 <style>
 ${code.css}${CSS}</style>
 </head>
 <body${code.script ? ' data-syntax-theme="github"' : ''}>
-${topBar(crumbs)}<div class="layout">
+<div class="layout">
 <article>
 <header class="head">
-<h1>${escape(title)}</h1>
+<div class="title"><h1>${escape(title)}</h1>${THEME_BUTTON}</div>
 ${lead ? `<p class="lead">${escape(lead)}</p>` : ''}
 <p class="meta">${meta(frontmatter, body)}</p>
 </header>
@@ -83,22 +84,16 @@ function statusTag(status, replacedBy) {
   return status === 'replaced' && replacedBy ? `${tag} by <a href="${escape(replacedBy)}">${escape(replacedBy)}</a>` : tag
 }
 
-// The card that chat apps and social sites show for a link: the title, the lead and the site name.
-function preview({ title = 'Untitled', lead = '' }, crumbs) {
-  const site = crumbs[0]?.label
+// The card that chat apps and social sites show for a link: the title and the lead.
+function preview({ title = 'Untitled', lead = '' }) {
   return [
     `<meta property="og:type" content="article">`,
     `<meta property="og:title" content="${escape(title)}">`,
     `<meta property="og:description" content="${escape(plain(lead))}">`,
-    site && `<meta property="og:site_name" content="${escape(site)}">`,
     `<meta name="twitter:card" content="summary">`,
-  ].filter(Boolean).join('\n')
+  ].join('\n')
 }
 
-function topBar(crumbs) {
-  const links = crumbs.map(({ label, href }) => `<a href="${escape(href)}">${escape(label)}</a>`).join('<span>/</span>')
-  return `<nav class="top">${links}<button class="theme" type="button" aria-label="Switch light and dark mode">${SUN}${MOON}</button></nav>\n`
-}
 
 function formatDate(value) {
   const date = value instanceof Date ? value : new Date(`${value}T00:00:00Z`)

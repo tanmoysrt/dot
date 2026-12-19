@@ -123,10 +123,9 @@ test('a finding gives its source line, and CSS inside a code example is not a fi
 test('the status shows first in the meta line with its tone, an unknown status is an error, and the page has link preview tags', async () => {
   const head = '---\ntitle: Test page\nlead: A short lead.\nstatus: done\n---\n\n'
   const result = await compile(head)
-  const html = page({ ...result, crumbs: [{ label: 'sites.example', href: '/' }] })
+  const html = page(result)
   assert.match(html, /<p class="meta"><span class="tag ok">Done<\/span> · /)
   assert.match(html, /<meta property="og:title" content="Test page">/)
-  assert.match(html, /<meta property="og:site_name" content="sites.example">/)
   const wrong = head.replace('done', 'shipped')
   assert.match(check(wrong, await compile(wrong)).errors.join('\n'), /status "shipped" is not known/)
 })

@@ -44,10 +44,9 @@ a:hover { text-decoration-thickness: 2px; }
 ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
 /* Frame: one centered column; the top bar lines up with the text */
-.top { max-width: 680px; margin: 0 auto; padding: 20px 24px 0; box-sizing: content-box; display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; color: var(--faint); }
-.top a { color: var(--muted); text-decoration: none; }
-.top a:hover { color: var(--text); }
-.theme { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.head .title { display: flex; align-items: flex-start; gap: 16px; }
+.head .title h1 { flex: 1; min-width: 0; }
+.theme { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: 2px -8px 0 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .theme:hover { color: var(--text); background: var(--soft); }
 .theme svg { width: 18px; height: 18px; }
 .theme .sun, :root.dark .theme .moon { display: none; }
@@ -368,8 +367,7 @@ sup a[data-footnote-ref] { text-decoration: none; font-size: 12px; padding: 0 2p
 
 /* Narrow screens */
 @media (max-width: 600px) {
-  .top, .layout { padding-left: 16px; padding-right: 16px; }
-  .top { padding-top: 16px; }
+  .layout { padding-left: 16px; padding-right: 16px; }
   .head { margin: 24px 0 24px; }
   .toc { right: 16px; bottom: 16px; }
   h1 { font-size: 28px; line-height: 32px; }
@@ -410,7 +408,7 @@ sup a[data-footnote-ref] { text-decoration: none; font-size: 12px; padding: 0 2p
 }
 @media print {
   :root, :root.dark { color-scheme: light; }
-  .top, .toc, .anchor, .copy, .tools, .chart-tip, details.data { display: none; }
+  .theme, .toc, .anchor, .copy, .tools, .chart-tip, details.data { display: none; }
   figure img { filter: none !important; }
   .layout { display: block; padding: 0; }
   .diagram, pre, .note, .card { break-inside: avoid; }

@@ -12,7 +12,6 @@ def add_artifact(commands):
     build = actions.add_parser("build", help="Build one self-contained HTML page from an MDX file.")
     build.add_argument("source", help="The MDX file.")
     build.add_argument("-o", "--out", help="The HTML file to write. Default: the source name with .html.")
-    build.add_argument("--crumb", action="append", default=[], help="A top bar link as 'label=url'. Give it once for each link.")
     build.set_defaults(run=build_page)
     check = actions.add_parser("check", help="Check an MDX file against the kit rules.")
     check.add_argument("source")
@@ -23,8 +22,6 @@ def build_page(args):
     command = ["build", args.source]
     if args.out:
         command += ["-o", args.out]
-    for crumb in args.crumb:
-        command += ["--crumb", crumb]
     return run_kit(command)
 
 

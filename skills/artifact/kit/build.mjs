@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds one self-contained HTML page from MDX with the artifact components.
-//   node build.mjs build page.mdx [-o index.html] [--crumb "Plans=/plans/"]...
+//   node build.mjs build page.mdx [-o index.html]
 //   node build.mjs check page.mdx
 // Local images go into the page as data URLs, so the page is one file.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -21,10 +21,10 @@ main().catch((error) => {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { out: { type: 'string', short: 'o' }, crumb: { type: 'string', multiple: true } },
+    options: { out: { type: 'string', short: 'o' } },
   })
   const [action, file] = positionals
-  if (!['build', 'check'].includes(action) || !file) throw new Error('usage: build.mjs build|check <page.mdx> [-o out.html] [--crumb label=url]')
+  if (!['build', 'check'].includes(action) || !file) throw new Error('usage: build.mjs build|check <page.mdx> [-o out.html]')
   if (!/\.mdx?$/i.test(file)) throw new Error(`${file}: the source must be an .mdx or .md file`)
 
   const source = readFileSync(file, 'utf8')
@@ -40,8 +40,7 @@ async function main() {
   }
   if (errors.length) process.exit(1)
 
-  const crumbs = (values.crumb || []).map((crumb) => ({ label: crumb.split('=')[0], href: crumb.slice(crumb.indexOf('=') + 1) }))
-  let html = page({ ...result, crumbs, code: await highlighter(result.used.languages) })
+  let html = page({ ...result, code: await highlighter(result.used.languages) })
   html = inlineImages(html, dirname(resolve(file)))
   const out = values.out || file.replace(/\.mdx?$/i, '.html')
   if (resolve(out) === resolve(file)) throw new Error(`${out}: the output would overwrite the source`)
