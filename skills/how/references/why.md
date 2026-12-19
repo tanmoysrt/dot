@@ -1,16 +1,11 @@
----
-name: why
-description: Explain why code has its current design from commits, blame and pull request discussion. Use for "why did we do this", "why is this here", "trace the commit", "who added this" or a regression hunt. Not for how code runs now. Use dot:how.
----
+# Why answer
 
-# Why
+Use this shape when the user asks why code has its current design, such as "why did we do this", "why is this here", "trace the commit", "who added this" or a regression hunt. Explain the history of the code. Give its reason and evidence.
 
-Explain code's history. Give its reason and evidence.
-
-## Non-negotiables
+## Rules
 
 - Answer from the record, not the code.
-- Follow [principles.md](../../principles.md): **verify**, **hold-scope**, **short**.
+- Follow **verify**, **hold-scope** and **short** in [principles.md](../../../principles.md).
 
 ## Steps
 

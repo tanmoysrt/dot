@@ -13,7 +13,7 @@ Test possible causes in order. Give the user a confirmed or probable cause and p
 ## Steps
 
 1. Write the symptom, where it occurs and since when. Log it.
-2. Follow the symptom's code path (see [how](../../how/SKILL.md)). Collect facts: logs, errors, metrics and config. For "since when", check recent changes with `git log` and [why](../../why/SKILL.md).
+2. Follow the symptom's code path (see [how](../../how/SKILL.md)). Collect facts: logs, errors, metrics and config. For "since when", check recent changes with `git log` and [why](../../how/references/why.md).
 3. List 3 to 5 possible causes. Rank them by likelihood, then by test cost. Log each one.
 4. For each cause, state what result confirms it and what result rejects it. Run the test and log its result.
 5. Stop when a reproduction or direct evidence confirms one cause.
