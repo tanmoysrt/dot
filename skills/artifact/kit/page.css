@@ -146,6 +146,7 @@ figure.code pre, [data-syntax-theme] figure.code pre:has(code) { margin: 0; padd
 /* Stats: one surface strip, cells split by 1 px lines (the grid gap shows the line color) */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; margin: 0 0 24px; padding: 0; background: var(--line); border-radius: var(--radius); overflow: hidden; }
 .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; padding: 16px 20px; background: var(--soft); }
+.stats :is(dt, dd) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stats dt { font-size: 14px; line-height: 20px; color: var(--muted); }
 .stats dd { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 

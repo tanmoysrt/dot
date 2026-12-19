@@ -22,7 +22,7 @@ function Stats({ children }) {
 }
 
 function Stat({ value, label }) {
-  return html`<div><dt>${label}</dt><dd>${value}</dd></div>`
+  return html`<div title=${`${value} ${label}`}><dt>${label}</dt><dd>${value}</dd></div>`
 }
 
 function Note({ tone = 'info', title, children }) {
