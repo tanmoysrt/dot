@@ -54,7 +54,10 @@ class LayoutLint:
         return found
 
     def description_weight(self):
-        visible = [field for field in self.layout.fields if not field.hidden and field.label]
+        visible = [
+            field for field in self.layout.fields
+            if not field.hidden and field.label and field.type not in ("Tab Break", "Section Break", "Column Break")
+        ]
         described = [field for field in visible if field.description]
         if len(visible) >= 6 and len(described) * 2 > len(visible):
             return [f"{len(described)} of {len(visible)} fields have a description, keep them for unclear labels only"]

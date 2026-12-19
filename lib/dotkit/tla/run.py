@@ -16,7 +16,7 @@ class TlaModel:
     def __init__(self, path, config=None):
         self.path = os.path.abspath(path)
         self.module = os.path.splitext(os.path.basename(path))[0]
-        self.config = os.path.abspath(config or self.path[:-4] + ".cfg")
+        self.config = os.path.abspath(config or os.path.splitext(self.path)[0] + ".cfg")
         self.output = os.path.abspath(os.path.join(".tmp", "tla", self.module))
 
     def check(self, workers):
@@ -47,8 +47,13 @@ class TlaModel:
     def prepare_config(self):
         """Copy the config and name the spec when the config does not, which PlusCal configs often miss."""
         target = os.path.join(self.output, f"{self.module}.cfg")
-        text = open(self.config).read() if os.path.exists(self.config) else ""
-        spec = open(self.path).read()
+        if os.path.exists(self.config):
+            with open(self.config) as file:
+                text = file.read()
+        else:
+            text = ""
+        with open(self.path) as file:
+            spec = file.read()
         if not re.search(r"^\s*(INIT|SPECIFICATION)\b", text, re.M) and re.search(r"^Spec\s*==", spec, re.M):
             text += "\nSPECIFICATION Spec\n"
         with open(target, "w") as file:
@@ -81,7 +86,8 @@ def parse_output(text):
             result["generated"], result["distinct"] = int(match.group(1)), int(match.group(2))
     result["trace"] = parse_trace(text)
     if result["status"] == "error":
-        result["log"] = "\n".join(line for line in text.splitlines() if "Error" in line or "error" in line)[-3000:]
+        error_lines = [line for line in text.splitlines() if "Error" in line or "error" in line]
+        result["log"] = ("\n".join(error_lines) if error_lines else text)[-3000:]
     return result
 
 

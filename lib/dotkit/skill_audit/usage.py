@@ -99,7 +99,11 @@ class UsageScan:
     def count_event(self, turn, tool, kind, text, path, when, repeated):
         """A repeated event only rebuilds the open skills of the turn. Its open and its reads were counted in the session it came from."""
         for skill in self.opened(tool, kind, text):
-            if not any(skill.names[:1] == open_skill.names[:1] for open_skill in turn.values()):
+            already_open = any(
+                (skill.names[:1] and skill.names[:1] == open_skill.names[:1]) or skill.id == open_skill.id
+                for open_skill in turn.values()
+            )
+            if not already_open:
                 if not repeated:
                     self.count_open(skill, tool, path, when)
                 turn[skill.id] = skill
@@ -132,7 +136,7 @@ class UsageScan:
         if tool == "codex":
             return CODEX_MENTION.findall(text)
         expanded = PI_EXPANDED.findall(text)
-        return expanded or PI_MENTION.findall(PI_EXPANDED.sub(" ", text))
+        return expanded + PI_MENTION.findall(PI_EXPANDED.sub(" ", text))
 
     def own(self, names, tool):
         """A name only starts a skill that the same tool installed. A project skill counts only in a session inside its project.

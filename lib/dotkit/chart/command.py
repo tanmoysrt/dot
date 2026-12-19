@@ -7,7 +7,11 @@ from dotkit.chart.model import StateChart
 
 
 def draw_chart(path, direction, as_json=False):
-    text = sys.stdin.read() if path == "-" else open(path).read()
+    if path == "-":
+        text = sys.stdin.read()
+    else:
+        with open(path) as file:
+            text = file.read()
     chart = StateChart.from_mermaid(text)
     if not chart.transitions:
         print("No transitions found. Write lines such as `pending --> done: it ends`.")

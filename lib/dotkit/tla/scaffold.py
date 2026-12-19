@@ -1,9 +1,11 @@
+import json
 import os
 import re
 
 from dotkit.tla.graph import StateGraph
 
 ACTION = re.compile(r"^(\w+)(?:\((.*)\))?$")
+DIRECTIVE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 GENERATED = {"Terminating", "Initial predicate", "Stuttering"}
 
 
@@ -38,7 +40,7 @@ class Scaffold:
                 rules.append(f'    @rule()\n    def {snake(action)}(self):\n        """TLA+ action {action}."""\n        raise NotImplementedError\n')
         checks = [f'    @invariant()\n    def {snake(name)}(self):\n        """TLA+ invariant {name}."""\n'
                   f"        model = to_model(self.system)\n        raise NotImplementedError\n" for name in self.invariants]
-        return PYTHON.format(module=self.module, variables=", ".join(self.variables), trace=f"{self.output}/result.json",
+        return PYTHON.format(module=self.module, variables=", ".join(self.variables), trace=repr(f"{self.output}/result.json"),
                              body="\n".join(rules + checks))
 
     def go(self):
@@ -46,8 +48,8 @@ class Scaffold:
         for action, arguments in self.actions.items():
             draw = ""
             if arguments:
-                values = ", ".join(f'"{value}"' for value in sorted(arguments))
-                draw = f'\n\t\t\t\targument := rapid.SampledFrom([]string{{{values}}}).Draw(t, "argument")\n\t\t\t\t_ = argument'
+                choices = ", ".join(json.dumps(choice) for choice in sorted(arguments))
+                draw = f'\n\t\t\t\targument := rapid.SampledFrom([]string{{{choices}}}).Draw(t, "argument")\n\t\t\t\t_ = argument'
             rules.append(f'\t\t\t"{action}": func(t *rapid.T) {{{draw}\n\t\t\t\tt.Fatal("map action {action}")\n\t\t\t}},')
         checks = "\n".join(f'\t// {name}\n\tt.Fatal("check invariant {name}")' for name in self.invariants)
         return GO.format(module=self.module, variables=", ".join(self.variables), rules="\n".join(rules), checks=checks)
@@ -68,17 +70,18 @@ def read_invariants(path):
     if not os.path.exists(path):
         return []
     names, reading = [], False
-    for line in open(path):
-        words = line.split()
-        if not words:
-            continue
-        if words[0] in ("INVARIANT", "INVARIANTS"):
-            names += words[1:]
-            reading = True
-        elif words[0].isupper() and words[0].isalpha():
-            reading = False
-        elif reading:
-            names += words
+    with open(path) as file:
+        for line in file:
+            words = line.split(r"\*", 1)[0].split()
+            if not words:
+                continue
+            if words[0] in ("INVARIANT", "INVARIANTS"):
+                names += words[1:]
+                reading = True
+            elif DIRECTIVE.match(words[0]):
+                reading = False
+            elif reading:
+                names += words
     return names
 
 
@@ -93,7 +96,7 @@ import pathlib
 from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, rule
 
-TRACE = pathlib.Path("{trace}")
+TRACE = pathlib.Path({trace})
 
 
 def to_model(system):
@@ -119,7 +122,7 @@ def test_counterexample_trace():
         raise NotImplementedError(step["action"])
 '''
 
-GO = '''package {module_lower}
+GO = '''package model
 
 import (
 \t"testing"
@@ -147,4 +150,4 @@ func checkInvariants(t *rapid.T, system any) {{
 \t_ = model
 {checks}
 }}
-'''.replace("{module_lower}", "model")
+'''

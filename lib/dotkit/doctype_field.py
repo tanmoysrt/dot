@@ -11,13 +11,6 @@ MAX_ROWS = 5
 MAX_TALL = 8
 
 
-class Record(dict):
-    """A document's values, read as `doc.field` the way Frappe conditions read them."""
-
-    def __getattr__(self, name):
-        return self.get(name)
-
-
 class ChildTables:
     """Finds child DocType JSON files in the same app to draw table columns."""
 
@@ -160,4 +153,8 @@ def grid_row(number, cells, width):
 
 
 def fit(text, width):
-    return text if len(text) <= width else text[: width - 3] + "..."
+    if width <= 0:
+        return ""
+    if len(text) <= width:
+        return text
+    return text[:width] if width < 3 else text[: width - 3] + "..."

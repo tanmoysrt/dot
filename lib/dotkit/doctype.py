@@ -2,7 +2,7 @@ import json
 import textwrap
 
 from dotkit.condition import Condition
-from dotkit.doctype_field import ChildTables, Field, Record, fit
+from dotkit.doctype_field import ChildTables, Field, fit
 from dotkit.doctype_lint import LayoutLint
 
 BREAKS = {"Tab Break", "Section Break", "Column Break"}
@@ -132,4 +132,4 @@ def load_record(path):
     record = data.get("data", data) if isinstance(data, dict) else None
     if not isinstance(record, dict) or "exception" in record:
         raise SystemExit(f"{path}: not a record, expected the JSON of one document")
-    return Record(record)
+    return record

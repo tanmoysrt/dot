@@ -43,6 +43,9 @@ class CountTest(unittest.TestCase):
         self.assertEqual(x_length("Try it: frappe.io/products/some/long/path"), len("Try it: ") + 23)
         self.assertEqual(x_length("ok \U0001F680"), 5)
         self.assertEqual(x_length("See frappe.io/products."), len("See .") + 23)
+        self.assertEqual(x_length("https://example.com/"), 23)
+        code = "Edit main.go, server.json, and os.path.join"
+        self.assertEqual(x_length(code), len(code))
 
     def test_post_over_the_x_limit_fails(self):
         posts = "short post\n---\n" + "word " * 60

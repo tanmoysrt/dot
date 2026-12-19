@@ -77,7 +77,7 @@ def claude_commands(folder, kind):
 def claude_managed_skills():
     """Skills that claude.ai syncs into ~/.claude/skills/synced. They cannot be removed here. Each account has a copy: keep the newest."""
     newest = {}
-    for manifest in sorted(glob.glob(f"{CLAUDE_SKILLS}/{MANAGED}/*/manifest.json"), key=lambda path: json.load(open(path)).get("lastUpdated", 0)):
+    for manifest in sorted(glob.glob(f"{CLAUDE_SKILLS}/{MANAGED}/*/manifest.json"), key=lambda path: read_json(path).get("lastUpdated", 0)):
         for skill_file in glob.glob(os.path.join(os.path.dirname(manifest), "*", "SKILL.md")):
             newest[os.path.basename(os.path.dirname(skill_file))] = os.path.dirname(skill_file)
     return [read_skill("claude", f"anthropic-skills:{name}", folder, [f"anthropic-skills:{name}", name], "managed") for name, folder in sorted(newest.items())]
@@ -141,7 +141,7 @@ def pi_roots():
     settings = f"{HOME}/.pi/agent/settings.json"
     if not os.path.exists(settings):
         return roots
-    config = json.load(open(settings))
+    config = read_json(settings)
     packages = [package.removeprefix("npm:") for package in config.get("packages") or [] if package.startswith("npm:")]
     return roots + [os.path.expanduser(root) for root in config.get("skills") or []] + [f"{HOME}/.pi/agent/npm/node_modules/{name}/skills" for name in packages]
 
@@ -188,7 +188,10 @@ def unique(skills):
 
 def short_folder(folder):
     """The parent of a skill folder, such as ~/.agents/skills, to tell two copies of one skill apart."""
-    return os.path.dirname(folder).replace(HOME, "~")
+    parent = os.path.dirname(folder)
+    if parent == HOME or parent.startswith(HOME + os.sep):
+        return "~" + parent[len(HOME):]
+    return parent
 
 
 def installed_plugins():
@@ -198,7 +201,7 @@ def installed_plugins():
         entries = json.loads(listed.stdout)
     except (OSError, ValueError, subprocess.TimeoutExpired):
         path = f"{HOME}/.claude/plugins/installed_plugins.json"
-        recorded = json.load(open(path)) if os.path.exists(path) else {}
+        recorded = read_json(path) if os.path.exists(path) else {}
         return {plugin_id: [dict(entry, enabled=True) for entry in rows] for plugin_id, rows in recorded.get("plugins", recorded).items()}
     grouped = {}
     for entry in entries:
@@ -228,22 +231,34 @@ def read_skill(tool, name, path, names, kind, enabled=True, plugin="", installed
 def frontmatter(path):
     """The YAML front matter keys of a skill file. Handles folded and literal block values."""
     try:
-        text = open(path, errors="ignore").read()
+        with open(path, errors="ignore") as file:
+            text = file.read()
     except OSError:
         return {}
-    if not text.startswith("---"):
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}
+    end = next((index for index, line in enumerate(lines[1:], 1) if line.strip() == "---"), None)
+    if end is None:
         return {}
     meta, key = {}, None
-    for line in text.split("\n")[1:]:
-        if line.strip() == "---":
-            break
+    for line in lines[1:end]:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
         if line[:1] in (" ", "\t") and key:
             meta[key] = (meta[key] + " " + line.strip()).strip()
+            continue
+        if ":" not in line:
             continue
         key, _, value = line.partition(":")
         key, value = key.strip(), value.strip()
         meta[key] = "" if value in (">", "|", ">-", "|-") else value.strip("\"'")
     return meta
+
+
+def read_json(path):
+    with open(path) as file:
+        return json.load(file)
 
 
 def size(path):

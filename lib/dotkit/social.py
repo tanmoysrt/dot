@@ -21,7 +21,13 @@ X_URL_LENGTH = 23
 LINKEDIN_FOLD = 140
 LINKEDIN_LIMIT = 3000
 # A link ends before trailing punctuation, as in "see example.com/a." where the dot ends the sentence.
-URL = re.compile(r"<LINK>|(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?]\S*[^\s.,;:!?)])?", re.I)
+# Scheme-less links require a common web TLD so dotted code names like main.go or os.path.join are not counted as links.
+BARE_TLDS = "com|org|net|io|dev|me|ai|co|in|app|sh|gg|xyz|edu|gov|uk|de|fr|jp|ca|au|cloud|site|tech|page|so|to|ly|tv|cc|info|biz|run|build|tools|blog|news|fm"
+URL = re.compile(
+    rf"<LINK>|https?://(?:[a-z0-9-]+\.)+[a-z]{{2,}}(?:/\S*[^\s.,;:!?)]|/)?"
+    rf"|(?<![/\w.-])(?:[a-z0-9-]+\.)+(?:{BARE_TLDS})(?=/|\b)(?:[/?]\S*[^\s.,;:!?)]|/)?",
+    re.I,
+)
 HEADING = re.compile(r"^#*\s*(x|linkedin)\b[\w .-]*$", re.I)
 MUSIC_FADE_IN, MUSIC_FADE_OUT = 0.6, 1.6
 TITLE = re.compile(r"<title>(.*?)</title>", re.S)
@@ -144,6 +150,8 @@ class Renderer:
         return 0 if is_video else page.evaluate(END)
 
     def save_video(self, page, out, seconds, fps):
+        if fps <= 0:
+            raise SystemExit("--fps must be 1 or more")
         encoder = subprocess.Popen(
             ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-i", "-",
              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", out],
@@ -157,7 +165,10 @@ class Renderer:
             encoder.kill()
             raise
         finally:
-            encoder.stdin.close()
+            try:
+                encoder.stdin.close()
+            except BrokenPipeError:
+                pass
             encoder.wait()
         if encoder.returncode:
             raise SystemExit("ffmpeg could not encode the video")

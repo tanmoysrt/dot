@@ -2,7 +2,8 @@ import ast
 import operator
 import re
 
-JS_TO_PYTHON = [(r"===", "=="), (r"!==", "!="), (r"&&", " and "), (r"\|\|", " or "), (r"!(?!=)", " not "),
+# Map JS unary `!` to Python unary `~` so it keeps higher precedence than `==` and `!=`.
+JS_TO_PYTHON = [(r"===", "=="), (r"!==", "!="), (r"&&", " and "), (r"\|\|", " or "), (r"!(?!=)", "~"),
                 (r"\btrue\b", "True"), (r"\bfalse\b", "False"), (r"\b(null|undefined)\b", "None")]
 COMPARE = {
     ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt, ast.LtE: operator.le,
@@ -72,9 +73,13 @@ class Evaluator:
         raise Unsupported(node.attr)
 
     def on_UnaryOp(self, node):
-        if not isinstance(node.op, ast.Not):
-            raise Unsupported("operator")
-        return not self.evaluate(node.operand)
+        if isinstance(node.op, (ast.Not, ast.Invert)):
+            return not self.evaluate(node.operand)
+        if isinstance(node.op, ast.USub):
+            return -self.evaluate(node.operand)
+        if isinstance(node.op, ast.UAdd):
+            return +self.evaluate(node.operand)
+        raise Unsupported("operator")
 
     def on_BoolOp(self, node):
         stop_at = isinstance(node.op, ast.Or)

@@ -1,4 +1,4 @@
-from dotkit.chart.layout import BOX_ROWS, Placement
+from dotkit.chart.layout import Placement
 
 BORDERS = {"breaks": "#", "mayBreak": "~", "bugPath": "=", "repeats": "%", "changed": "*"}
 MARKS = {"#": "breaks a rule", "~": "may break a rule", "=": "on the path to a bug", "%": "loops without an end", "*": "new or changed"}
@@ -71,24 +71,30 @@ class Canvas:
         x, y = position
         text = f" {transition.label} "
         left = x - len(text) // 2
-        for dx, dy in [(0, 0), (0, -1), (0, 1), (0, -2), (0, 2), (len(text) // 2, 0), (-len(text) // 2, 0)]:
-            cells = [(left + dx + i, y + dy) for i in range(len(text))]
-            if not any(cell in self.boxes or cell in self.label_cells or self.cells.get(cell, " ") in "<>^v+" for cell in cells):
-                break
-        self.write(cells[0][0], cells[0][1], text)
-        self.label_cells.update(cells)
+        candidates = [[(left + dx + i, y + dy) for i in range(len(text))] for dx, dy in [(0, 0), (0, -1), (0, 1), (0, -2), (0, 2), (len(text) // 2, 0), (-len(text) // 2, 0)]]
+        chosen = next(
+            (cells for cells in candidates if not any(cell in self.boxes or cell in self.label_cells or self.cells.get(cell, " ") in "<>^v+" for cell in cells)),
+            None,
+        )
+        if chosen is None:
+            chosen = min(candidates, key=lambda cells: sum(1 for cell in cells if cell in self.boxes or cell in self.label_cells))
+            if any(cell in self.boxes for cell in chosen):
+                return
+        self.write(chosen[0][0], chosen[0][1], text)
+        self.label_cells.update(chosen)
 
     def snap(self, corners, source, target):
         """Moves the straight ends of an edge into the span of their boxes, so the edge leaves and enters through a border, not beside it."""
-        axis = 0 if len(corners) < 2 or corners[0][0] == corners[1][0] else 1
-        if all(point[axis] == corners[0][axis] for point in corners):
-            low = max(self.span(source, axis)[0], self.span(target, axis)[0])
-            high = min(self.span(source, axis)[1], self.span(target, axis)[1])
+        source_axis = 0 if len(corners) < 2 or corners[0][0] == corners[1][0] else 1
+        if all(point[source_axis] == corners[0][source_axis] for point in corners):
+            low = max(self.span(source, source_axis)[0], self.span(target, source_axis)[0])
+            high = min(self.span(source, source_axis)[1], self.span(target, source_axis)[1])
             if low <= high:
-                return [replace_axis(point, axis, clamp(point[axis], low, high)) for point in corners]
-            return bend(corners, axis, self.span(source, axis), self.span(target, axis))
-        corners = snap_end(corners, axis, self.span(source, axis))
-        return snap_end(corners[::-1], axis, self.span(target, axis))[::-1]
+                return [replace_axis(point, source_axis, clamp(point[source_axis], low, high)) for point in corners]
+            return bend(corners, source_axis, self.span(source, source_axis), self.span(target, source_axis))
+        target_axis = 0 if len(corners) < 2 or corners[-1][0] == corners[-2][0] else 1
+        corners = snap_end(corners, source_axis, self.span(source, source_axis))
+        return snap_end(corners[::-1], target_axis, self.span(target, target_axis))[::-1]
 
     def span(self, key, axis):
         """The cells of a box border that an edge can cross, on one axis."""
@@ -112,6 +118,8 @@ class Canvas:
                 self.boxes.add((x + offset, y))
 
     def text(self):
+        if not self.cells:
+            return ""
         left = min(x for x, _ in self.cells)
         top = min(y for _, y in self.cells)
         right = max(x for x, _ in self.cells)

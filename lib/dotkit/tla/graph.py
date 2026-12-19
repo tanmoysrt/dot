@@ -24,7 +24,11 @@ class StateGraph:
     def read_trace(self):
         """Add the counterexample to the graph. TLC stops at a violation, so the dumped graph can miss it."""
         path = os.path.join(self.output, "result.json")
-        trace = json.load(open(path)).get("trace", []) if os.path.exists(path) else []
+        if os.path.exists(path):
+            with open(path) as file:
+                trace = json.load(file).get("trace", [])
+        else:
+            trace = []
         for index, step in enumerate(trace):
             node = f"trace{index}"
             self.states[node] = step["state"]
@@ -83,11 +87,16 @@ class StateGraph:
 
 
 def parse_state(label):
-    state = {}
+    state, last_variable = {}, None
     for line in label.split("\n"):
         if line.startswith("/\\ "):
             name, _, value = line[3:].partition(" = ")
             state[name] = value
+            last_variable = name
+        elif line.strip() and last_variable:
+            state[last_variable] += " " + line.strip()
+        elif not line.strip():
+            last_variable = None
     return state
 
 
@@ -101,4 +110,4 @@ def short_action(action):
 
 
 def unescape(text):
-    return text.replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+    return re.sub(r'\\([\\n"])', lambda match: {"\\": "\\", "n": "\n", '"': '"'}[match.group(1)], text)

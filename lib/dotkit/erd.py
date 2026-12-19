@@ -60,8 +60,12 @@ class Diagram:
 def find_doctype_files(path):
     if path.endswith(".json"):
         return [path]
-    pattern = os.path.join(path, "**", "doctype", "*", "*.json")
-    return [file for file in glob.glob(pattern, recursive=True) if is_doctype_file(file)]
+    patterns = (
+        os.path.join(path, "**", "doctype", "*", "*.json"),
+        os.path.join(path, "*", "*.json"),
+        os.path.join(path, "*.json"),
+    )
+    return sorted({file for pattern in patterns for file in glob.glob(pattern, recursive=True) if is_doctype_file(file)})
 
 
 def is_doctype_file(file):

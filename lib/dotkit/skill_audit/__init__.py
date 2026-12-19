@@ -30,5 +30,6 @@ def run_audit(args):
     print_report(rows, scan.sessions, args.days, args.all)
     os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
     save(rows, scan.sessions, args.days, args.json)
-    RouteScan().scan(files).report()
-    HandbackScan().scan(files).report()
+    if "claude" in tools:
+        RouteScan().scan(files).report()
+        HandbackScan().scan(files).report()
