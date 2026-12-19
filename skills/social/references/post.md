@@ -2,7 +2,7 @@
 
 ## Brief
 
-Write the brief before Codex drafts. `dotkit social write` adds the voice samples from `~/.config/dot/social/voice.md` and the writing rules.
+Write the brief before Codex drafts. `dotkit social write` adds the voice samples from `~/.config/dot/social/voice.md`, the taste notes from `~/.config/dot/social/taste.md` and the writing rules.
 
 ```
 FACTS (the only facts a post may state)
@@ -14,6 +14,8 @@ LINK      <LINK> or the real URL
 HANDLES   @acme
 IMAGE     A boarding pass: FROM Today, TO BOM, seats "Ubuntu VM" and "Managed VM".
 STORY     The problem, the attempts, the change and the cause, when the user tells one.
+KIND      technical result, launch, project demo or thread, as the user chose
+PLATFORM  X. Add LinkedIn only when the user asks.
 ```
 
 ## What makes a post work
