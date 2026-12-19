@@ -12,7 +12,7 @@ export function components(used) {
   return {
     pre: (props) => Pre(props, used),
     img: (props) => Figure({ ...props, used }),
-    Stats, Stat, Note, Columns, Card, Timeline, Event, Tag, Chart, Quadrant, Compare, Change, Details, Sources,
+    Stats, Stat, Note, Columns, Card, Timeline, Event, Tag, Chart, Quadrant, Compare, Change, Details, Sources, Walkthrough, Step, Cells,
     Figure: (props) => Figure({ ...props, used }),
   }
 }
@@ -68,6 +68,98 @@ function Branch(timeline) {
   const out = curve('out', 'M1,0 C1,18 33,14 33,32', '--line', '--lane')
   const back = curve('in', 'M33,0 C33,18 1,14 1,32', '--lane', '--line')
   return html`<div class="branch"><span dangerouslySetInnerHTML=${{ __html: out }}></span>${cloneElement(timeline, { nested: true })}<span dangerouslySetInnerHTML=${{ __html: back }}></span></div>`
+}
+
+// One figure told in steps: a diagram, a chart or a row of cells. The page script plays the steps
+// when the figure comes into view. A diagram step lights its nodes, or the messages of a sequence
+// diagram, and runs dots along the lit edges. A chart step lights a range of labels. A cells step
+// sets the values, the pointers and the range of the cells. Without the script, the steps are a
+// numbered list.
+function Walkthrough({ source, children }) {
+  const parts = toChildArray(children)
+  const steps = parts.filter((part) => part?.type === Step).map((step) => cloneElement(step, { source }))
+  if (steps.length < 2) throw new Error('Walkthrough: give 2 or more <Step> children')
+  const figures = parts.filter((part) => part?.type !== Step && (typeof part !== 'string' || part.trim()))
+  if (figures.length !== 1) throw new Error('Walkthrough: give one diagram, chart or <Cells> before the steps')
+  let [figure] = figures
+  if (figure?.type === Chart && figure.props.type === 'hbar') throw new Error('Walkthrough: an hbar chart cannot show a step range. Use bar or line.')
+  if (figure?.type === Cells) {
+    for (const [i, { props }] of steps.entries()) {
+      cellValues(props.cells, figure.props.size, `Step ${i + 1}`)
+      cellPointers(props.pointers, figure.props.size)
+      cellRange(props.range, figure.props.size)
+    }
+    figure = cloneElement(figure, { first: steps[0].props })
+  }
+  return html`<div class="walk">${figure}<ol class="walk-steps">${steps}</ol></div>`
+}
+
+// show: the node ids of a diagram, such as "sampler store", or the numbers of the messages and the
+// notes of a sequence diagram, from 1 at the top. range: the first and the last label of a chart,
+// such as "30..90", or the first and the last cell, from 0. cells and pointers: see Cells. value:
+// a short value that the step shows next to its title, such as "average 520". code: the file and
+// the line of the step, such as "nginx/lua/abuse.lua#L156", under the source of the Walkthrough: a
+// GitHub link at one commit, such as "https://github.com/frappe/atlas/blob/1d4c71f/".
+function Step({ show, range, cells, pointers, value, code, source, title, children }) {
+  if (!show && !range && !cells) throw new Error(`Step "${title || ''}": give show, range or cells`)
+  if (code && !source) throw new Error(`Step "${title || ''}": code needs a source on the Walkthrough`)
+  return html`<li data-show=${show} data-range=${range} data-cells=${cells} data-pointers=${pointers}>
+    ${(title || value) && html`<p class="walk-head">${title && html`<b>${title}</b>`}${value && html`<code class="walk-value">${value}</code>`}</p>`}<span>${children}</span>${code && html` <a class="walk-code" href=${source.replace(/\/?$/, '/') + code}>${codeLabel(code)}</a>`}</li>`
+}
+
+// "nginx/lua/abuse.lua#L156-L170" reads as "abuse.lua:156".
+function codeLabel(code) {
+  const [path, lines = ''] = code.split('#')
+  const line = lines.match(/^L(\d+)/)?.[1]
+  return line ? `${path.split('/').pop()}:${line}` : path.split('/').pop()
+}
+
+// A row of size cells, such as a ring buffer or a window over samples. Each step gives the values
+// ("t0 t10 _ _", where _ is an empty cell), the pointers ("next:2 oldest:0") and a range ("0..1").
+// The build renders the first step, so the figure also reads without the script.
+function Cells({ size, caption, first = {} }) {
+  if (!Number.isInteger(size) || size < 2 || size > 16) throw new Error('Cells: size must be a whole number from 2 to 16')
+  const values = first.cells ? cellValues(first.cells, size, 'Step 1') : Array(size).fill('')
+  const pointers = cellPointers(first.pointers, size)
+  const [from, to] = cellRange(first.range, size)
+  const band = from < 0 ? 'display:none' : `--from:${from};--count:${to - from + 1}`
+  return html`<figure class="cells-figure" style=${`--size:${size}`}>
+    <div class="cells">
+      <span class="cells-range" style=${band}></span>
+      ${values.map((value, i) => html`<div class=${value ? 'cell' : 'cell empty'}><span>${value}</span><small>${i}</small></div>`)}
+    </div>
+    <div class="cells-pointers" style=${`--rows:${stackDepth(pointers)}`}>${pointers.map(([name, at], i) => {
+      const row = pointers.slice(0, i).filter(([, other]) => other === at).length
+      return html`<span data-name=${name} class=${row ? 'stacked' : undefined} style=${`--at:${at};--row:${row}`}>${name}</span>`
+    })}</div>
+    ${caption && html`<figcaption>${caption}</figcaption>`}
+  </figure>`
+}
+
+function stackDepth(pointers) {
+  const counts = pointers.reduce((count, [, at]) => count.set(at, (count.get(at) || 0) + 1), new Map())
+  return Math.max(1, ...counts.values())
+}
+
+function cellValues(cells, size, where) {
+  const values = String(cells || '').trim().split(/\s+/).map((value) => (value === '_' ? '' : value))
+  if (values.length !== size) throw new Error(`${where}: cells has ${values.length} values, the Cells size is ${size}`)
+  return values
+}
+
+function cellPointers(pointers, size) {
+  return String(pointers || '').trim().split(/\s+/).filter(Boolean).map((pointer) => {
+    const [name, at] = pointer.split(':')
+    if (!(Number(at) >= 0 && Number(at) < size)) throw new Error(`pointer "${pointer}": give name:cell, with a cell from 0 to ${size - 1}`)
+    return [name, Number(at)]
+  })
+}
+
+function cellRange(range, size) {
+  if (range === undefined || range === null || range === '') return [-1, -1]
+  const [from, to = from] = String(range).split('..').map(Number)
+  if (!(from >= 0 && to >= from && to < size)) throw new Error(`range "${range}": give first..last cells from 0 to ${size - 1}`)
+  return [from, to]
 }
 
 function Tag(props) {

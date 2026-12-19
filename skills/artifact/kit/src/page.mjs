@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 const KIT = new URL('..', import.meta.url)
 const CSS = readFileSync(new URL('page.css', KIT), 'utf8')
-const CLIENT = readFileSync(new URL('client/page.js', KIT), 'utf8')
+const CLIENT = ['client/page.js', 'client/walk.js'].map((file) => readFileSync(new URL(file, KIT), 'utf8')).join(';\n')
 const WORDS_PER_MINUTE = 220
 const MIN_SECTIONS_FOR_CONTENTS = 3
 // The status of a page, shown first in the meta line: its label and its tone.

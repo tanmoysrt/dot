@@ -1,6 +1,6 @@
 # Components
 
-Write the page in MDX. Use Markdown first. Use one of 11 components only when it shows the content better than a paragraph, a list or a table. `kit/examples/components.mdx` shows each structure and component with its MDX source, and `kit/examples/gallery.mdx` uses them in a real plan. Build them to see them.
+Write the page in MDX. Use Markdown first. Use one of 13 components only when it shows the content better than a paragraph, a list or a table. `kit/examples/components.mdx` shows each structure and component with its MDX source, and `kit/examples/gallery.mdx` uses them in a real plan. Build them to see them.
 
 ## Frontmatter
 
@@ -114,6 +114,42 @@ node_exporter also uses this port.
 </Compare>
 ```
 
+**Walkthrough and Step.** One figure, told in steps that play when the figure comes into view. Use it to explain a flow or an algorithm with little text. The figure is one diagram, one `bar`, `line` or `area` chart, or `Cells`. Each `Step` has a `title`, an optional `value` that shows next to the title, and one short sentence. To link each step to its code, set `source` on the `Walkthrough` to a GitHub link at one commit, such as `https://github.com/frappe/atlas/blob/1d4c71f/`. Then set `code` on each step, such as `nginx/lua/abuse.lua#L156`. The step shows `abuse.lua:156` as a link. A reader can pause, play or tap a step. With reduced motion, the steps do not play by themselves.
+
+| Figure | Step attribute | Lights |
+| --- | --- | --- |
+| `flowchart`, `stateDiagram-v2` | `show="sampler store"` | The nodes, and the edges between them, with moving dots |
+| `flowchart`, `stateDiagram-v2` | `show="Full>Limited"` | Only the edge from one node to the other |
+| `sequenceDiagram` | `show="1 2"` | The messages and the notes, counted from 1 at the top |
+| Chart | `range="30..90"` | The labels from the first to the last |
+| `Cells` | `cells`, `pointers`, `range` | The values, the pointers and a range of cells |
+
+~~~mdx
+<Walkthrough>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Full
+  Full --> Limited: average above 500
+  Limited --> Full: average at or below 450
+```
+
+<Step show="Full>Limited" title="Limit" value="average 520">Above 500. metald sets the quota to 500.</Step>
+<Step show="Limited" title="Stay limited" value="average 480">Not down to 450. No change.</Step>
+
+</Walkthrough>
+~~~
+
+**Cells.** A row of 2 to 16 slots inside a `Walkthrough`, such as a ring buffer, a queue or a window over samples. Each step gives the values in `cells`, with `_` for an empty cell, the `pointers` as `name:cell`, and a `range` of cells from 0. A changed cell flashes, and the pointers and the range move.
+
+```mdx
+<Walkthrough>
+<Cells size={4} />
+<Step cells="t0 t10 _ _" pointers="oldest:0 next:2" title="Fill">A new sample goes in at next.</Step>
+<Step cells="t40 t10 t20 t30" pointers="oldest:1 next:1" title="Wrap">t40 takes the place of t0.</Step>
+</Walkthrough>
+```
+
 **Tag.** A status word in a table cell or a line: `<Tag ok>Low</Tag>`, `<Tag warn>Medium</Tag>`, `<Tag bad>High</Tag>`, `<Tag info>New</Tag>`, `<Tag>Unknown</Tag>`. Use the same word with the same tone on the whole page.
 
 **Details.** Detail that most readers skip, folded. Do not put a conclusion or a required step in it.
@@ -168,6 +204,6 @@ flowchart LR
 - **First screen:** title, lead, meta, then at most one `Stats`. The first section starts after it.
 - **Section:** text first, then at most one main visual: a diagram, a chart, a table or `Columns`. At most one `Note`.
 - **No stacked blocks:** put a sentence between two blocks. The check warns when a note or columns come right after another block.
-- **Pick by content:** steps in order are a `1.` list. Exact values are a table. Before and after values are `Compare`. A pattern or a size compare is a `Chart`. Options are `Columns`. Dated events are a `Timeline`.
+- **Pick by content:** a flow or an algorithm that the reader must follow is a `Walkthrough`. Steps in order are a `1.` list. Exact values are a table. Before and after values are `Compare`. A pattern or a size compare is a `Chart`. Options are `Columns`. Dated events are a `Timeline`.
 - **Color is meaning:** use a tone only for ok, warn, bad or info. Keep the same tone for the same word on the whole page.
 - **End:** footnotes, then `Sources`.

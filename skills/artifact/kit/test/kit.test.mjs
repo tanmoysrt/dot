@@ -218,3 +218,27 @@ test('the build stops when a local image is missing, so a page never ships a bro
   writeFileSync(source, HEAD + '![Missing.](missing.png)\n')
   assert.throws(() => execFileSync('node', [BUILD, 'build', source], { stdio: 'pipe' }), /image not found/)
 })
+
+test('a walkthrough renders the first step of its cells, so the figure reads without the script', async () => {
+  const { body } = await build('<Walkthrough>\n<Cells size={3} />\n<Step cells="t0 _ _" pointers="next:1" range="0..0" title="One">a</Step>\n<Step cells="t0 t10 _" pointers="next:2" title="Two">b</Step>\n</Walkthrough>\n')
+  assert.match(body, /<div class="cell"><span>t0<\/span><small>0<\/small><\/div><div class="cell empty">/)
+  assert.match(body, /data-name="next"[^>]*style="--at:1;--row:0"/)
+  assert.match(body, /<li data-cells="t0 t10 _" data-pointers="next:2">/)
+})
+
+test('a walkthrough stops the build when a step does not fit its figure', async () => {
+  const cells = '<Walkthrough>\n<Cells size={3} />\n<Step cells="t0 _ _">a</Step>\n<Step cells="t0 t10">b</Step>\n</Walkthrough>\n'
+  await assert.rejects(build(cells), /Step 2: cells has 2 values, the Cells size is 3/)
+  const pointer = '<Walkthrough>\n<Cells size={3} />\n<Step cells="_ _ _">a</Step>\n<Step cells="_ _ _" pointers="next:3">b</Step>\n</Walkthrough>\n'
+  await assert.rejects(build(pointer), /pointer "next:3"/)
+  const hbar = '<Walkthrough>\n<Chart type="hbar" labels={["a", "b"]} values={[1, 2]} />\n<Step range="a">a</Step>\n<Step range="b">b</Step>\n</Walkthrough>\n'
+  await assert.rejects(build(hbar), /hbar chart cannot show a step range/)
+  await assert.rejects(build('<Walkthrough>\n<Cells size={3} />\n<Step cells="_ _ _">a</Step>\n</Walkthrough>\n'), /2 or more <Step>/)
+})
+
+test('a step links to its code at the commit of the walkthrough source', async () => {
+  const mdx = '<Walkthrough source="https://github.com/o/r/blob/abc">\n<Cells size={2} />\n<Step cells="a _" code="lua/abuse.lua#L156-L170">a</Step>\n<Step cells="a b">b</Step>\n</Walkthrough>\n'
+  const { body } = await build(mdx)
+  assert.match(body, /<a class="walk-code" href="https:\/\/github.com\/o\/r\/blob\/abc\/lua\/abuse.lua#L156-L170">abuse.lua:156<\/a>/)
+  await assert.rejects(build(mdx.replace(' source="https://github.com/o/r/blob/abc"', '')), /code needs a source/)
+})

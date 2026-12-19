@@ -414,4 +414,58 @@ sup a[data-footnote-ref] { text-decoration: none; font-size: 12px; padding: 0 2p
   .layout { display: block; padding: 0; }
   .diagram, pre, .note, .card { break-inside: avoid; }
 }
+/* Walkthrough: one figure told in steps. The bar has a play button and a segment for each step. */
+.walk { margin: 32px 0; }
+.walk figure { margin-bottom: 16px; }
+.walk-bar { display: flex; align-items: center; gap: 12px; }
+.walk-play { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--text); cursor: pointer; }
+.walk-play svg { width: 14px; height: 14px; }
+.walk-track { display: flex; flex: 1; gap: 4px; }
+.walk-segment { flex: 1; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.walk-segment i { display: block; height: 3px; border-radius: 2px; background: var(--line); background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 0 100%; }
+.walk-segment.done i { background-size: 100% 100%; }
+.walk-segment.run i { animation: walk-fill var(--step) linear forwards; }
+@keyframes walk-fill { to { background-size: 100% 100%; } }
+.walk-steps { margin: 12px 0 0; }
+.walk.scripted .walk-steps { display: grid; padding: 0; list-style: none; }
+.walk.scripted .walk-steps > li { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transition: opacity .3s; }
+.walk.scripted .walk-steps > li.on { visibility: visible; opacity: 1; }
+.walk-steps b { display: block; font-weight: 600; }
+.walk-steps span { color: var(--muted); }
+svg.walk-lit :is(.pele-node, .pele-edge, .pele-edge-label, .pele-note) { transition: opacity .4s; }
+svg.walk-lit :is(.pele-node, .pele-edge, .pele-edge-label, .pele-note):not(.on) { opacity: .2; }
+svg.walk-lit .pele-edge.on path:not(.pele-marker) { stroke: var(--accent); }
+svg.walk-lit .pele-edge.on .pele-marker { fill: var(--accent); }
+.walk-dot { fill: var(--accent); }
+.walk-head { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.walk-head b { display: inline; }
+.walk-code { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.walk-code:hover { color: var(--text); }
+.walk-value { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--text); }
+/* Cells: a row of slots, such as a ring buffer. The row has half a gap of padding on each side, so
+   each cell owns 1/size of the row, gap included. The range band and the pointers use the same
+   slots, so the band keeps half a gap around its cells on all 4 sides. The row hangs out by half a
+   gap, so the cells line up with the text. */
+.cells-figure { --gap: 8px; margin: 32px 0 16px; }
+.cells { container-type: inline-size; position: relative; display: grid; grid-template-columns: repeat(var(--size), minmax(0, 1fr)); gap: var(--gap); margin: 0 calc(var(--gap) / -2); padding: calc(var(--gap) / 2); }
+.cell { position: relative; z-index: 1; display: grid; place-items: center; height: 52px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); font: 500 14px/1 var(--mono); color: var(--text); }
+.cell span { font-size: min(14px, max(11px, calc(100cqi / var(--size) / 3.8))); letter-spacing: -.02em; }
+.cell small { position: absolute; top: 5px; left: 7px; font: 10px/1 var(--sans); color: var(--faint); }
+.cell.empty { border-style: dashed; background: transparent; }
+.cell.changed { animation: cell-in .7s ease-out; }
+@keyframes cell-in { from { transform: translateY(-10px); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 28%, var(--bg)); } }
+.cells-range { position: absolute; z-index: 0; top: 0; bottom: 0; left: calc(var(--from) * 100% / var(--size)); width: calc(var(--count) * 100% / var(--size)); border-radius: calc(8px + var(--gap) / 2); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); transition: left .5s ease, width .5s ease; }
+.cells-pointers { position: relative; margin: 0 calc(var(--gap) / -2); height: calc(6px + var(--rows, 1) * 18px); }
+.cells-pointers:empty { height: 0; }
+.cells-pointers span { position: absolute; top: 0; left: calc((var(--at) + .5) * 100% / var(--size)); transform: translateX(-50%); padding-top: 6px; font: 500 12px/14px var(--mono); color: var(--accent); white-space: nowrap; transition: left .5s ease; }
+.cells-pointers span.stacked { top: calc(6px + var(--row) * 18px); padding-top: 0; }
+.cells-pointers span.stacked::before { display: none; }
+.cells-pointers span::before { content: ""; position: absolute; top: 0; left: 50%; margin-left: -4px; border: 4px solid transparent; border-top: 0; border-bottom: 5px solid currentColor; }
+.walk-shade { fill: var(--bg); opacity: .78; pointer-events: none; transition: x .5s, width .5s; }
+@media print {
+  .walk-bar { display: none; }
+  .walk.scripted .walk-steps > li { grid-area: auto; visibility: visible; opacity: 1; }
+  svg.walk-lit :is(.pele-node, .pele-edge, .pele-edge-label, .pele-note) { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
