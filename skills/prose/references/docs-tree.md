@@ -1,16 +1,13 @@
----
-name: refactor-docs
-description: Audit a whole docs tree and make it a small, correct set of pages with one place for each fact. Find repeated, old and low-value text, orphan pages and broken links, then merge, move, rewrite or remove with approval. Use for /dot:refactor-docs, "refactor the docs", "clean up the docs", "docs are messy", "consolidate the docs", "docs drift" or "docs debt". Not for one page or one change. Use prose.
----
+# Refactor a docs tree
 
-# Refactor docs
+Use this to audit a whole docs tree, such as "refactor the docs", "clean up the docs", "docs are messy", "consolidate the docs", "docs drift" or "docs debt". For one page or one change, use the steps in [SKILL.md](../SKILL.md).
 
 Make the docs describe the system as it is now, in the fewest pages that a reader can navigate. Measure the result in useful facts, not in lines.
 
-## Non-negotiables
+## Rules
 
-- Follow [principles.md](../../principles.md): **propose-first**, **verify**, **hold-scope**, **markdown**.
-- Write by [prose](../prose/SKILL.md) and its [docs.md](../prose/references/docs.md).
+- Follow [principles.md](../../../principles.md): **propose-first**, **verify**, **hold-scope**, **markdown**.
+- Write by [prose](../SKILL.md) and its [docs.md](docs.md).
 - Show the audit table and wait for approval before you change a page.
 - Lose no fact. Each removed fact gets a new place or a reason in the audit table.
 - Keep contracts, limits, failure modes, data-loss risks, security rules and warnings.
