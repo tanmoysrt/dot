@@ -1,8 +1,9 @@
 ---
 title: Faster image builds
 lead: Most builds can reuse an earlier build. Send each build to the server with its cache, and push only changed layers.
-kind: Example
+kind: Plan
 date: 2026-12-19
+status: review
 links:
   - label: "Pull request #826"
     href: https://github.com/frappe/press/pull/826
@@ -33,8 +34,8 @@ Press sends each build to the server that built its group last time. When that s
 ```mermaid caption="One build, from the request to the app server."
 flowchart LR
   P[Press] --> S{Warm server free?}
-  S -- yes --> W[Build on the warm server]
-  S -- no, after 15 s --> C[Build on any server]
+  S -- yes --> W[Build on the warm server]:::ok
+  S -- no, after 15 s --> C[Build on any server]:::warn
   W --> R[(Registry)]
   C --> R
   R --> A[App server pulls new layers]
@@ -79,6 +80,13 @@ The table gives the numbers behind each option.
 Build time grows with the number of apps. The plan keeps it flat, because only changed apps build again.
 
 <Chart type="bar" unit="seconds" labels={["1 app", "2 apps", "3 apps", "5 apps", "8 apps"]} series={[{ name: "Today", values: [140, 210, 290, 360, 470] }, { name: "Plan", values: [90, 110, 130, 150, 180] }]} caption="Median build time by app count. The plan is an estimate." />
+
+For a group of 3 apps, the plan gives these estimates:
+
+<Compare>
+  <Change label="Median build time" before={290} after={130} unit="s" />
+  <Change label="Bytes pushed for each build" before={1800} after={240} unit="MB" />
+</Compare>
 
 ## The change
 

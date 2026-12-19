@@ -8,41 +8,75 @@
   const COPY = `${SVG}<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>`
   const CHECK = `${SVG}<path d="M20 6 9 17l-5-5"/></svg>`
   const EXPAND = `${SVG}<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`
+  const TABLE = `${SVG}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>`
+  const BARS = `${SVG}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`
   contents(document.querySelector('.toc'))
   headingLinks(document.querySelectorAll('article :is(h2, h3)[id]'))
   codeCopy(document.querySelectorAll('article pre'))
   charts(document.querySelectorAll('figure[data-chart]'))
   themeButton(document.querySelector('.theme'))
+  // A printed page shows its folded detail too.
+  addEventListener('beforeprint', () => document.querySelectorAll('article details').forEach((details) => { details.open = true }))
 
+  const PICTURES = 'figure.zoom img, figure.zoom:not([data-chart]) .diagram'
   let viewer = null
+  let opener = null
+  let viewerEvents = null
   const close = () => {
     if (!viewer) return
     viewer.remove()
+    viewerEvents.abort()
     viewer = null
     document.documentElement.style.overflow = ''
+    opener?.focus()
   }
-  // A chart opens with its expand button, because a tap on a chart shows its values.
+  // A picture opens with a keyboard too. A chart opens with its expand button, because a tap on a
+  // chart shows its values.
+  for (const picture of document.querySelectorAll(PICTURES)) {
+    picture.tabIndex = 0
+    picture.setAttribute('role', 'button')
+    picture.setAttribute('aria-label', `Open full screen: ${picture.getAttribute('alt') || picture.getAttribute('aria-label') || 'picture'}`)
+  }
   document.addEventListener('click', (event) => {
     const expand = event.target.closest('figure[data-chart] .expand')
-    const picture = expand ? expand.closest('figure').querySelector('.diagram') : event.target.closest('figure.zoom img, figure.zoom:not([data-chart]) .diagram')
-    if (picture) open(picture)
+    const picture = expand ? expand.closest('figure').querySelector('.diagram') : event.target.closest(PICTURES)
+    if (picture?.closest('.as-table')) return
+    if (picture) open(picture, expand || picture)
   })
-  addEventListener('keydown', (event) => { if (event.key === 'Escape') close() })
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close()
+    if (viewer && event.key === 'Tab') {
+      event.preventDefault()
+      viewer.querySelector('button').focus()
+    }
+    const picture = (event.key === 'Enter' || event.key === ' ') && !viewer && event.target.closest?.(PICTURES)
+    if (picture) {
+      event.preventDefault()
+      open(picture, picture)
+    }
+  })
 
-  function open(picture) {
+  // The viewer is a modal dialog: focus moves to its close button and comes back to the opener.
+  function open(picture, from) {
+    opener = from
+    viewerEvents = new AbortController()
     viewer = document.createElement('div')
     viewer.className = 'viewer'
+    viewer.setAttribute('role', 'dialog')
+    viewer.setAttribute('aria-modal', 'true')
+    viewer.setAttribute('aria-label', 'Full screen view')
     viewer.innerHTML = '<button aria-label="Close">×</button><p>Tap to zoom</p>'
     const large = enlarge(picture)
     viewer.append(large)
     document.body.append(viewer)
     document.documentElement.style.overflow = 'hidden'
+    viewer.querySelector('button').focus()
     viewer.onclick = close
     const figure = picture.closest('figure[data-chart]')
     if (figure) {
       viewer.querySelector('p').textContent = 'Tap the chart to see its values'
       large.onclick = (tap) => tap.stopPropagation()
-      chartValues(large.querySelector('svg'), JSON.parse(figure.dataset.chart), large)
+      chartValues(large.querySelector('svg'), JSON.parse(figure.dataset.chart), large, viewerEvents.signal)
       return
     }
     large.onclick = (tap) => {
@@ -153,16 +187,20 @@
   }
 
   // Copies the text, then shows a check mark for a moment.
+  // A page opened from a file has no clipboard API in some browsers, so the old copy command is
+  // the fallback. When both fail, the button shows no check mark.
   async function copy(text, button, icon) {
+    let copied = true
     try {
       await navigator.clipboard.writeText(text)
     } catch {
       const area = Object.assign(document.createElement('textarea'), { value: text })
       document.body.append(area)
       area.select()
-      document.execCommand('copy')
+      copied = document.execCommand('copy')
       area.remove()
     }
+    if (!copied) return
     button.innerHTML = CHECK
     button.classList.add('done')
     setTimeout(() => { button.innerHTML = icon; button.classList.remove('done') }, 1500)
@@ -173,6 +211,7 @@
   function charts(figures) {
     for (const figure of figures) {
       const data = JSON.parse(figure.dataset.chart)
+      figure.append(chartTools(figure))
       const views = [...figure.querySelectorAll('.diagram svg')].map((svg) => chartValues(svg, data, figure)).filter(Boolean)
       if (!views.length) continue
       figure.tabIndex = 0
@@ -186,14 +225,36 @@
         views.find((view) => view.visible())?.show(index)
       })
       figure.addEventListener('focusout', () => views.forEach((view) => view.hide()))
-      const button = iconButton('expand', 'Open the chart full screen', EXPAND)
-      figure.append(button)
     }
+  }
+
+  // The buttons at the top right of a chart: show its data table in its place, and full screen.
+  function chartTools(figure) {
+    const tools = document.createElement('div')
+    tools.className = 'tools'
+    const data = figure.querySelector('details.data')
+    if (data) {
+      figure.classList.add('scripted')
+      const swap = iconButton('show-data', 'Show the data', TABLE)
+      swap.setAttribute('aria-pressed', 'false')
+      swap.addEventListener('click', () => {
+        const table = figure.classList.toggle('as-table')
+        data.open = table
+        swap.setAttribute('aria-pressed', String(table))
+        swap.setAttribute('aria-label', table ? 'Show the chart' : 'Show the data')
+        swap.title = swap.getAttribute('aria-label')
+        swap.innerHTML = table ? BARS : TABLE
+      })
+      tools.append(swap)
+    }
+    tools.append(iconButton('expand', 'Open the chart full screen', EXPAND))
+    return tools
   }
 
   // Finds the plot area in Pele's axis path: "M left,top V bottom M left,bottom H right". Each label
   // owns an equal band of it. With another path shape the chart stays static.
-  function chartValues(svg, data, box) {
+  // signal removes the listeners when the full-screen copy of the chart closes.
+  function chartValues(svg, data, box, signal) {
     const match = (svg.querySelector('.pele-axis')?.getAttribute('d') || '').match(/^M([\d.]+),([\d.]+)V([\d.]+)M[\d.]+,[\d.]+H([\d.]+)/)
     if (!match) return null
     const [left, top, bottom, right] = match.slice(1).map(Number)
@@ -236,7 +297,7 @@
     svg.addEventListener('pointermove', point)
     svg.addEventListener('pointerdown', point)
     svg.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hide() })
-    document.addEventListener('pointerdown', (event) => { if (!svg.contains(event.target)) hide() })
+    document.addEventListener('pointerdown', (event) => { if (!svg.contains(event.target)) hide() }, { signal })
     return { show: (i) => show(i), hide, visible: () => svg.getClientRects().length > 0 }
   }
 
@@ -255,5 +316,14 @@
       row.append(key, line.name || '', value)
       tip.append(row)
     })
+    if (data.stacked) {
+      const total = data.series.reduce((sum, line) => sum + Number(line.values[i]), 0)
+      const row = document.createElement('span')
+      const value = document.createElement('b')
+      value.textContent = `${total.toLocaleString('en-US')}${data.unit ? ` ${data.unit}` : ''}`
+      row.className = 'total'
+      row.append('Total', value)
+      tip.append(row)
+    }
   }
 })()

@@ -6,6 +6,10 @@ const CSS = readFileSync(new URL('page.css', KIT), 'utf8')
 const CLIENT = readFileSync(new URL('client/page.js', KIT), 'utf8')
 const WORDS_PER_MINUTE = 220
 const MIN_SECTIONS_FOR_CONTENTS = 3
+// The status of a page, shown first in the meta line: its label and its tone.
+export const STATUSES = {
+  draft: ['Draft', ''], review: ['In review', 'warn'], approved: ['Approved', 'info'], done: ['Done', 'ok'], replaced: ['Replaced', 'bad'],
+}
 // Runs before the first paint, so a page in the chosen mode does not flash in the other one.
 const THEME = "try{const t=localStorage.getItem('theme');if(t)document.documentElement.classList.add(t)}catch(e){}"
 const ICON = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
@@ -23,6 +27,7 @@ export function page({ body, frontmatter, crumbs = [], code = { script: '', css:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(plain(lead))}">
+${preview(frontmatter, crumbs)}
 <script>${THEME}</script>
 <style>
 ${code.css}${CSS}</style>
@@ -44,9 +49,10 @@ ${contents(sections)}</div>
 `
 }
 
-function meta({ kind, date, links = [] }, body) {
+function meta({ kind, date, status, replacedBy, links = [] }, body) {
   const minutes = Math.max(1, Math.round(plain(unfolded(body)).split(/\s+/).length / WORDS_PER_MINUTE))
   const parts = [kind, date && formatDate(date), `${minutes} min read`].filter(Boolean).map(escape)
+  if (STATUSES[status]) parts.unshift(statusTag(status, replacedBy))
   for (const link of links) parts.push(`<a href="${escape(link.href)}">${escape(link.label)}</a>`)
   return parts.join(' · ')
 }
@@ -68,6 +74,25 @@ function contents(sections) {
   if (sections.length < MIN_SECTIONS_FOR_CONTENTS) return ''
   const items = sections.map(([id, label]) => `<li><a href="#${id}">${escape(label)}</a></li>`).join('')
   return `<nav class="toc" aria-label="On this page"><details><summary><svg ${ICON}><path d="M4 6h16M4 12h16M4 18h10"/></svg>Contents<span></span></summary><ol>${items}</ol></details></nav>\n`
+}
+
+// A replaced page links to the page that replaces it.
+function statusTag(status, replacedBy) {
+  const [label, tone] = STATUSES[status]
+  const tag = `<span class="${tone ? `tag ${tone}` : 'tag'}">${label}</span>`
+  return status === 'replaced' && replacedBy ? `${tag} by <a href="${escape(replacedBy)}">${escape(replacedBy)}</a>` : tag
+}
+
+// The card that chat apps and social sites show for a link: the title, the lead and the site name.
+function preview({ title = 'Untitled', lead = '' }, crumbs) {
+  const site = crumbs[0]?.label
+  return [
+    `<meta property="og:type" content="article">`,
+    `<meta property="og:title" content="${escape(title)}">`,
+    `<meta property="og:description" content="${escape(plain(lead))}">`,
+    site && `<meta property="og:site_name" content="${escape(site)}">`,
+    `<meta name="twitter:card" content="summary">`,
+  ].filter(Boolean).join('\n')
 }
 
 function topBar(crumbs) {

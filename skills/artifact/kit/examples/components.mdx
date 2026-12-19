@@ -9,7 +9,7 @@ links:
 ---
 
 <Stats>
-  <Stat value="9" label="components" />
+  <Stat value="10" label="components" />
   <Stat value="8" label="Markdown structures" />
   <Stat value="1" label="HTML file for each page" />
 </Stats>
@@ -58,11 +58,27 @@ A numbered list gives steps in order. Each step starts with a verb.
 3. Wait 15 s at most, then send the build to any server.
 4. Push only the layers that changed.
 
-A timeline gives dated events, such as an incident. A tone colors the dot.
+A task list tracks work. The writer of the page updates the marks. A reader cannot tick them.
+
+- [x] Measure the cache misses
+- [v] Send each build to its warm server
+  - [x] Record the last server of each group
+  - [v] Wait 15 s for a busy server
+  - [ ] Show the server on the build page
+- [ ] Push only the changed layers
+
+A timeline gives dated events, such as an incident. A tone colors the dot. A branch holds the steps of one event.
 
 <Timeline>
   <Event time="10:02" title="Alert">Build queue over 200.</Event>
-  <Event time="10:09" title="Cause found" tone="warn">The proxy buffers each push on its own disk.</Event>
+  <Event time="10:09" title="Cause found" tone="warn">
+    The proxy buffers each push on its own disk.
+    <Timeline>
+      <Event time="10:12" title="Checked the registry">Its disk had 4 GB free.</Event>
+      <Event time="10:18" title="Checked the proxy" tone="warn">Each push wrote a 2 GB buffer file.</Event>
+      <Event time="10:24" title="Found the setting" tone="bad">proxy_request_buffering was on.</Event>
+    </Timeline>
+  </Event>
   <Event time="10:31" title="Disk full" tone="bad">Pushes failed.</Event>
   <Event time="10:44" title="Fixed" tone="ok">Buffering is off. The queue drained in 12 minutes.</Event>
 </Timeline>
@@ -73,11 +89,22 @@ A timeline gives dated events, such as an incident. A tone colors the dot.
 1. Find the server that built this group last.
 2. Send the build to that server when it is free.
 
+- [x] Done
+- [v] In progress
+- [ ] To do
+
 <Timeline>
   <Event time="10:02" title="Alert">Build queue over 200.</Event>
-  <Event time="10:31" title="Disk full" tone="bad">Pushes failed.</Event>
+  <Event time="10:09" title="Cause found" tone="warn">
+    The proxy buffers each push on its own disk.
+    <Timeline>
+      <Event time="10:12" title="Checked the registry">Its disk had 4 GB free.</Event>
+    </Timeline>
+  </Event>
 </Timeline>
 ```
+
+A `Timeline` inside an `Event` is a branch, as in a git graph. Its lane takes the tone of the event.
 
 </Details>
 
@@ -205,6 +232,26 @@ A line chart shows a trend over time.
 
 <Chart type="line" unit="builds" labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]} values={[2610, 2790, 2840, 2750, 2980, 1240, 1110]} caption="Builds each day in one week." />
 
+A stacked bar shows the parts of a total. The tooltip adds the total.
+
+<Chart type="bar" stacked unit="s" labels={["Mon", "Tue", "Wed", "Thu", "Fri"]} series={[{ name: "Pull", values: [60, 55, 70, 50, 65] }, { name: "Build", values: [180, 160, 210, 150, 190] }, { name: "Push", values: [90, 70, 110, 60, 80] }]} caption="Median build time by step." />
+
+An area chart shows a size over time. Stacked, it shows the parts of the size.
+
+<Chart type="area" stacked unit="GB" labels={["Jan", "Feb", "Mar", "Apr", "May", "Jun"]} series={[{ name: "Images", values: [120, 140, 170, 190, 230, 260] }, { name: "Cache", values: [40, 60, 70, 90, 95, 110] }]} caption="Registry size by month." />
+
+A quadrant places items on 2 axes, such as effort and value.
+
+<Quadrant x={["Low effort", "High effort"]} y={["Low value", "High value"]} quadrants={["Do now", "Plan", "Skip", "Later"]} points={[{ label: "Warm servers", x: 0.25, y: 0.85, tone: "ok" }, { label: "Layer cache", x: 0.7, y: 0.75 }, { label: "New proxy", x: 0.8, y: 0.3, tone: "warn" }, { label: "Log trim", x: 0.2, y: 0.2 }]} caption="Each idea by effort and value." />
+
+`Compare` shows a result as before and after. The change is green when it goes the better way and red when it does not.
+
+<Compare>
+  <Change label="Median build time" before={290} after={130} unit="s" />
+  <Change label="Bytes pushed for each build" before={1800} after={240} unit="MB" />
+  <Change label="Builds each day" before={2750} after={2600} better="higher" />
+</Compare>
+
 <Details summary="Source">
 
 ```mdx
@@ -217,7 +264,24 @@ A line chart shows a trend over time.
   caption="The plan is an estimate." />
 
 <Chart type="line" unit="builds" labels={["Mon", "Tue"]} values={[2610, 2790]} />
+
+<Chart type="bar" stacked unit="s" labels={["Mon", "Tue"]}
+  series={[{ name: "Pull", values: [60, 55] }, { name: "Build", values: [180, 160] }]} />
+
+<Chart type="area" stacked unit="GB" labels={["Jan", "Feb"]}
+  series={[{ name: "Images", values: [120, 140] }, { name: "Cache", values: [40, 60] }]} />
+
+<Quadrant x={["Low effort", "High effort"]} y={["Low value", "High value"]}
+  quadrants={["Do now", "Plan", "Skip", "Later"]}
+  points={[{ label: "Warm servers", x: 0.25, y: 0.85, tone: "ok" }]} />
+
+<Compare>
+  <Change label="Median build time" before={290} after={130} unit="s" />
+  <Change label="Builds each day" before={2750} after={2600} better="higher" />
+</Compare>
 ```
+
+Under each Pele chart, "Data" opens a table of its exact values. Set `status` in the frontmatter, such as `status: review`, to show a tag first in the meta line.
 
 </Details>
 
@@ -298,7 +362,7 @@ stateDiagram-v2
 ```
 ````
 
-The tones are `ok`, `warn`, `bad`, `info` and `muted`. Pele also draws sankey, pie, quadrant, class and ER diagrams. See the catalog for when to use each.
+The tones are `ok`, `warn`, `bad`, `info` and `muted`. Pele also draws sankey, pie, class and ER diagrams. See the catalog for when to use each.
 
 </Details>
 
@@ -328,6 +392,10 @@ A diff shows a change.
 +proxy_request_buffering off;
 ```
 
+A GitHub permalink alone on a line becomes the lines it points to, with a link back. It must name a commit, and the repository must be public.
+
+https://github.com/tanmoysrt/dot/blob/98e16fd/lib/dotkit/hook/handback.py#L60-L69
+
 <Details summary="Source">
 
 ````mdx
@@ -335,6 +403,8 @@ A diff shows a change.
 def pick_server(group, servers):
     ...
 ```
+
+https://github.com/tanmoysrt/dot/blob/98e16fd/lib/dotkit/hook/handback.py#L60-L69
 ````
 
 </Details>

@@ -30,8 +30,10 @@ async function main() {
   const source = readFileSync(file, 'utf8')
   const result = await compile(source)
   const { errors, warnings } = check(source, result)
-  for (const warning of warnings) console.warn(`warning: ${file}: ${warning}`)
-  for (const error of errors) console.error(`error: ${file}: ${error}`)
+  // "page.mdx:14: text" when the finding has a line, so an editor or an agent can jump to it.
+  const where = (finding) => (/^\d+: /.test(finding) ? `${file}:${finding}` : `${file}: ${finding}`)
+  for (const warning of warnings) console.warn(`warning: ${where(warning)}`)
+  for (const error of errors) console.error(`error: ${where(error)}`)
   if (action === 'check') {
     if (!errors.length && !warnings.length) console.log(`${file}: no findings`)
     process.exit(errors.length ? 1 : 0)

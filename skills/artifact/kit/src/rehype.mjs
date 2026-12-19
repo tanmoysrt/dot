@@ -16,12 +16,53 @@ export function rehypeArtifact() {
         parent.children[index] = elements(node)[0]
         return 'skip'
       }
+      if (node.tagName === 'li') taskItem(node, parent)
       if (node.tagName === 'table' && parent && index !== undefined) {
         parent.children[index] = wrapTable(node)
         return 'skip'
       }
     })
   }
+}
+
+// A task list item: "- [ ]" to do, "- [v]" in progress, "- [x]" done. GFM knows only the first and
+// the last, so "[v] " is read here from the start of the text. The mark is a read-only icon: the
+// writer of the page updates it, not the reader.
+const TASKS = { todo: 'To do', doing: 'In progress', done: 'Done' }
+
+function taskItem(item, list) {
+  const box = item.children.find((child) => child.tagName === 'input') || elements(item)[0]?.children?.find((child) => child.tagName === 'input')
+  let state = box ? (box.properties.checked ? 'done' : 'todo') : null
+  const first = firstText(item)
+  if (!state && first && /^\[[vV]\]\s/.test(first.value)) {
+    state = 'doing'
+    first.value = first.value.replace(/^\[[vV]\]\s+/, '')
+  }
+  if (!state) return
+  removeNode(item, box)
+  addClass(item, 'task-list-item')
+  addClass(item, state)
+  if (list) addClass(list, 'contains-task-list')
+  const mark = { type: 'element', tagName: 'span', properties: { className: ['task', state], role: 'img', ariaLabel: TASKS[state] }, children: [] }
+  const holder = item.children.find((child) => child.tagName === 'p') || item
+  while (holder.children[0]?.type === 'text' && !holder.children[0].value.trim()) holder.children.shift()
+  if (holder.children[0]?.type === 'text') holder.children[0].value = holder.children[0].value.replace(/^\s+/, '')
+  holder.children.unshift(mark)
+}
+
+function firstText(node) {
+  for (const child of node.children || []) {
+    if (child.type === 'text' && child.value.trim()) return child
+    const found = child.type === 'element' && child.tagName !== 'input' ? firstText(child) : null
+    if (found) return found
+  }
+  return null
+}
+
+function removeNode(node, target) {
+  if (!target) return
+  node.children = (node.children || []).filter((child) => child !== target)
+  for (const child of node.children) if (child.type === 'element') removeNode(child, target)
 }
 
 // A table scrolls inside its own box. A table of 4 or more columns gets "wide": on a phone its
@@ -47,7 +88,7 @@ function elements(node) {
 
 function addClass(node, name) {
   const current = node.properties.className || []
-  node.properties.className = [...(Array.isArray(current) ? current : [current]), name]
+  node.properties.className = [...new Set([...(Array.isArray(current) ? current : [current]), name])]
   delete node.properties.align
 }
 

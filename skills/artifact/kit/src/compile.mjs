@@ -7,11 +7,13 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import { components } from './components.mjs'
+import { embedPermalinks } from './permalink.mjs'
 import { rehypeArtifact } from './rehype.mjs'
 
-export async function compile(source) {
+// fetchText reads a GitHub file for a permalink. A test passes its own.
+export async function compile(source, { fetchText } = {}) {
   const used = { languages: new Set(), zoom: false }
-  const module = await evaluate(source, {
+  const module = await evaluate(await embedPermalinks(source, fetchText), {
     ...runtime,
     baseUrl: import.meta.url,
     remarkPlugins: [remarkGfm, remarkFrontmatter, remarkMdxFrontmatter],

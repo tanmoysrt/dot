@@ -3,30 +3,24 @@ import { render } from 'pele'
 
 const WIDE = 640
 const NARROW = 334
-const CHART_HEIGHT = 280
 let count = 0
 
-export function renderDiagram(source, label) {
+// source is the Mermaid text, or a function of the width for a diagram that takes its size from
+// its text, such as a quadrant chart. reshape changes the SVG of each render.
+export function renderDiagram(source, label, reshape = (svg) => svg) {
   count += 1
-  const wide = fit(source.trim(), `d${count}w-`, WIDE)
+  const text = (width) => (typeof source === 'function' ? source(width) : source).trim()
+  const wide = reshaped(fit(text(WIDE), `d${count}w-`, WIDE), reshape)
   let html = frame(wide, WIDE, '')
   if (wide.width > NARROW + 40) {
-    const narrow = fit(source.trim(), `d${count}n-`, NARROW)
+    const narrow = reshaped(fit(text(NARROW), `d${count}n-`, NARROW), reshape)
     html = frame(wide, WIDE, 'wide-only') + frame(narrow.width < wide.width * 0.9 ? narrow : wide, NARROW, 'narrow')
   }
   return { html, label }
 }
 
-// Builds the Pele text for a chart: bar, line, or hbar (horizontal bars) with one or more series.
-export function chartSource({ type, title, labels, series, unit }) {
-  const quote = (value) => `"${String(value).replace(/"/g, "'")}"`
-  // A fixed height keeps a chart about as tall as a paragraph block, not a full screen.
-  const lines = ['---', 'config:', '  xyChart:', `    height: ${CHART_HEIGHT}`, '---', type === 'hbar' ? 'xychart horizontal' : 'xychart']
-  if (title) lines.push(`  title ${quote(title)}`)
-  lines.push(`  x-axis [${labels.map(quote).join(', ')}]`)
-  if (unit) lines.push(`  y-axis ${quote(unit)}`)
-  for (const line of series) lines.push(`  ${type === 'line' ? 'line' : 'bar'} [${line.values.join(', ')}]`)
-  return lines.join('\n')
+function reshaped(result, reshape) {
+  return { ...result, svg: reshape(result.svg) }
 }
 
 function frame(result, target, className) {

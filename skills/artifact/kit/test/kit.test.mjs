@@ -106,6 +106,101 @@ test('a title over 50 characters or a lead over 120 characters is an error, and 
   assert.match(errors, /lead has 121 characters/)
 })
 
+test('a chart whose values do not match its labels stops the build, so it cannot draw NaN bars', async () => {
+  await assert.rejects(build('<Chart type="hbar" labels={["a", "b"]} values={[1]} />\n'), /has 1 values for 2 labels/)
+  await assert.rejects(build('<Chart type="bar" labels={["a"]} values={["many"]} />\n'), /not a number/)
+  const { body } = await build('<Chart type="bar" unit="s" labels={["a", "b"]} values={[1200, 3]} />\n')
+  assert.match(body, /<details class="data"><summary>Data<\/summary>[\s\S]*Value \(s\)<\/th>[\s\S]*<td>a<\/td><td class="num">1,200<\/td>/, 'a Pele chart folds its exact values')
+})
+
+test('a finding gives its source line, and CSS inside a code example is not a finding', async () => {
+  const long = `---\ntitle: Test page\nlead: ${'l'.repeat(121)}\n---\n\n`
+  assert.match(check(long, await compile(long)).errors.join('\n'), /^3: the lead has 121 characters/m)
+  const { findings } = await build('Text.\n\n```html\n<p style="color: red">x</p>\n```\n\nA long dash — here.\n')
+  assert.deepEqual(findings.warnings, ['12: an em dash. Use a period or a comma'])
+})
+
+test('the status shows first in the meta line with its tone, an unknown status is an error, and the page has link preview tags', async () => {
+  const head = '---\ntitle: Test page\nlead: A short lead.\nstatus: done\n---\n\n'
+  const result = await compile(head)
+  const html = page({ ...result, crumbs: [{ label: 'sites.example', href: '/' }] })
+  assert.match(html, /<p class="meta"><span class="tag ok">Done<\/span> · /)
+  assert.match(html, /<meta property="og:title" content="Test page">/)
+  assert.match(html, /<meta property="og:site_name" content="sites.example">/)
+  const wrong = head.replace('done', 'shipped')
+  assert.match(check(wrong, await compile(wrong)).errors.join('\n'), /status "shipped" is not known/)
+})
+
+test('a change gets the ok tone when it goes the better way and the bad tone when it does not', async () => {
+  const { body } = await build('<Compare>\n  <Change label="Build" before={290} after={130} unit="s" />\n  <Change label="Builds" before={3000} after={2700} better="higher" />\n</Compare>\n')
+  assert.match(body, /290 s<\/span>[\s\S]*?<b>130 s<\/b>[\s\S]*?<span class="tag ok">−55%<\/span>/)
+  assert.match(body, /<span class="tag bad">−10%<\/span>/)
+})
+
+test('a GitHub permalink alone on a line becomes its lines of code with a link back, and one inside a code block stays text', async () => {
+  const link = 'https://github.com/frappe/press/blob/5e1f2c9/press/build.py#L2-L3'
+  const asked = []
+  const fetchText = async (raw) => { asked.push(raw); return 'one\n    def build():\n        return 1\nfour' }
+  const { body } = await compile(`${HEAD}${link}\n\n\`\`\`text\n${link}\n\`\`\`\n`, { fetchText })
+  assert.deepEqual(asked, ['https://raw.githubusercontent.com/frappe/press/5e1f2c9/press/build.py'])
+  assert.match(body, /<div class="code-title"><a href="https:\/\/github.com\/frappe\/press\/blob\/5e1f2c9\/press\/build.py#L2-L3">press\/press\/build.py#L2-L3<\/a><\/div>/)
+  assert.match(body, /<code class="language-py">def build\(\):\n    return 1<\/code>/, 'the lines are dedented')
+  assert.match(body, /<code class="language-text">https:\/\/github.com/, 'a link inside a code block is not embedded')
+  await assert.rejects(compile(`${HEAD}${link}\n`, { fetchText: async () => { throw new Error('GitHub returned 404') } }), /404/)
+})
+
+test('a task list shows to do, in progress and done as read-only marks', async () => {
+  const { body } = await build('- [ ] Write the plan\n- [v] Build the kit\n- [x] Ship it\n')
+  assert.match(body, /<ul class="contains-task-list">/)
+  assert.match(body, /<li class="task-list-item todo"><span class="task todo" role="img" aria-label="To do"><\/span>Write the plan<\/li>/)
+  assert.match(body, /<li class="task-list-item doing"><span class="task doing" role="img" aria-label="In progress"><\/span>Build the kit<\/li>/)
+  assert.match(body, /<li class="task-list-item done"><span class="task done" role="img" aria-label="Done"><\/span>Ship it<\/li>/)
+  assert.doesNotMatch(body, /<input/, 'no checkbox that a reader could think they can tick')
+  const nested = await build('- [v] Build the kit\n  - [x] Write the CSS\n  - [ ] Write the tests\n')
+  assert.match(nested.body, /aria-label="In progress"><\/span>Build the kit\n<ul class="contains-task-list">\n<li class="task-list-item done"><span class="task done"[^>]*><\/span>Write the CSS<\/li>/)
+})
+
+test('a stacked bar splits each bar into its series by share, and the data table adds the total', async () => {
+  const { body } = await build('<Chart type="bar" stacked labels={["a", "b"]} series={[{ name: "x", values: [1, 2] }, { name: "y", values: [3, 2] }]} />\n')
+  const wide = body.match(/<div class="wide-only">[\s\S]*?<\/svg>/)[0]
+  const groups = [...wide.matchAll(/<g class="pele-series pele-bars pele-stack" fill="var\(--pele-series-(\d)\)">([\s\S]*?)<\/g>/g)]
+  assert.deepEqual(groups.map((group) => group[1]), ['1', '2'], 'one group for each series, in its color')
+  const heights = groups.map((group) => [...group[2].matchAll(/height="([\d.]+)"/g)].map((match) => Number(match[1])))
+  assert.ok(Math.abs(heights[1][0] / heights[0][0] - 3) < 0.01, 'label a: y is 3 times x')
+  assert.ok(Math.abs(heights[1][1] / heights[0][1] - 1) < 0.01, 'label b: y equals x')
+  assert.match(body, /Total<\/th>[\s\S]*<td>a<\/td><td class="num">1<\/td><td class="num">3<\/td><td class="num">4<\/td>/)
+  await assert.rejects(build('<Chart type="line" stacked labels={["a"]} values={[1]} />\n'), /Use type="area"/)
+  await assert.rejects(build('<Chart type="area" labels={["a"]} values={[-1]} />\n'), /no negative value/)
+})
+
+test('an area chart fills under each line from zero, and a stacked one fills between the lines', async () => {
+  const { body } = await build('<Chart type="area" stacked labels={["a", "b"]} series={[{ name: "x", values: [10, 20] }, { name: "y", values: [5, 5] }]} />\n')
+  const wide = body.match(/<div class="wide-only">[\s\S]*?<\/svg>/)[0]
+  assert.equal((wide.match(/<path class="pele-area"/g) || []).length, 2)
+  assert.match(wide, /<g class="pele-areas stacked">/)
+  assert.match(wide, />0<\/text>/, 'the value axis starts at 0')
+})
+
+test('a quadrant puts its quadrants in reading order and colors a point by its tone', async () => {
+  const { body } = await build('<Quadrant x={["Low", "High"]} y={["Low", "High"]} quadrants={["TL", "TR", "BL", "BR"]} points={[{ label: "P", x: 0.2, y: 0.9, tone: "ok" }]} />\n')
+  const wide = body.match(/<div class="wide-only">[\s\S]*?<\/svg>/)[0]
+  const box = (name) => wide.match(new RegExp(`<rect x="([\\d.]+)" y="([\\d.]+)"[^>]*/><text[^>]*>${name}<`)).slice(1).map(Number)
+  assert.ok(box('TL')[0] < box('TR')[0] && box('TL')[1] < box('BL')[1], 'TL is top left')
+  assert.ok(box('BR')[0] > box('BL')[0] && box('BR')[1] > box('TR')[1], 'BR is bottom right')
+  assert.match(wide, /<circle class="pele-point ok"/)
+  await assert.rejects(build('<Quadrant x={["a", "b"]} y={["c", "d"]} points={[{ label: "P", x: 2, y: 0 }]} />\n'), /from 0 to 1/)
+})
+
+test('a timeline inside an event is a branch with a curve out and a curve back, and a branch cannot hold a branch', async () => {
+  const branch = (inner) => `<Timeline>\n  <Event time="10:09" title="Cause" tone="warn">\n    Text.\n    <Timeline>\n      <Event time="10:12" title="Step">Done.${inner}</Event>\n    </Timeline>\n  </Event>\n</Timeline>\n`
+  const { body } = await build(branch(''))
+  assert.match(body, /<li class="warn"><time>10:09<\/time><i><\/i><div class="event"><b>Cause<\/b><div class="event-text"><p>Text.<\/p><\/div><div class="branch">/)
+  assert.match(body, /<svg class="curve out"[\s\S]*<ol class="timeline sub"><li><i><\/i><div class="event"><b><time>10:12<\/time>Step<\/b>[\s\S]*<\/ol><span><svg class="curve in"/)
+  const ids = [...body.matchAll(/linearGradient id="([^"]+)"/g)].map((match) => match[1])
+  assert.equal(new Set(ids).size, 2, 'each curve has its own gradient id')
+  await assert.rejects(build(branch('<Timeline><Event time="1" title="x">y</Event></Timeline>')), /cannot hold another branch/)
+})
+
 test('a page without a lead is an error', async () => {
   const result = await compile('---\ntitle: Test\n---\n\nText.\n')
   assert.match(check('', result).errors.join('\n'), /no lead/)
