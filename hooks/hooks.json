@@ -5,7 +5,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" exclude-tmp; echo 'Before you start a task, find the dot skill that fits it in this list and load it with the Skill tool (dot:<name>). A dot skill comes before any other skill that also fits, including built-in and Anthropic skills. If no skill fits, continue. Slash skills start only when the user types them. Do not use a git worktree, also not for a subagent. When the main checkout cannot be used, ask the user first.'; python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" index"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" exclude-tmp; echo 'Before you start a task, find the dot skill that fits it in this list and load it with the Skill tool (dot:<name>). A dot skill comes before any other skill that also fits, including built-in and Anthropic skills. If no skill fits, continue. Slash skills start only when the user types them. Do not use a git worktree, also not for a subagent. When the main checkout cannot be used, ask the user first. After a compaction, load again each dot skill that was in use before you continue.'; python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" index"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" hook compact",
+            "timeout": 10
           }
         ]
       }
@@ -17,6 +27,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" hook route",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" hook principles",
+            "timeout": 10
           }
         ]
       }
@@ -27,6 +42,18 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" hook handback",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/dotkit\" hook principles",
             "timeout": 10
           }
         ]

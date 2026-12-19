@@ -9,6 +9,8 @@ QUOTED = re.compile(r'"([^"]+)"')
 # Only dot: names count. A built-in or other skill with the same short name, such as simplify, is not the dot skill.
 SKILL_NAME = re.compile(r'"skill":\s*"dot:([a-z0-9-]+)"')
 SLASH_NAME = re.compile(r"<command-name>/dot:([a-z0-9-]+)")
+# Text that a compaction line holds. is_compaction checks the parsed entry, since a message can also hold this text.
+COMPACTED = '"compact_boundary"'
 PASTED = re.compile(r"<pasted_content[^>]*>.*?</pasted_content[^>]*>", re.S)
 # Trigger words that past prompts also used for other kinds of requests, such as "show me changes per group", "keep doing"
 # to mean "continue", or "what is MT/s" as a quick question. They stay in the descriptions for the model to read.
@@ -85,14 +87,34 @@ def is_asked(text, phrase, pattern):
 
 
 def loaded_skills(transcript_path):
-    """dot skills that the session loaded, by a Skill call or a slash command. Only lines that can hold one are parsed."""
+    """dot skills whose text is in the context: loaded by a Skill call or a slash command since the last compaction. Only
+    lines that can hold one are parsed."""
     if not transcript_path:
         return set()
+    loaded = set()
     try:
         with open(transcript_path, errors="ignore") as file:
-            return {name for line in file for name in skill_names(line)}
+            for line in file:
+                loaded = set() if is_compaction(line) else loaded | set(skill_names(line))
     except OSError:
         return set()
+    return loaded
+
+
+def is_compaction(line):
+    """True for the transcript line that a compaction writes. Skill text from the lines above it is not in the context."""
+    if COMPACTED not in line:
+        return False
+    entry = parse(line)
+    return entry.get("type") == "system" and entry.get("subtype") == "compact_boundary"
+
+
+def parse(line):
+    """The entry of a transcript line, or {} for a line that is cut, such as the last line while it is written."""
+    try:
+        return json.loads(line)
+    except ValueError:
+        return {}
 
 
 def skill_names(line):
