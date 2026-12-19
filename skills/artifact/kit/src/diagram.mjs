@@ -14,7 +14,8 @@ export function renderDiagram(source, label, reshape = (svg) => svg) {
   let html = frame(wide, WIDE, '')
   if (wide.width > NARROW + 40) {
     const narrow = reshaped(fit(text(NARROW), `d${count}n-`, NARROW), reshape)
-    html = frame(wide, WIDE, 'wide-only') + frame(narrow.width < wide.width * 0.9 ? narrow : wide, NARROW, 'narrow')
+    const mobile = narrow.width < wide.width * 0.9 ? narrow : { ...wide, svg: wide.svg.replaceAll(`d${count}w-`, `d${count}n-`) }
+    html = frame(wide, WIDE, 'wide-only') + frame(mobile, NARROW, 'narrow')
   }
   return { html, label }
 }

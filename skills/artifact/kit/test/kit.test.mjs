@@ -231,9 +231,14 @@ test('a walkthrough stops the build when a step does not fit its figure', async 
   await assert.rejects(build(cells), /Step 2: cells has 2 values, the Cells size is 3/)
   const pointer = '<Walkthrough>\n<Cells size={3} />\n<Step cells="_ _ _">a</Step>\n<Step cells="_ _ _" pointers="next:3">b</Step>\n</Walkthrough>\n'
   await assert.rejects(build(pointer), /pointer "next:3"/)
+  await assert.rejects(build(pointer.replace('next:3', 'next:')), /pointer "next:"/)
+  await assert.rejects(build(pointer.replace('next:3', 'next:1.5')), /pointer "next:1.5"/)
+  await assert.rejects(build(pointer.replace('pointers="next:3"', 'range="..2"')), /range "\.\.2"/)
+  await assert.rejects(build(pointer.replace('pointers="next:3"', 'range="0.."')), /range "0\.\."/)
   const hbar = '<Walkthrough>\n<Chart type="hbar" labels={["a", "b"]} values={[1, 2]} />\n<Step range="a">a</Step>\n<Step range="b">b</Step>\n</Walkthrough>\n'
   await assert.rejects(build(hbar), /hbar chart cannot show a step range/)
   await assert.rejects(build('<Walkthrough>\n<Cells size={3} />\n<Step cells="_ _ _">a</Step>\n</Walkthrough>\n'), /2 or more <Step>/)
+  await assert.rejects(build('<Quadrant x={["a", "b"]} y={["c", "d"]} points={[{ label: "P", x: "", y: 0.5 }]} />\n'), /from 0 to 1/)
 })
 
 test('a step links to its code at the commit of the walkthrough source', async () => {

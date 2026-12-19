@@ -22,9 +22,11 @@
     const bar = document.createElement('div')
     bar.className = 'walk-bar'
     const button = document.createElement('button')
+    button.type = 'button'
     button.className = 'walk-play'
     const segments = steps.map((step, i) => {
       const segment = document.createElement('button')
+      segment.type = 'button'
       segment.className = 'walk-segment'
       segment.setAttribute('aria-label', `Step ${i + 1} of ${steps.length}`)
       segment.append(document.createElement('i'))
@@ -104,9 +106,9 @@
       const copyNodes = copy.querySelectorAll('.pele-node[data-id]')
       nodes.forEach((node, i) => { node.box = nodeBox(copyNodes[i]) })
       const copyPaths = [...copy.querySelectorAll('.pele-edge')].map((edge) => edge.querySelector('path:not(.pele-marker)'))
-      if (!shown) copy.parentNode.remove()
       edges = [...svg.querySelectorAll('.pele-edge')].map((edge, i) => {
         const path = copyPaths[i]
+        if (!path) return null
         const length = path.getTotalLength()
         return {
           edge, d: path.getAttribute('d'), length,
@@ -114,7 +116,8 @@
           to: nearest(nodes, path.getPointAtLength(length)),
           label: svg.querySelector(`.pele-edge-label[data-id="${CSS.escape(edge.dataset.id || '')}"]`),
         }
-      })
+      }).filter(Boolean)
+      if (!shown) copy.parentNode.remove()
     }
     let flow = null
     return {
@@ -169,10 +172,21 @@
   function sequenceView(svg) {
     for (const actor of svg.querySelectorAll('.pele-node')) actor.classList.add('on')
     const order = [...svg.querySelectorAll('.pele-message, .pele-note')].map((part) => part.dataset.id).sort((a, b) => a.slice(1) - b.slice(1))
+    let lengths = null
+    const measureLengths = () => {
+      const shown = svg.getBoundingClientRect().width > 0
+      const copy = shown ? svg : offScreen(svg)
+      lengths = new Map([...copy.querySelectorAll('.pele-message')].map((part) => {
+        const path = part.querySelector('path:not(.pele-marker)')
+        return [part.dataset.id, path ? path.getTotalLength() : 0]
+      }))
+      if (!shown) copy.parentNode.remove()
+    }
     let flow = null
     return {
       apply({ show }, playing) {
-        const on = new Set((show || '').split(/[\s,]+/).filter(Boolean).map((number) => order[Number(number) - 1]))
+        if (!lengths) measureLengths()
+        const on = new Set((show || '').split(/[\s,]+/).filter(Boolean).map((number) => order[Number(number) - 1]).filter(Boolean))
         svg.classList.toggle('walk-lit', on.size > 0)
         flow?.remove()
         flow = document.createElementNS(NS, 'g')
@@ -181,7 +195,7 @@
           const lit = on.has(part.dataset.id)
           part.classList.toggle('on', lit)
           const path = lit && !still && part.classList.contains('pele-message') && part.querySelector('path:not(.pele-marker)')
-          if (path) flow.append(...dots(path.getAttribute('d'), path.getTotalLength()))
+          if (path) flow.append(...dots(path.getAttribute('d'), lengths.get(part.dataset.id) || 0))
         }
         svg.querySelector('.pele-edges')?.parentNode.append(flow)
         if (playing) svg.unpauseAnimations()

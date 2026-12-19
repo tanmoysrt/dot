@@ -149,16 +149,24 @@ function cellValues(cells, size, where) {
 
 function cellPointers(pointers, size) {
   return String(pointers || '').trim().split(/\s+/).filter(Boolean).map((pointer) => {
-    const [name, at] = pointer.split(':')
-    if (!(Number(at) >= 0 && Number(at) < size)) throw new Error(`pointer "${pointer}": give name:cell, with a cell from 0 to ${size - 1}`)
-    return [name, Number(at)]
+    const parts = pointer.split(':')
+    const [name, at] = parts
+    const cell = Number(at)
+    if (parts.length !== 2 || !name || !at || !Number.isInteger(cell) || cell < 0 || cell >= size) {
+      throw new Error(`pointer "${pointer}": give name:cell, with a cell from 0 to ${size - 1}`)
+    }
+    return [name, cell]
   })
 }
 
 function cellRange(range, size) {
   if (range === undefined || range === null || range === '') return [-1, -1]
-  const [from, to = from] = String(range).split('..').map(Number)
-  if (!(from >= 0 && to >= from && to < size)) throw new Error(`range "${range}": give first..last cells from 0 to ${size - 1}`)
+  const parts = String(range).split('..')
+  const [fromText, toText = fromText] = parts
+  const [from, to] = [Number(fromText), Number(toText)]
+  if (parts.length > 2 || !fromText || !toText || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to >= size) {
+    throw new Error(`range "${range}": give first..last cells from 0 to ${size - 1}`)
+  }
   return [from, to]
 }
 
@@ -226,7 +234,7 @@ function Quadrant({ x, y, quadrants = [], points = [], title, caption }) {
   if (![x, y].every((axis) => Array.isArray(axis) && axis.length === 2)) fail('x and y each take 2 names: the low end and the high end')
   if (!points.length) fail('it has no points')
   for (const point of points) {
-    if (![point.x, point.y].every((value) => Number.isFinite(Number(value)) && value >= 0 && value <= 1)) fail(`the point "${point.label}" needs x and y from 0 to 1`)
+    if (![point.x, point.y].every((value) => isFiniteNumber(value) && Number(value) >= 0 && Number(value) <= 1)) fail(`the point "${point.label}" needs x and y from 0 to 1`)
     if (point.tone && !TONES.includes(point.tone)) fail(`the point "${point.label}" has the tone "${point.tone}". Use ${TONES.join(', ')}`)
   }
   return diagramFigure(renderDiagram(quadrantSource({ x, y, quadrants, points }), name), caption)
@@ -241,7 +249,7 @@ function checkChart({ type, labels, lines, marked, stacked, name }) {
   for (const line of lines) {
     const count = Array.isArray(line.values) ? line.values.length : 0
     if (count !== labels.length) fail(`${line.name ? `the series "${line.name}" has` : 'it has'} ${count} values for ${labels.length} labels`)
-    if (!line.values.every((value) => value !== '' && value !== null && Number.isFinite(Number(value)))) fail(`a value is not a number: ${line.values.join(', ')}`)
+    if (!line.values.every(isFiniteNumber)) fail(`a value is not a number: ${line.values.join(', ')}`)
   }
   const negative = lines.some((line) => line.values.some((value) => Number(value) < 0))
   if (negative && (stacked || type === 'area')) fail('a stacked or area chart takes no negative value')
@@ -303,6 +311,10 @@ function diagramFigure(svg, caption, legend = null, data = null, table = null) {
 // "+12" or "−55", with a true minus sign.
 function signed(number) {
   return number > 0 ? `+${number.toLocaleString('en-US')}` : number < 0 ? `−${Math.abs(number).toLocaleString('en-US')}` : '0'
+}
+
+function isFiniteNumber(value) {
+  return value !== '' && value !== null && typeof value !== 'boolean' && Number.isFinite(Number(value))
 }
 
 function parseMeta(meta = '') {

@@ -99,7 +99,9 @@
     if (picture.tagName === 'IMG') return picture.cloneNode()
     const box = document.createElement('div')
     box.className = 'diagram large'
-    box.append((picture.querySelector('.wide-only svg') || picture.querySelector('svg')).cloneNode(true))
+    const copy = (picture.querySelector('.wide-only svg') || picture.querySelector('svg')).cloneNode(true)
+    copy.querySelector('.chart-band')?.remove()
+    box.append(copy)
     return box
   }
 
@@ -111,7 +113,7 @@
     const now = nav.querySelector('summary span')
     const head = document.querySelector('.head')
     const links = [...nav.querySelectorAll('a')]
-    const targets = links.map((link) => document.getElementById(link.hash.slice(1)))
+    const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
     const wide = matchMedia('(min-width: 1240px)')
     const fit = () => { list.open = wide.matches }
     const mark = () => {
