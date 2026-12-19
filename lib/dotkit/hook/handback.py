@@ -1,4 +1,4 @@
-"""Stop a reply that hands an approved command back to the user, by the act-on-approval principle."""
+"""Stop a reply that hands an approved command or step back to the user, by the act-on-approval principle."""
 import dataclasses
 import json
 import re
@@ -15,11 +15,28 @@ HELD_SCOPE = re.compile(
     r"(do ?n.?t|no) (run|execute|fix|patch|modif|change|touch|do)|no modification|just (tell|asking|explain)|explain|wdyt|show the diff",
     re.I,
 )
-BLOCKED = re.compile(r"denied|doesn't want to proceed|gave no verdict", re.I)
-NEEDS_USER = re.compile(r"\bsudo\b|\blogin\b|\bauth\b|\bpasswd\b")
+BLOCKED = re.compile(r"denied|AccessDenied|doesn't want to proceed|gave no verdict", re.I)
+NEEDS_USER = re.compile(r"\bsudo\b|\blogin\b|\bauth\b|\bpasswd\b|\bssh-keygen\b|credentials")
+# A step only the user can do: give a secret, sign in, or act in their own browser or account.
+USER_ONLY_STEP = re.compile(
+    r"\b(api key|access key|(?:api|access) token|secret|credential|(?:your|sudo)\s+password|host key|sign(?:ed)? in|log ?in|(?:browser|chrome) extension|enroll)"
+    r"|i (?:don't|do not) have|i can(?:'t|not)",
+    re.I,
+)
+# A reply that waits for the user to do a step and report back, such as "Tell me when you have done step 1".
+HANDED_STEP = re.compile(
+    r"tell me when you(?:'ve| have)? (?:done|run|finished)|when you have (?:done|run|finished)[^.\n]*, (?:tell|send|let)"
+    r"|let me know when (?:it|you(?:'ve| have)?) (?:done|run|finish|complete)|\bthen tell me\b|send me the output"
+    r"|^\W*your steps?\b|run the steps yourself|tell me \"?done\"?",
+    re.I | re.M,
+)
+# A quote or inline code of two or more words is an example, not a step for the user. A one-word quote, such as "done",
+# stays.
+QUOTED = re.compile(r'"[^"\n]*"|“[^”\n]*”|`[^`\n]*`')
+PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
 REASON = (
-    "act-on-approval: this reply gives the user a ! command to run. No tool call was blocked in this turn, and the user did "
-    "not ask for the command. Run it yourself now. If you cannot, give the reason in one line, such as a missing key."
+    "act-on-approval: this reply gives the user a command or a step to run. No tool call was blocked in this turn, and the "
+    "user did not ask for the command. Run it yourself now. If you cannot, give the reason in one line, such as a missing key."
 )
 
 
@@ -41,12 +58,31 @@ def handback_hook():
 
 
 def hands_back(prompt, reply, blocked):
-    """True when the reply asks the user to run a ! command that the agent could run itself."""
+    """True when the reply asks the user to run a ! command or do a step that the agent could do itself."""
+    if blocked or ASKED_FOR_COMMAND.search(prompt) or HELD_SCOPE.search(prompt):
+        return False
     commands = [command for block in CODE_BLOCK.findall(reply) for command in HANDED_COMMAND.findall(block)]
     commands += INLINE_COMMAND.findall(CODE_BLOCK.sub(" ", reply))
-    if not commands or blocked or ASKED_FOR_COMMAND.search(prompt) or HELD_SCOPE.search(prompt):
+    commands = [command for command in commands if command.strip()]
+    if any(NEEDS_USER.search(command) for command in commands):
         return False
-    return not any(NEEDS_USER.search(command) for command in commands)
+    if commands:
+        return True
+    paragraphs = PARAGRAPH_BREAK.split(CODE_BLOCK.sub(" ", reply))
+    return any(handed_step(paragraph, previous) for previous, paragraph in zip([""] + paragraphs, paragraphs))
+
+
+def handed_step(paragraph, previous):
+    """True when the paragraph asks the user to do a step, and neither it nor the paragraph before it says that the step
+    needs something only the user has."""
+    if not HANDED_STEP.search(QUOTED.sub(drop_example, paragraph)):
+        return False
+    return not USER_ONLY_STEP.search(QUOTED.sub(" ", previous + "\n" + paragraph))
+
+
+def drop_example(match):
+    """Blank a quote of two or more words. Keep a one-word quote, which is often the reply the user should send."""
+    return " " if " " in match.group(0) else match.group(0)
 
 
 def last_turn(entries):

@@ -21,7 +21,7 @@ SYSTEM_TEXT = (
 )
 INTERRUPT = re.compile(r"^\[Request interrupted")
 CORRECTION = re.compile(
-    r"^\s*(nah|no\b|not\b|nope|why|wrong|dont|don't|stop|revert|undo|again|redo|nicer|better|still|isnt|isn't|cant|can't|that's not|thats not)"
+    r"^\s*(nah|no\b|not\b|nope|why|wrong|dont|don't|stop|revert\b|undo\b|again|redo|nicer|better|still|isnt|isn't|cant|can't|that's not|thats not)"
     r"|not on point|not clear|looks off|absurd|not working|didn.t work|you missed|you forgot",
     re.I,
 )
