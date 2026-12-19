@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Plan small conventional commits, then stage and show one commit at a time. Use for /dot:commit, "plan the commits", "commit message", "stage and commit" or "split into commits".
+description: Plan small conventional commits, then stage and show one commit at a time. Use for /dot:commit, "plan the commits", "commit message", "stage and commit", "lets commit", "just commit" or "split into commits".
 ---
 
 # Commit

@@ -54,6 +54,13 @@ class RouterTest(unittest.TestCase):
     def test_placeholder_matches_the_subject(self):
         self.assertEqual(self.skills("how does the fd store work"), ["how"])
 
+    def test_new_triggers_route_to_their_skill(self):
+        prompts = ("recall the cpu testing", "check https://github.com/frappe/atlas/actions/runs/5/job/6", "lets commit")
+        self.assertEqual([self.skills(text) for text in prompts], [["recall"], ["pr-comments"], ["commit"]])
+
+    def test_handover_file_path_is_not_a_handover_request(self):
+        self.assertEqual(self.skills("read .tmp/handover/route-scale.md and continue from it"), [])
+
     def test_same_name_skill_from_another_source_is_not_the_dot_skill(self):
         built_in = write_transcript([skill_call("a", "simplify")])
         dot = write_transcript([skill_call("a", "dot:simplify")])

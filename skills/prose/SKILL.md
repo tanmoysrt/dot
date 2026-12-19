@@ -21,7 +21,7 @@ Write text a new reader understands on first read. Give them clear Simplified Te
 ## Steps
 
 1. Decide the one point of the text before writing.
-2. Write the text. Follow [rules.md](references/rules.md). For a README or a page in a docs folder, also follow [docs.md](references/docs.md).
+2. Write the text. Follow [rules.md](references/rules.md). For a README or a page in a docs folder, read [docs.md](references/docs.md) before you write.
 3. Run `dotkit lint prose <file>`, or `dotkit lint prose --stdin` for text outside a file.
 4. Fix each finding. Read each sentence again and cut words that do no work.
 5. For a long or important text, ask Codex Luna after your own pass: `dotkit review --text <files>`. It skips when Codex is not available.

@@ -1,6 +1,6 @@
 ---
 name: recall
-description: Find a past Claude Code, Codex or pi session and what was found or decided in it. Use for /dot:recall, "find the conversation where", "do you remember", "what did we find last time", "the session where we" or "which app was it". Not for the current session.
+description: Find a past Claude Code, Codex or pi session and what was found or decided in it. Use for /dot:recall, "recall", "find the conversation where", "do you remember", "what did we find last time", "the session where we" or "which app was it". Not for the current session.
 ---
 
 # Recall
