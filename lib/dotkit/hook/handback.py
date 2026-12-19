@@ -8,7 +8,8 @@ from dotkit.sessions import read_entries
 
 HANDED_COMMAND = re.compile(r"^\s*!\s?(\S.*)$", re.M)
 CODE_BLOCK = re.compile(r"```[^\n]*\n(.*?)```", re.S)
-INLINE_COMMAND = re.compile(r"(?<!`)`!\s?([^`\n]+)`")
+# A ! command in inline code. `![alt](file.png)` is Markdown image syntax and `!=` is an operator, not commands.
+INLINE_COMMAND = re.compile(r"(?<!`)`!\s?(?![\[=])([^`\n]+)`")
 ASKED_FOR_COMMAND = re.compile(r"command|gimme|give me|guide|script|i will run|i'll run|query|how to|how do|tell me what", re.I)
 # The hold-scope words: the user asked for an answer or a limit, not for a change.
 HELD_SCOPE = re.compile(

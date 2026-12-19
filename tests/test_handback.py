@@ -66,6 +66,13 @@ class HandsBackTest(unittest.TestCase):
         reply = 'The error no longer says "invalid API key".\n\nRun pytest and tell me "done".'
         self.assertTrue(hands_back("fix the error", reply, blocked=False))
 
+    def test_markdown_image_syntax_in_inline_code_is_not_a_command(self):
+        reply = "An image is `![alt](x.png)`, and `a != b` compares. Do you approve the set?"
+        self.assertFalse(hands_back("define the components", reply, blocked=False))
+
+    def test_inline_bang_command_is_still_stopped(self):
+        self.assertTrue(hands_back("define the components", "Run `! npm install` to finish.", blocked=False))
+
 
 class ClassifyTest(unittest.TestCase):
     def test_status_word_reverted_is_not_a_correction(self):
