@@ -17,6 +17,7 @@ Change many targets in small batches. Do not start a batch until the last batch 
 - When a target fails, mark it `failed` with the error and continue. Stop only when the failures in the whole rollout reach the limit in the plan. Report the failed targets at the end, unless the user asks for each one.
 - To wait for a batch, use Monitor or a background job. Do not run `sleep` in a loop.
 - When the action causes downtime, measure it for each target with a probe, and report it.
+- For 3 targets or fewer, also offer to change each target by hand, in place, and run its health check after each one. Wait for the user to choose.
 
 ## Steps
 

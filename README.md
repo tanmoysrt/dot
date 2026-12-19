@@ -164,6 +164,6 @@ claude plugin marketplace update dot
 claude plugin update dot@dot
 ```
 
-Restart Claude Code, Codex and Antigravity sessions. Run `/reload` in pi.
+For Codex, run the `ln -sfn` loop from the Codex install step again, so that new skills get a link. Restart Claude Code, Codex and Antigravity sessions. Run `/reload` in pi.
 
 For contributors, [CLAUDE.md](CLAUDE.md) lists the version and release steps.

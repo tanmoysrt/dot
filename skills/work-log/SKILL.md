@@ -14,6 +14,7 @@ List what the user shipped, did beyond plan and still has pending, grouped by pr
 - Give each item one line in plain words about the result, not the code.
 - Leave out internal noise: small fixes, CI changes and reverts, unless the user asks.
 - Ask for the period if it is unclear. Use dates, not "last week".
+- The one-line rule is for the log. For a Gameplan post, write each item as a short paragraph that tells a story: the problem, what changed and the result. Give a number when one was measured. Do not use "Why" or "What" headings. Link a reference as `<org>/<repo>#<number>`.
 
 ## Steps
 

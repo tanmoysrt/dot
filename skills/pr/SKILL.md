@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "raise pr directly", "pr description", "update the pr", "better pr subject", "draft pr", "add backport label" or "manual backport".
+description: Write a pull request title and description for a bug fix, a feature or a performance change, and raise the pull request when asked. Use for /dot:pr, "raise pr", "raise pr directly", "pr description", "update the pr", "better pr subject", "draft pr", "add backport label", "manual backport", "raise an issue" or "create issues".
 ---
 
 # Pull request
@@ -19,6 +19,7 @@ Write a pull request that a reviewer understands from the title alone, and fully
 - Do not add an AI signature, "generated with" line or co-author.
 - Do not push or create the pull request until the user asks.
 - "raise pr" does not start [simplify](../simplify/SKILL.md) or [review](../review/SKILL.md). Run them only when the user asks, or use [ship-it](../ship-it/SKILL.md) for the full flow.
+- To raise an issue, use [bug.md](references/bug.md) or [feature.md](references/feature.md), and leave out the test and screenshot sections. Run `gh issue create`. Leave out production data: host names, IP addresses, customer, site and team names, and secrets. Describe the fault in general words.
 - When the change needs pull requests in more than one repo, link them to each other under `Depends on`. Give the merge and deploy order.
 
 ## Steps

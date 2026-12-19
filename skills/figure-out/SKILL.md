@@ -16,6 +16,7 @@ Choose a method for a bug, feature, large goal, unknown cause or slow path. Give
 - Take the numbers and decisions the user gives as facts. Do not argue against them. Measure only to compare before and after a change.
 - Read the latest upstream code (`git fetch`) before you say that a feature or tool does not exist.
 - Follow **act-on-approval** and **hold-scope**.
+- A plan for the user, in chat or published, shows the final plan only. Leave out the findings, rejected ideas and review notes, such as what Codex said. Put a link to the log after the plan.
 
 ## Steps
 
