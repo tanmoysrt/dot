@@ -16,7 +16,7 @@ links:
 ---
 ```
 
-The title, the lead and the meta line make the title block. Do not write a `# ` heading. The lead gives the result or the recommendation in 1 or 2 sentences, at most 45 words.
+The title, the lead and the meta line make the title block. Do not write a `# ` heading. The title has at most 50 characters. The lead gives the result or the recommendation in at most 120 characters, about 2 lines.
 
 ## Markdown
 

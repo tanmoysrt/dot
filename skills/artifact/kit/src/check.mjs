@@ -13,7 +13,7 @@ const DIAGRAM_TYPES_TO_AVOID = {
   gitGraph: 'it prints random commit ids. Use a flowchart',
   timeline: 'use <Timeline>',
 }
-const LIMITS = { leadWords: 45, paragraphWords: 70, pageWords: 2500, sections: 10 }
+const LIMITS = { titleCharacters: 50, leadCharacters: 120, paragraphWords: 70, pageWords: 2500, sections: 10 }
 
 export function check(source, { body, frontmatter }) {
   const errors = []
@@ -22,7 +22,8 @@ export function check(source, { body, frontmatter }) {
 
   if (!frontmatter.title) errors.push('no title in the frontmatter')
   if (!frontmatter.lead) errors.push('no lead in the frontmatter. Say what the page is and why it matters, in 1 or 2 sentences')
-  else if (words(frontmatter.lead) > LIMITS.leadWords) warnings.push(`the lead has ${words(frontmatter.lead)} words. Keep it to ${LIMITS.leadWords}`)
+  else if (frontmatter.lead.length > LIMITS.leadCharacters) errors.push(`the lead has ${frontmatter.lead.length} characters. Keep it to ${LIMITS.leadCharacters}, about 2 lines`)
+  if (frontmatter.title?.length > LIMITS.titleCharacters) errors.push(`the title has ${frontmatter.title.length} characters. Keep it to ${LIMITS.titleCharacters}`)
   if (/^#\s/m.test(source.replace(/```[\s\S]*?```/g, ''))) errors.push('a "# " heading in the text. The title comes from the frontmatter')
   for (const image of body.match(/<img\b[^>]*>/g) || []) if (!/\balt="[^"]+"/.test(image)) errors.push('an image has no alt text')
 

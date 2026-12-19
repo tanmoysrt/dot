@@ -71,7 +71,7 @@ article > :last-child { margin-bottom: 0; }
   article { grid-column: 2; }
   .toc { position: sticky; top: 40px; right: auto; bottom: auto; grid-column: 3; align-self: start; max-width: 220px; margin-top: 48px; opacity: 1; visibility: visible; }
   .toc details { text-align: left; }
-  .toc summary { pointer-events: none; height: auto; max-width: none; padding: 0 0 8px 13px; border: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 500; color: var(--faint); }
+  .toc summary { pointer-events: none; height: auto; max-width: none; padding: 0 0 8px; border: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 500; color: var(--faint); }
   .toc summary :is(svg, span) { display: none; }
   .toc ol { position: static; width: auto; max-height: calc(100dvh - 120px); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .toc a { padding: 5px 12px; border-radius: 0; border-left: 1px solid var(--line); line-height: 20px; }

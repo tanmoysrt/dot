@@ -13,7 +13,7 @@ Write the content in MDX with a few components. The kit builds one self-containe
 - Use the kit for each artifact page. Do not write custom CSS, inline styles or a custom page layout. When the kit cannot show something, add a component to the kit, not to the page.
 - Read [references/components.md](references/components.md) before you write the page. Use Markdown first, then a component only when it shows the content better.
 - Follow the composition rules in the catalog: one first screen, one main visual for each section, text between blocks, color only for meaning.
-- The lead gives the result or the recommendation in 1 or 2 sentences. A reader who stops after the first screen must know the answer.
+- The lead gives the result or the recommendation in at most 120 characters. The title has at most 50. A reader who stops after the first screen must know the answer.
 - Keep facts true. Mark a number that you did not measure or read as an estimate. Cite a claim with a footnote or a link.
 - Never put secrets, tokens or private personal data in a page.
 - Look at the built page on a phone width and a desktop width, in light and dark, before you hand it over.

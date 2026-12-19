@@ -97,6 +97,15 @@ test('a diagram with a fixed color or a class that is not a tone gets a warning,
   assert.match(toned.body, /class="pele-node pele-shape-rect ok"/, 'Pele keeps the tone class on the node')
 })
 
+test('a title over 50 characters or a lead over 120 characters is an error, and the limits pass', async () => {
+  const fit = await compile(HEAD)
+  assert.deepEqual(check(HEAD, fit).errors, [])
+  const long = `---\ntitle: ${'t'.repeat(51)}\nlead: ${'l'.repeat(121)}\n---\n\n`
+  const errors = check(long, await compile(long)).errors.join('\n')
+  assert.match(errors, /title has 51 characters/)
+  assert.match(errors, /lead has 121 characters/)
+})
+
 test('a page without a lead is an error', async () => {
   const result = await compile('---\ntitle: Test\n---\n\nText.\n')
   assert.match(check('', result).errors.join('\n'), /no lead/)
