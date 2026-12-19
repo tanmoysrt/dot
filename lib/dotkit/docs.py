@@ -107,7 +107,10 @@ class DocsTree:
     def resolve(self, page, path_part):
         candidate = os.path.normpath(os.path.join(os.path.dirname(page.path), path_part))
         if os.path.isdir(candidate):
-            return next((os.path.join(candidate, name) for name in ENTRY_PAGES if os.path.join(candidate, name) in self.pages), candidate)
+            return next(
+                (os.path.normpath(os.path.join(candidate, name)) for name in ENTRY_PAGES if os.path.normpath(os.path.join(candidate, name)) in self.pages),
+                candidate,
+            )
         return candidate if os.path.exists(candidate) else None
 
     def inbound_links(self):

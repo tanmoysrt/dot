@@ -56,10 +56,19 @@ def python_functions(path, lines):
     found = []
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            branches = sum(1 for child in ast.walk(node) if isinstance(child, BRANCHES))
-            branches += sum(len(child.values) - 1 for child in ast.walk(node) if isinstance(child, ast.BoolOp))
+            body = list(own_nodes(node))
+            branches = sum(1 for child in body if isinstance(child, BRANCHES))
+            branches += sum(len(child.values) - 1 for child in body if isinstance(child, ast.BoolOp))
             found.append(Function(node.name, node.lineno, node.end_lineno, branches, depth(node)))
     return found
+
+
+def own_nodes(node):
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        yield child
+        yield from own_nodes(child)
 
 
 def depth(node, level=0):
@@ -82,7 +91,7 @@ def go_functions(path, lines):
             continue
         start, balance, branches, deepest = index, 0, 0, 0
         while index < len(lines):
-            code = lines[index].split("//")[0]
+            code = re.sub(r'"(?:\\.|[^"\\])*"|`[^`]*`|\'(?:\\.|[^\'\\])*\'', '""', lines[index]).split("//")[0]
             balance += code.count("{") - code.count("}")
             branches += len(GO_BRANCH.findall(code))
             deepest = max(deepest, balance - 1)

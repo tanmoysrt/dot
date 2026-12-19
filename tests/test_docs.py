@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ REPEATED = ("The runtime shim watches each VM process with a pidfd and marks the
 class DocsTreeTest(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder, True)
 
     def write(self, name, text):
         path = os.path.join(self.folder, name)
@@ -67,6 +69,20 @@ class DocsTreeTest(unittest.TestCase):
             os.chdir(previous)
 
         self.assertEqual(output.getvalue().splitlines(), ["2 pages, 4 lines, 0 problems, 0 history lines to check"])
+
+    def test_parent_directory_link_to_root_checks_anchors_when_folder_is_dot(self):
+        self.write("README.md", "# Docs\n\n[Nested](sub/page.md)\n")
+        self.write("sub/page.md", "# Page\n\n[Home](../#missing)\n")
+        previous = os.getcwd()
+        os.chdir(self.folder)
+        try:
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                DocsTree(".").report()
+        finally:
+            os.chdir(previous)
+
+        self.assertIn("broken-anchor", output.getvalue())
 
     def test_paragraph_in_three_pages_is_one_finding(self):
         self.write("index.md", "# Docs\n\n[A](a.md) [B](b.md) [C](c.md)\n")

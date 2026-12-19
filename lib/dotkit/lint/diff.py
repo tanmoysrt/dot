@@ -49,8 +49,8 @@ class Diff:
         if not has_head:
             files = git("ls-files").splitlines() + untracked()
             return {path: None for path in files}
-        reference = git("merge-base", base, "HEAD").strip() if base else "HEAD"
-        changed = parse_diff(git("diff", "-U0", "--no-color", "--no-ext-diff", reference))
+        reference = git("merge-base", base, "HEAD", check=True).strip() if base else "HEAD"
+        changed = parse_diff(git("-c", "core.quotepath=false", "diff", "-U0", "--no-color", "--no-ext-diff", reference, check=True))
         for path in untracked():
             changed[path] = None
         return changed
@@ -58,14 +58,28 @@ class Diff:
 
 def parse_diff(text):
     changed, path = {}, None
+    removed_left = added_left = 0
     for line in text.splitlines():
+        if removed_left > 0 or added_left > 0:
+            if line.startswith("-"):
+                removed_left -= 1
+            elif line.startswith("+"):
+                added_left -= 1
+            elif line.startswith(" "):
+                removed_left -= 1
+                added_left -= 1
+            continue
         if line.startswith("+++ "):
-            path = None if line.endswith("/dev/null") else line[6:]
+            target = line[4:]
+            path = None if target == "/dev/null" else (target[2:] if target.startswith("b/") else target)
             if path:
                 changed.setdefault(path, set())
         elif path and (match := HUNK.match(line)):
-            start, count = int(match.group(1)), int(match.group(2) or 1)
-            changed[path].update(range(start, start + count))
+            removed_match = re.match(r"^@@ -\d+(?:,(\d+))?", line)
+            removed_left = int(removed_match.group(1)) if removed_match and removed_match.group(1) is not None else 1
+            start = int(match.group(1))
+            added_left = int(match.group(2)) if match.group(2) is not None else 1
+            changed[path].update(range(start, start + added_left))
     return changed
 
 
@@ -73,5 +87,8 @@ def untracked():
     return git("ls-files", "--others", "--exclude-standard").splitlines()
 
 
-def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True).stdout
+def git(*args, check=False):
+    completed = subprocess.run(["git", *args], capture_output=True, text=True)
+    if check and completed.returncode != 0:
+        raise SystemExit(completed.stderr.strip() or f"git {' '.join(args)} failed")
+    return completed.stdout

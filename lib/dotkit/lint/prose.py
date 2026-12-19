@@ -38,7 +38,7 @@ class ProseLint:
                 continue
             if in_code or (wanted is not None and number not in wanted):
                 continue
-            prose = re.sub(r"`[^`]*`|\"[^\"]*\"|\[([^\]]*)\]\([^)]*\)", r"\1", text)
+            prose = re.sub(r"`[^`]*`|\"[^\"]*\"|!?\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])", r"\1", text)
             yield from line_findings(path, number, prose)
             if (path.endswith(".md") or path == "stdin") and is_wrapped(lines, number):
                 yield Finding(path, number, "hard-wrap", "paragraph is split over lines, keep one paragraph on one line")
@@ -49,7 +49,7 @@ def line_findings(path, number, text):
         yield Finding(path, number, "em-dash", "use a period or a comma")
     if ";" in text and not text.lstrip().startswith(("|", "<")):
         yield Finding(path, number, "semicolon", "write two sentences")
-    if "!" in re.sub(r"!\[", "", text):
+    if "!" in text:
         yield Finding(path, number, "exclamation", "remove it")
     if EMOJI.search(text):
         yield Finding(path, number, "emoji", "remove it")

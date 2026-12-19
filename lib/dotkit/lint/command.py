@@ -29,8 +29,10 @@ def add_lint(commands):
         parser.add_argument("paths", nargs="*", help="Check these whole files instead of the diff.")
         parser.add_argument("--base", help="Check the branch diff from this base, such as main.")
         parser.add_argument("--all", action="store_true", help="Check every tracked file.")
-        parser.add_argument("--allow", nargs="*", default=[], help="Names to accept (names rule).")
-        parser.add_argument("--stdin", action="store_true", help="Read text from stdin (prose rule).")
+        if rule == "names":
+            parser.add_argument("--allow", nargs="*", default=[], help="Names to accept.")
+        if rule == "prose":
+            parser.add_argument("--stdin", action="store_true", help="Read text from stdin.")
         parser.set_defaults(run=run_code_rule)
     commit = rules.add_parser("commit", help="Check a commit message.")
     commit.add_argument("--message", help="The message, or - to read it from stdin. Default: the message of --ref.")

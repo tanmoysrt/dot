@@ -7,7 +7,7 @@ HASH = (".py",)
 HISTORY = re.compile(
     r"\b(previously|used to|no longer|now we|we now|changed to|instead of the old|old (code|way|behaviou?r|version)"
     r"|legacy|backward|for compat|fix(ed)? for|hack|was added|we added|added to)\b", re.I)
-CODE_LIKE = re.compile(r"(^\s*(return|import|from|if|for|def|func|const|let|var)\b.*)|[;{}]\s*$|\)\s*$|^\s*\w+(\.\w+)* = ")
+CODE_LIKE = re.compile(r"(^\s*(return|import|from|if|for|def|func|const|let|var)\b.*)|[;{}]\s*$|^\s*[\w.]+\([^)]*\)\s*$|^\s*\w+(\.\w+)* = ")
 STOP_WORDS = {"the", "and", "for", "with", "this", "that", "from", "into", "then", "when", "of", "to", "a", "an", "is", "it"}
 LARGE_BLOCK = 3
 OPENS_BLOCK = ("{", ":", "(", "[")
@@ -58,7 +58,7 @@ class CommentLint:
         if len(block) < LARGE_BLOCK or block[0].number < 2:
             return
         above = self.diff.file_lines(block[0].path)[block[0].number - 2].strip()
-        if above and not above.endswith(OPENS_BLOCK):
+        if above and not above.startswith("#!") and not above.endswith(OPENS_BLOCK) and comment_text(block[0].path, above) is None:
             yield Finding(block[0].path, block[0].number, "spacing", "add a blank line above this comment")
 
 
