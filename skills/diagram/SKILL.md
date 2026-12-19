@@ -42,63 +42,9 @@ Draw a hand-drawn diagram with roughjs, inspect it and fix it until it is clean.
 
    The kit has `rect`, `fillRect`, `line`, `path`, `circle`, `text`, `head`, `arrow` and `save`. The first run installs roughjs, resvg and the Patrick Hand font into `~/.cache/dot-diagram`.
 
-   For hosts, parts and left-to-right links, use the box kit. It gives the ASCII, the SVG and the PNG from one layout. See [Box diagrams](#box-diagrams).
+   For hosts, parts and left-to-right links, use the box kit. It gives the ASCII, the SVG and the PNG from one layout. Read [box-kit.md](references/box-kit.md) before you write it.
 3. Run `node .tmp/diagrams/<name>/draw.mjs`.
 4. Open and inspect the PNG. Fix overlaps, clipped text, crossing lines and empty space. Render again and repeat until the diagram is clean.
-
-## Box diagrams
-
-`scripts/boxes.mjs` lays out boxes on a character grid. The ASCII for chat and the hand-drawn PNG use the same layout. Colors and fills change only the PNG and SVG. A curve also makes its gap wider in the ASCII.
-
-```js
-import { boxes, site, box, group, item, link, C, L } from '<skill dir>/scripts/boxes.mjs'
-const vm = box('VM flows', 'eBPF hash%N')
-const tunnels = [item('wg1', 'own CPU'), item('wg2', 'own CPU'), '...', item('wg16', 'own CPU')]
-const all = group('tunnels', tunnels)
-const bondA = box('bond0', 'l3+4'), bondB = box('bond0'), wgB = box('wg1..16', '16 CPUs')
-const drawing = boxes([
-  site('Host A', [vm, all, bondA]),
-  site('Host B', [bondB, wgB]),
-], [
-  link(vm, all),
-  ...tunnels.filter((entry) => typeof entry !== 'string').map((entry) => link(entry, bondA)),
-  link(bondA, bondB, { label: '2x 25G', below: '45-49G' }),
-  link(bondB, wgB),
-])
-drawing.print()                                    // ASCII only, for chat
-await drawing.save('.tmp/diagrams/<name>/diagram') // diagram.txt, .svg and .png
-```
-
-| Function | Draws |
-|---|---|
-| `box(name, fact, style)` | A part, with at most one fact line |
-| `group(title, items, style)` | A dashed box of repeated parts. A string item, such as `'...'`, is text only. |
-| `item(name, fact, style)` | One line in a group. A link can start or end at it. |
-| `site(title, columns, style)` | An outer box for a machine or site. `[a, b]` puts a and b side by side. `[[a, b]]` stacks them. A part beside a linked part can block the link. |
-| `link(from, to, options)` | An arrow from left to right. It can also go down to a box under the source in the same column, such as for replication between stacked sites. A link down takes only `label`, `stroke`, `width`, `dash` and `both`. Options: `label` (above the link, or below a curve that goes down when there is no `below`), `below`, `stroke`, `width` (line width, default 1.8), `dash: true`, `curve: true` (an S-curve in the PNG, good for a fan-out. Give all bent links in the same gap a curve, or none), `both: true` (a head at each end). |
-| `boxes(columns, links, { legend })` | The diagram. Top-level columns go from left to right. `legend` is a list of `[text, { stroke, dash }]`. |
-
-Styles take colors from `C` (lines and text) and `L` (light fills), which `boxes.mjs` exports. Each has `blue`, `green`, `red`, `orange`, `violet`, `teal`, `pink`, `yellow`, `gray` and `ink`. Give a box the same color for its stroke and fill, such as `{ stroke: C.blue, fill: L.blue }`, and give its links that stroke.
-
-Styles:
-
-- `box`: `stroke`, `fill`, `color` (name), `factColor`, `dash: true`, `width` and `rows` (inner size in cells, to make room for custom shapes), `text: false`.
-- `group`: `stroke`, `fill`, `color`, `dash: false` (a solid border).
-- `item`: `color`, `factColor`, `text: false`.
-- `site`: `stroke`, `fill`, `color`, `dash: true`.
-
-Boxes cannot show some shapes, such as disk squares, fans or RAM sticks. Give the box room with `width` and `rows`, then draw the shapes with a hook. `at(node)` gives `x`, `y`, `w` and `h` in pixels. Its `row(i)` and `column(i)` give the center of inner row or column `i`, from 0. The ASCII does not show these shapes.
-
-```js
-await drawing.save('.tmp/diagrams/<name>/diagram', {
-  draw(kit, at, C) {
-    const ram = at(ramBox) // ramBox = box('RAM', '512 GB', { width: 22, rows: 4 })
-    for (let stick = 0; stick < 8; stick++) kit.fillRect(ram.column(9) + stick * 12, ram.row(0) - 8, 8, 60, '#7048e855', { stroke: C.violet })
-  },
-})
-```
-
-The layout puts lines between boxes, joins links that go to the same box, and sizes the gaps to fit labels. Sites in one column get the same width. It stops with an error when a link goes to the left or up, crosses a box or crosses another link. Then change the order of the columns. It warns when the drawing, with its legend, is 90 columns or wider. Then use shorter names, or put fewer boxes in a row, until the warning stops.
 
 ## Reply
 
