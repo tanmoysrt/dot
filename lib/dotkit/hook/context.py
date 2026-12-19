@@ -28,7 +28,9 @@ def compact_hook(root):
     request = json.load(sys.stdin)
     if request.get("source") != "compact":
         return
-    print_context("SessionStart", reload_note(session_skills(request.get("transcript_path"))) + principles_text(root))
+    skills = session_skills(request.get("transcript_path"))
+    if skills:
+        print_context("SessionStart", reload_note(skills) + principles_text(root))
 
 
 def principles_once(root, transcript_path):

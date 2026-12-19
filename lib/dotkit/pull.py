@@ -50,6 +50,8 @@ class PullRequest:
         threads = [thread for thread in data["threads"] if show_all or not thread["isResolved"]]
         print(f"{len(threads)} {'threads' if show_all else 'open threads'}\n")
         for thread in threads:
+            if not thread["head"]["nodes"]:
+                continue
             first = thread["head"]["nodes"][0]
             replies = [comment for comment in thread["recent"]["nodes"] if comment["id"] != first["id"]]
             flags = " (outdated)" if thread["isOutdated"] else ""
@@ -69,7 +71,7 @@ class PullRequest:
         if conflict:
             print(f"  Conflicts with {pull['baseRefName']}. Update the branch the way the repo does: rebase or merge.")
 
-        checks = pull["statusCheckRollup"]
+        checks = pull.get("statusCheckRollup") or []
         failed = [check for check in checks if check_state(check, "conclusion") in FAILED]
         pending = [check for check in checks if check_state(check, "status") in PENDING]
         print(f"Checks: {len(checks)} total, {len(failed)} failed, {len(pending)} pending\n")
@@ -91,7 +93,7 @@ class PullRequest:
     def query(self):
         threads, cursor = [], None
         while True:
-            args = ["-F", f"owner={self.owner}", "-F", f"repo={self.repo}", "-F", f"number={self.number}"]
+            args = ["-f", f"owner={self.owner}", "-f", f"repo={self.repo}", "-F", f"number={self.number}"]
             if cursor:
                 args += ["-f", f"after={cursor}"]
             data = json.loads(gh("api", "graphql", "-f", f"query={THREADS_QUERY}", *args))["data"]["repository"]["pullRequest"]

@@ -59,6 +59,10 @@ class CompactTest(unittest.TestCase):
         self.assertIn("This session used dot:figure-out, dot:pr.", added)
         self.assertIn(context.MARKER, added)
 
+    def test_compaction_without_dot_skills_adds_nothing(self):
+        transcript = write_transcript([skill_call("a", "simplify")])
+        self.assertEqual(run_hook(context.compact_hook, {"source": "compact", "transcript_path": transcript}), "")
+
     def test_normal_start_adds_nothing(self):
         transcript = write_transcript([skill_call("a", "dot:pr")])
         self.assertEqual(run_hook(context.compact_hook, {"source": "startup", "transcript_path": transcript}), "")

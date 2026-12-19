@@ -25,7 +25,10 @@ def session_files(days, tools=TOOLS, skip_scratch=True):
         for path in glob.glob(SOURCES[tool][0]):
             if skip_scratch and "-tmp-" in os.path.basename(os.path.dirname(path)):
                 continue
-            modified = os.path.getmtime(path)
+            try:
+                modified = os.path.getmtime(path)
+            except OSError:
+                continue
             if modified >= since:
                 found.append((modified, tool, path))
     return [(tool, path) for _, tool, path in sorted(found, reverse=True)]
@@ -96,7 +99,11 @@ def is_tool_call(part):
 
 
 def read_entries(path):
-    with open(path, errors="ignore") as file:
+    try:
+        file = open(path, errors="ignore")
+    except OSError:
+        return
+    with file:
         for line in file:
             try:
                 entry = json.loads(line)

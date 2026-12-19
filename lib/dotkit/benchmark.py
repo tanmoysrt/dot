@@ -96,11 +96,14 @@ class ResultStore:
 
 def measurement_problems(measurement):
     """What makes a result unusable for a later comparison."""
+    if not isinstance(measurement, dict):
+        return ["result must be a JSON object"]
+    method = measurement.get("method")
     checks = {
         "samples must be a list of finite numbers, one for each measured run": has_samples(measurement),
         'better must be "higher" or "lower"': measurement.get("better") in ("higher", "lower"),
         "label, host, metric and unit must be text": all(isinstance(measurement.get(field), str) and measurement[field] for field in TEXT_FIELDS),
-        "method.commands must list the exact commands on each endpoint": bool((measurement.get("method") or {}).get("commands")),
+        "method.commands must list the exact commands on each endpoint": isinstance(method, dict) and bool(method.get("commands")),
         "scope must say what one number covers, such as workers, clients and load": bool(measurement.get("scope")),
     }
     return [f"missing {field}" for field in REQUIRED if field not in measurement] + [problem for problem, passed in checks.items() if not passed]

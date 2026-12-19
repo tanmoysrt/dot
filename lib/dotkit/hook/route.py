@@ -6,8 +6,6 @@ import sys
 from dotkit.skills import SkillIndex
 
 QUOTED = re.compile(r'"([^"]+)"')
-# Only dot: names count. A built-in or other skill with the same short name, such as simplify, is not the dot skill.
-SKILL_NAME = re.compile(r'"skill":\s*"dot:([a-z0-9-]+)"')
 SLASH_NAME = re.compile(r"<command-name>/dot:([a-z0-9-]+)")
 # Text that a compaction line holds. is_compaction checks the parsed entry, since a message can also hold this text.
 COMPACTED = '"compact_boundary"'
@@ -118,5 +116,22 @@ def parse(line):
 
 
 def skill_names(line):
-    names = SKILL_NAME.findall(line) if '"Skill"' in line else []
-    return names + (SLASH_NAME.findall(line) if "<command-name>/dot:" in line else [])
+    """Only dot: names from Skill calls or user slash commands count. Tool results and quoted text do not."""
+    if '"Skill"' not in line and "<command-name>/dot:" not in line:
+        return []
+    entry = parse(line)
+    content = (entry.get("message") or {}).get("content")
+    if entry.get("type") == "assistant" and isinstance(content, list):
+        names = [
+            (part.get("input") or {}).get("skill", "")
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") == "Skill"
+        ]
+        return [skill[4:] for skill in names if isinstance(skill, str) and skill.startswith("dot:")]
+    if entry.get("type") == "user":
+        if isinstance(content, str):
+            return SLASH_NAME.findall(content)
+        if isinstance(content, list):
+            texts = [part.get("text", "") for part in content if isinstance(part, dict) and part.get("type") == "text"]
+            return SLASH_NAME.findall(" ".join(texts))
+    return []

@@ -78,7 +78,7 @@ class CodexReview:
 
 
 def failure(finished):
-    output = finished.stderr[-3000:] or finished.stdout[-3000:]
+    output = "\n".join(stream.strip() for stream in (finished.stderr, finished.stdout) if stream.strip())[-3000:]
     print(output)
     limit = LIMIT.search("\n".join(output.splitlines()[-5:]))
     return skip(limit.group(0)) if limit else finished.returncode or 1

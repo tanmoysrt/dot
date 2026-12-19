@@ -84,9 +84,14 @@ def viewer(path, page):
             raise SystemExit(f"{path}: kitty cannot draw SVG, and {png.name} is not next to it")
         return viewer(png, page)
     if suffix == ".pdf":
-        image = Path(tempfile.mkdtemp(prefix="dot-show-")) / "page"
-        subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", str(page), "-l", str(page), "-singlefile", str(path), str(image)], check=True)
-        return f"kitten icat --align center {shlex.quote(str(image))}.png; {WAIT_FOR_KEY}"
+        folder = Path(tempfile.mkdtemp(prefix="dot-show-"))
+        image = folder / "page"
+        try:
+            subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", str(page), "-l", str(page), "-singlefile", str(path), str(image)], check=True)
+        except BaseException:
+            shutil.rmtree(folder, ignore_errors=True)
+            raise
+        return f"kitten icat --align center {shlex.quote(str(image))}.png; {WAIT_FOR_KEY}; rm -rf {shlex.quote(str(folder))}"
     if suffix in MARKDOWN and shutil.which("glow"):
         return f"glow --pager {quoted}"
     return f"bat --paging=always --style=numbers,header {quoted}"

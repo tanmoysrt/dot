@@ -3,9 +3,12 @@ import datetime
 import fcntl
 import json
 import os
+import re
 import sys
+import tempfile
 
 DIRECTORY = ".tmp/rollouts"
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 STATUSES = ("pending", "running", "done", "failed", "skipped")
 
 
@@ -38,6 +41,7 @@ def add_rollout(commands):
 
 def locked(name, action):
     """Two agents or shells can run rollout commands at the same time. The lock keeps one from starting the same targets or losing a mark of the other."""
+    valid_name(name)
     os.makedirs(DIRECTORY, exist_ok=True)
     with open(os.path.join(DIRECTORY, f"{name}.lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -48,11 +52,12 @@ class Rollout:
     """The state of one rollout in .tmp/rollouts/<name>.json. Each command reads and writes the whole file, so a rollout continues after a break."""
 
     def __init__(self, name):
+        valid_name(name)
         self.path = os.path.join(DIRECTORY, f"{name}.json")
         self.targets = self.load()
 
     def add(self, names):
-        added = [name for name in names if name not in self.targets]
+        added = [name for name in dict.fromkeys(names) if name not in self.targets]
         for name in added:
             self.targets[name] = {"status": "pending", "note": "", "updated": now()}
         self.save()
@@ -103,9 +108,21 @@ class Rollout:
             return json.load(file)
 
     def save(self):
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        with open(self.path, "w") as file:
-            json.dump(self.targets, file, indent=1)
+        folder = os.path.dirname(self.path)
+        os.makedirs(folder, exist_ok=True)
+        descriptor, temp_path = tempfile.mkstemp(dir=folder, prefix=".rollout-", suffix=".tmp")
+        try:
+            with os.fdopen(descriptor, "w") as file:
+                json.dump(self.targets, file, indent=1)
+            os.replace(temp_path, self.path)
+        except BaseException:
+            os.unlink(temp_path)
+            raise
+
+
+def valid_name(name):
+    if not NAME.match(name):
+        raise SystemExit(f"name {name!r} must be a plain name, such as nginx-proxies")
 
 
 def read_targets(values):

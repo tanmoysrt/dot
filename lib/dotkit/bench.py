@@ -1,19 +1,28 @@
 import json
 import os
+import re
 import statistics
 import subprocess
 import time
+
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 class Benchmark:
     """Times a command several times and compares each labeled run with the first one, the baseline."""
 
     def __init__(self, name, directory=".tmp/bench"):
+        if not NAME.match(name):
+            raise SystemExit(f"benchmark name {name!r} must be a plain name, such as parser-speed")
         self.path = os.path.join(directory, f"{name}.jsonl")
 
     def run(self, label, command, runs, warmup):
         if not command:
             return self.show()
+        if runs < 1:
+            raise SystemExit("--runs must be 1 or more")
+        if warmup < 0:
+            raise SystemExit("--warmup must be 0 or more")
         for _ in range(warmup):
             subprocess.run(command, capture_output=True)
         samples = []
@@ -22,7 +31,7 @@ class Benchmark:
             result = subprocess.run(command, capture_output=True)
             samples.append(time.perf_counter() - start)
             if result.returncode != 0:
-                print(f"Command failed with exit code {result.returncode}:\n{result.stderr.decode()[-2000:]}")
+                print(f"Command failed with exit code {result.returncode}:\n{result.stderr.decode(errors='replace')[-2000:]}")
                 return 1
         self.save({"label": label, "command": command, "samples": samples})
         self.show()

@@ -1,3 +1,4 @@
+import atexit
 import json
 import os
 import sys
@@ -18,6 +19,7 @@ def write_transcript(entries):
     file = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
     file.write("\n".join(json.dumps(entry) for entry in entries))
     file.close()
+    atexit.register(lambda path=file.name: os.path.exists(path) and os.unlink(path))
     return file.name
 
 
@@ -66,6 +68,11 @@ class RouterTest(unittest.TestCase):
         dot = write_transcript([skill_call("a", "dot:simplify")])
 
         self.assertEqual((loaded_skills(built_in), loaded_skills(dot)), (set(), {"simplify"}))
+
+    def test_slash_name_inside_tool_result_is_not_loaded(self):
+        tool_result = {"uuid": "r", "type": "user", "message": {"content": [{"type": "tool_result", "content": "<command-name>/dot:pr</command-name>"}]}}
+        transcript = write_transcript([tool_result])
+        self.assertEqual(loaded_skills(transcript), set())
 
 
 class RouteScanTest(unittest.TestCase):
@@ -135,6 +142,16 @@ class HandbackScanTest(unittest.TestCase):
         scan = HandbackScan().scan([("claude", transcript)])
 
         self.assertEqual((scan.stops, scan.ran_tool, scan.next_prompts), (1, 1, ["thanks"]))
+
+    def test_multi_entry_assistant_turn_counts_tool_call_and_block_prompt(self):
+        stop = {"uuid": "2", "type": "user", "isMeta": True, "message": {"role": "user", "content": f"Stop hook feedback:\n[dotkit hook handback]: {REASON}"}}
+        thinking = {"uuid": "3", "type": "assistant", "message": {"content": [{"type": "text", "text": "Running now."}]}}
+        block_prompt = {"uuid": "5", "type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "great"}]}}
+        transcript = write_transcript([prompt("1", "fix it"), stop, thinking, skill_call("4", "dot:pr"), block_prompt])
+
+        scan = HandbackScan().scan([("claude", transcript)])
+
+        self.assertEqual((scan.stops, scan.ran_tool, scan.replied_only, scan.next_prompts), (1, 1, 0, ["great"]))
 
 if __name__ == "__main__":
     unittest.main()

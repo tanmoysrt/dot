@@ -1,13 +1,17 @@
 import datetime
 import os
+import re
 
 KINDS = ("hypothesis", "test", "result", "change", "decision", "note")
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 class AppendLog:
     """A Markdown log that only grows. Earlier entries are never changed."""
 
     def __init__(self, name, directory=".tmp/logs"):
+        if not NAME.match(name):
+            raise SystemExit(f"log name {name!r} must be a plain name, such as build-slowdown")
         self.path = os.path.join(directory, f"{name}.md")
 
     def run(self, entry, kind):

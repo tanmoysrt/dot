@@ -13,7 +13,7 @@ INLINE_COMMAND = re.compile(r"(?<!`)`!\s?(?![\[=])([^`\n]+)`")
 ASKED_FOR_COMMAND = re.compile(r"command|gimme|give me|guide|script|i will run|i'll run|query|how to|how do|tell me what", re.I)
 # The hold-scope words: the user asked for an answer or a limit, not for a change.
 HELD_SCOPE = re.compile(
-    r"(do ?n.?t|no) (run|execute|fix|patch|modif|change|touch|do)|no modification|just (tell|asking|explain)|explain|wdyt|show the diff",
+    r"\b(do ?n.?t|no) (run|execute|fix|patch|modif|change|touch|do)|no modification|just (tell|asking|explain)|explain|wdyt|show the diff",
     re.I,
 )
 BLOCKED = re.compile(r"denied|AccessDenied|doesn't want to proceed|gave no verdict", re.I)

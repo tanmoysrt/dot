@@ -24,7 +24,3 @@ WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
 def split_identifier(name):
     """Split snake_case, camelCase and PascalCase into lowercase words."""
     return [part.lower() for part in WORD.findall(name)]
-
-
-def abbreviations_in(name):
-    return [(word, ABBREVIATIONS[word]) for word in split_identifier(name) if word in ABBREVIATIONS]

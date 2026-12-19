@@ -73,6 +73,10 @@ class HandsBackTest(unittest.TestCase):
     def test_inline_bang_command_is_still_stopped(self):
         self.assertTrue(hands_back("define the components", "Run `! npm install` to finish.", blocked=False))
 
+    def test_hold_scope_at_start_of_prompt_is_allowed(self):
+        self.assertFalse(hands_back("don't run it, show me the steps", "Run `! make build`.", blocked=False))
+        self.assertFalse(hands_back("no change needed", 'Then tell me "done".', blocked=False))
+
 
 class ClassifyTest(unittest.TestCase):
     def test_status_word_reverted_is_not_a_correction(self):

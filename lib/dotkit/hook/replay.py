@@ -42,7 +42,12 @@ class RouteReplay:
         turn, loaded_so_far = None, set()
         for entry in read_entries(path):
             repeated = is_seen(entry, seen)
-            if is_typed_prompt(entry):
+            if entry.get("type") == "system" and entry.get("subtype") == "compact_boundary":
+                if turn:
+                    self.count(turn)
+                    turn = None
+                loaded_so_far = set()
+            elif is_typed_prompt(entry):
                 if turn:
                     loaded_so_far |= self.count(turn)
                 turn = new_turn(entry, loaded_so_far, repeated)
@@ -58,8 +63,9 @@ class RouteReplay:
         self.prompts += 1
         matched = {name for name, _ in self.router.matches(turn.prompt)}
         self.count_first_load(turn, matched)
-        if matched and not turn.loaded and not matched & turn.loaded_before:
-            self.unanswered.append((", ".join(sorted(matched)), turn.prompt))
+        unloaded = matched - turn.loaded_before
+        if unloaded and not turn.loaded:
+            self.unanswered.append((", ".join(sorted(unloaded)), turn.prompt))
         return set(turn.loaded)
 
     def count_first_load(self, turn, matched):

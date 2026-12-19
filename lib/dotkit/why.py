@@ -25,7 +25,11 @@ class History:
 
     def blamed_shas(self):
         output = git("blame", "--line-porcelain", "-L", self.lines, "--", self.path)
-        shas = [line.split()[0] for line in output.splitlines() if re.match(r"^[0-9a-f]{40} ", line)]
+        shas = [
+            line.split()[0]
+            for line in output.splitlines()
+            if re.match(r"^[0-9a-f]{40} ", line) and not line.startswith("0" * 40 + " ")
+        ]
         return unique(shas)
 
     def logged_shas(self):

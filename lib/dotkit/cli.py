@@ -58,8 +58,8 @@ def main(root):
     bench = commands.add_parser("bench", help="Time a command and compare it with the first run, the baseline.")
     bench.add_argument("name", help="Benchmark name, such as the task slug.")
     bench.add_argument("--label", default="run", help="What changed in this run.")
-    bench.add_argument("--runs", type=int, default=10)
-    bench.add_argument("--warmup", type=int, default=1)
+    bench.add_argument("--runs", type=positive, default=10)
+    bench.add_argument("--warmup", type=non_negative, default=1)
     bench.set_defaults(run=lambda args: Benchmark(args.name).run(args.label, command, args.runs, args.warmup))
     bench.epilog = "Put the command after --. Without a command, print the results."
 
@@ -100,7 +100,7 @@ def main(root):
     review.set_defaults(run=lambda args: CodexReview(args.model or ("gpt-6-luna" if args.text else "gpt-6.1-sol"), args.effort).review(
         args.base, args.commit, args.focus, args.pr, args.text, args.rules))
 
-    add_show(commands)
+    add_show(commands, lambda: command)
     add_rollout(commands)
     add_recall(commands)
     add_skill_audit(commands)
@@ -115,7 +115,7 @@ def main(root):
     return args.run(args) or 0
 
 
-def add_show(commands):
+def add_show(commands, git_args):
     show = commands.add_parser("show", help="Show a file in a kitty overlay, or a split pane with --split. Exit 3 without kitty.")
     show.add_argument("paths", nargs="*", help="A file to show, or two files to compare side by side.")
     show.add_argument("--split", action="store_true", help="Show in a pane on the right, not over the chat.")
@@ -123,7 +123,7 @@ def add_show(commands):
     show.add_argument("--diff", action="store_true", help="Show the git diff side by side. Put git diff arguments after --.")
     show.add_argument("--edit", action="store_true", help="Open the file in hx and wait until the user closes it.")
     show.add_argument("--close", action="store_true", help="Close the split pane.")
-    show.set_defaults(run=lambda args: run_show(args, split_command(sys.argv[1:])[1]))
+    show.set_defaults(run=lambda args: run_show(args, git_args()))
 
 
 def run_show(args, git_args):
@@ -132,7 +132,9 @@ def run_show(args, git_args):
         return show.close()
     if args.diff:
         return show.diff(git_args)
-    if args.edit and len(args.paths) == 1:
+    if args.edit:
+        if len(args.paths) != 1:
+            raise SystemExit("--edit takes one file")
         return show.edit(args.paths[0])
     if len(args.paths) == 2:
         return show.compare(*args.paths)
@@ -142,8 +144,25 @@ def run_show(args, git_args):
 
 
 def split_command(argv):
-    """Split `dotkit bench x --label y -- cmd args` into the dotkit part and the command."""
-    if "--" not in argv:
+    """Split `dotkit bench ... -- cmd` and `dotkit show --diff -- git-args` at `--`."""
+    if "--" not in argv or not argv:
         return argv, []
     index = argv.index("--")
-    return argv[:index], argv[index + 1 :]
+    head = argv[:index]
+    if head and (head[0] == "bench" or (head[0] == "show" and "--diff" in head)):
+        return head, argv[index + 1 :]
+    return argv, []
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
+def non_negative(value):
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return number
