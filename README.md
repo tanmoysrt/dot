@@ -90,6 +90,7 @@ The agent checks possible causes and logs each test. Its reply gives the cause, 
 | | `pr` | Write and raise a pull request, with backports |
 | | `ship-it` | Clean up, review, commit and ship in one flow, with one stop |
 | Review or fix a pull request | `pr-review` | Review another person's pull request |
+| | `pr-explain` | Explain a pull request as a visual page, with animated walkthroughs of its flow and algorithm |
 | | `pr-comments` | Keep a pull request green: review comments, failed checks and conflicts |
 | Change servers or measure speed | `rollout` | Change many servers in batches, with a health check between batches |
 | | `benchmark` | Measure CPU, network, disk or object store speed, and compare with saved results |

@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review another person's pull request from a link or number against the repo's own rules, and draft review comments. Use for /dot:pr-review, "review this pr", "review the pr", "review pr <link>" or "check this pull request".
+description: Review another person's pull request from a link or number against the repo's own rules, and draft review comments. Use for /dot:pr-review, "review this pr", "review the pr", "review pr <link>" or "check this pull request". Not to explain a pull request as a page. Use dot:pr-explain.
 ---
 
 # Pull request review
