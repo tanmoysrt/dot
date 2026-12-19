@@ -26,3 +26,7 @@ Show screen options before UI code changes. The user gets an ASCII layout, then 
    - Otherwise, write `.tmp/mockups/<name>/<variant>.html` and an `index.html` that links them. Open the index for the user.
 3. Before showing a variant, take a screenshot and fix alignment, padding, overflow, contrast and dark mode. When the user asks to see a screenshot, open it with [show](../show/SKILL.md).
 4. Let the user pick a variant or mix parts of several. Make one more round only on requested changes.
+
+## Reply
+
+First the ASCII layout and one question: approve it, or what to change. After approval, the link to the variants, such as the moki viewer URL, and one line for each variant with its main idea.

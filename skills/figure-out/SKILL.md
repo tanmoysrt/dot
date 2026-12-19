@@ -35,3 +35,7 @@ Choose a method for a bug, feature, large goal, unknown cause or slow path. Give
    ```
    The log is in `.tmp/logs/<slug>.md`. Read it with `dotkit log <slug>` after a break or compaction.
 4. When a fix or a check must run on many servers, VMs or sites, switch to [rollout](../rollout/SKILL.md). This includes requests such as "queue another 50" or "status every minute".
+
+## Reply
+
+One line with the category. Then the reply that the category file gives. End with the path to the log for bug, investigate and perf.

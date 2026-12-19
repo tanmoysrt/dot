@@ -30,3 +30,7 @@ Design Frappe DocType forms. Review the layout before changing the real DocType 
    - abbreviated labels
 5. Fix each finding or say why it stays. Run the command again.
 6. Show the ASCII form to the user and wait for approval. Then apply the draft to the real DocType JSON.
+
+## Reply
+
+The ASCII form from `dotkit doctype`. Then each finding with "fixed" or the reason it stays. End with one question: approve the form, or which part to change.

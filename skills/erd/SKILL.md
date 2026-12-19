@@ -23,7 +23,9 @@ Draw the current model and proposed changes. Show only touched tables and direct
    - Other model code: draw it by hand in the same format.
 2. If a change is planned, draw the proposed model. Mark a new table or field with `+` and a removed one with `-`.
 
-## Format
+## Reply
+
+The current model, then the proposed model when a change is planned, in this format:
 
 ```
 +--------------------------+  +--------------------+
